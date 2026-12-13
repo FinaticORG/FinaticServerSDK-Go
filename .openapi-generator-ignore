@@ -1,0 +1,10 @@
+# Hand-written in this repo; never overwritten by the generator.
+README.md
+.gitignore
+.travis.yml
+git_push.sh
+test/**
+docs/**
+go.mod
+go.sum
+api/**

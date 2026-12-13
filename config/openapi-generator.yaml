@@ -1,0 +1,16 @@
+generatorName: go
+inputSpec: /work/spec/curated/server.json
+outputDir: /work
+gitHost: github.com
+gitUserId: FinaticORG
+gitRepoId: FinaticServerSDK-Go
+additionalProperties:
+  packageName: finatic
+  packageVersion: 0.1.0
+  withGoMod: true
+  enumClassPrefix: true
+  generateInterfaces: false
+  disallowAdditionalPropertiesIfNotPresent: false
+  hideGenerationTimestamp: true
+typeMappings:
+  number: float64

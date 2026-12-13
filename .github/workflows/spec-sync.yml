@@ -1,0 +1,102 @@
+name: Spec sync
+
+# Pull the current FinaticAPI OpenAPI artifact, regenerate, test, and open (or
+# update) a pull request against develop when the generated SDK changed.
+# Triggers: repository_dispatch from FinaticAPI (event type
+# "finatic-api-spec-updated", optional client_payload.sha), a nightly fallback,
+# or a manual run. Needs the FINATIC_API_SPEC_TOKEN secret (read access to the
+# private FinaticORG/FinaticAPI repo); without it the run is skipped with a
+# warning.
+
+on:
+  repository_dispatch:
+    types: [finatic-api-spec-updated]
+  schedule:
+    - cron: "23 8 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: FinaticAPI ref or SHA to pin
+        required: false
+        default: main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: bot/spec-sync
+      BASE: develop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - name: Check credentials
+        id: creds
+        env:
+          SPEC_TOKEN: ${{ secrets.FINATIC_API_SPEC_TOKEN }}
+        run: |
+          if [ -z "$SPEC_TOKEN" ]; then
+            echo "::warning::FINATIC_API_SPEC_TOKEN is not set; skipping spec sync."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-go@v5
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          go-version: "1.23"
+      - name: Pull the FinaticAPI artifact
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FINATIC_API_SPEC_TOKEN }}
+          REF: ${{ github.event.client_payload.sha || inputs.ref || 'main' }}
+        run: scripts/pull_spec.sh "$REF"
+      - name: Regenerate
+        if: steps.creds.outputs.ready == 'true'
+        run: scripts/generate.sh
+      - name: Detect changes
+        if: steps.creds.outputs.ready == 'true'
+        id: diff
+        run: |
+          if [ -z "$(git status --porcelain --untracked-files=all -- . ':(exclude)build')" ]; then
+            echo "Generated SDK already matches FinaticAPI."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git status --short
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+          mock/run.sh server
+          go run ./examples/smoke
+      - name: Open or update pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(python3 -c 'import json;print(json.load(open("spec/finaticapi-v1.provenance.json"))["source_sha"])')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A -- . ':(exclude)build'
+          git commit -m "feat(spec): regenerate from FinaticAPI ${sha:0:12}"
+          git push --force origin "$BRANCH"
+          owner="${GITHUB_REPOSITORY%%/*}"
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
+              -f title="feat(spec): regenerate from FinaticAPI ${sha:0:12}" \
+              -f head="$BRANCH" -f base="$BASE" \
+              -f body="Automated: FinaticAPI artifacts/openapi/finaticapi-v1.json changed (FinaticORG/FinaticAPI@${sha}). Regenerated with scripts/generate.sh; vet, unit tests and the Prism smoke test passed in the sync run. Review the generated diff and add a CHANGELOG line if the public surface changed."
+          fi

@@ -1,0 +1,179 @@
+# Finatic Server SDK (Go)
+
+Go SDK for embedding Finatic in **your backend**. Keep the company API key on
+the server. Mint a 90-second one-time token for a Client SDK (browser or
+mobile), or start a session and redirect to Connect.
+
+## Install
+
+```bash
+go get github.com/FinaticORG/FinaticServerSDK-Go
+```
+
+Requires Go 1.23 or newer (iterators use `range`-over-func). No third-party
+dependencies.
+
+## Quick start
+
+```go
+import finatic "github.com/FinaticORG/FinaticServerSDK-Go"
+
+ctx := context.Background()
+client := finatic.New(os.Getenv("FINATIC_API_KEY"),
+	finatic.WithEnvironment(finatic.EnvironmentSandbox))
+
+// Client SDK (browser/mobile): 90-second token. Never send the API key to a device.
+token, err := client.GetToken(ctx)
+
+// Redirect flow: start a session first (GetPortalURL requires it).
+_, err = client.StartSession(ctx, "")
+portalURL, err := client.GetPortalURL(ctx, finatic.PortalOptions{Mode: "dark"})
+
+// After account.grant.created, start a session for that portal user, then read.
+session, err := client.StartSession(ctx, "user-from-connect-onSuccess")
+if !session.Authenticated {
+	return fmt.Errorf("session is %s", session.Status)
+}
+accounts, _, err := client.API.AccountsAPI.ListAccounts(client.Context(ctx)).Execute()
+for position, err := range client.IteratePositions(ctx, accountID, 0) {
+	// ...
+}
+```
+
+Runnable versions: [`examples/quickstart`](examples/quickstart/main.go) and
+[`examples/webhook`](examples/webhook/main.go).
+
+`WithEnvironment(finatic.EnvironmentSandbox)` selects Finatic synthetic data
+(`fntc_sandbox_` keys). Broker paper/sim accounts stay `live`.
+
+## Auth model
+
+| Credential | Where it lives | Used for |
+|------------|----------------|----------|
+| Company API key (`x-api-key`) | Your backend only | `GetToken`, `StartSession`, company session routes |
+| One-time token | Handed to a Client SDK, 90-second TTL | `POST /api/v1/session/start` |
+| Session id (`x-session-id`) | Held by the client after `StartSession` | Account-scoped reads and orders |
+
+`StartSession` reports `Authenticated` separately from success: account reads
+need an `active` session that carries the server-authoritative user id. The
+result also exposes `Status`, `ProvidedUserIDRejected` and
+`PortalConnectionManagementPending`.
+
+Every generated operation is available on `client.API` (for example
+`client.API.AccountsAPI.PlaceOrder`). Pass `client.Context(ctx)` so it
+authenticates with the current session. Order commands take an
+`Idempotency-Key`; set one so the call is safe to retry.
+
+## Embed Connect
+
+Connect is the hosted flow at `finatic.dev/connect`. `GetPortalURL` returns the
+URL for the current session; `PortalOptions` sets `Theme`/`CustomTheme`,
+`Brokers`, `Kind` (`broker`/`exchange`), `AssetClasses`, `Capabilities`,
+`Stage`, `Email` and `Mode`. Treat the full URL as secret. Wait for the
+`account.grant.created` webhook (or poll accounts on an active session) before
+account-scoped reads.
+
+## Verify webhook deliveries
+
+Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
+`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
+your endpoint's signing secret as given (its UTF-8 bytes; do not hex-decode
+it). `VerifyWebhook` checks it in constant time, checks the signed `createdAt`
+against a replay window (default 300 seconds), and returns the decoded event:
+
+```go
+body, _ := io.ReadAll(r.Body)
+event, err := finatic.VerifyWebhook(body, r.Header, os.Getenv("FINATIC_WEBHOOK_SECRET"))
+var verr *finatic.WebhookVerificationError
+if errors.As(err, &verr) {
+	http.Error(w, verr.Reason, http.StatusBadRequest) // e.g. signature_mismatch
+	return
+}
+if alreadyProcessed(event.EventId) {
+	return
+}
+fmt.Println(event.EventType, event.EventId)
+```
+
+- Pass the raw body bytes, never a re-encoded struct: re-serializing cannot
+  reproduce the signed bytes.
+- **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
+  redeliveries send the same `eventId` and `createdAt`.
+- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
+  window is measured from the signed body's `createdAt`. Pass
+  `finatic.WithTolerance(0)` for a manual redelivery of an old event and rely
+  on `eventId` deduplication.
+- Failure reasons are stable: `missing_signature`, `invalid_signature_format`,
+  `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
+  `timestamp_outside_tolerance`.
+- An `eventType` newer than this SDK is accepted (`event.IsKnownEventType()`
+  is then false). Grouped-sync events (`account.orders.updated`,
+  `account.transactions.updated`) carry the decoded `FDXSyncSummaryData` in
+  `event.SyncSummary`; `DecodeGroupedSyncWebhook` decodes an already-parsed
+  payload.
+
+The tests verify deliveries signed by the Finatic webhook sender
+(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
+Node SDKs).
+
+## Errors and retries
+
+API error envelopes come back as `*finatic.APIError` (`StatusCode`, `Code`,
+`Message`, `TraceID`) from the helper methods; generated calls return
+`*finatic.GenericOpenAPIError` with the raw body.
+
+Requests are retried on 429/502/503/504 and connection errors: GET/HEAD/OPTIONS
+always, writes only when they carry an `Idempotency-Key`. Writes without one
+are never retried. Backoff is exponential with full jitter (0.5 s base, 8 s
+cap) and `Retry-After` is honored up to 60 seconds; a longer `Retry-After`
+returns the response. Configure with `finatic.WithMaxRetries(n)` or
+`FINATIC_MAX_RETRIES` (default 3; `0` disables). `WithHTTPClient` wraps your
+client's transport rather than replacing it.
+
+## Pagination
+
+```go
+for order, err := range client.IterateOrders(ctx, "acct_123", 0) {
+	if err != nil {
+		return err
+	}
+	fmt.Println(order.OrderId)
+}
+```
+
+`IterateOrders`, `IteratePositions`, `IterateBalances`, `IterateTransactions`
+and `IterateAccountResource` follow `meta.next_page_token`;
+`IterateOrderFills` follows `meta.next_offset`. Iteration stops on a repeated
+token or a non-advancing offset.
+
+## SDK identification
+
+Each request sends `X-Finatic-SDK: finatic-server-go/<version>` so Finatic can
+tell which SDK versions are in use. It carries no user data.
+
+## Package layout
+
+| Path | Role |
+|------|------|
+| `finatic.go`, `transport.go`, `pagination.go`, `webhook.go`, `version.go` | Hand-written client, retries, iterators, webhook verification |
+| `api_*.go`, `model_*.go`, `client.go`, `configuration.go` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0) |
+| `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
+| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+
+## Common commands
+
+| Task | Command |
+|------|---------|
+| Test | `go test -race ./...` |
+| Regenerate | `scripts/generate.sh` (needs Docker) |
+| Drift check | `scripts/check_drift.sh` |
+| Smoke vs mock | `mock/run.sh server && go run ./examples/smoke` |
+
+## Documentation
+
+- Quick start: https://finatic.dev/docs/quick-start/quick-start
+- Embed Connect: https://finatic.dev/docs/quick-start/account-grants
+- API reference: https://finatic.dev/docs/api-reference
+- OpenAPI: https://finatic.dev/openapi.json
+- Python SDK: https://github.com/FinaticORG/FinaticServerSDK-Python
+- Node SDK: https://github.com/FinaticORG/FinaticServerSDK-Node

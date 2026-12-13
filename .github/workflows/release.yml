@@ -1,0 +1,100 @@
+name: Release
+
+# Tag-driven: pushing vX.Y.Z on main verifies the version, runs the tests,
+# creates the GitHub release from the CHANGELOG entry, asks the Go module proxy
+# to fetch the tag (pkg.go.dev indexes it from there), and opens a version-sync
+# pull request against develop. Go needs no registry credentials.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Verify tag
+        id: version
+        run: |
+          VERSION="${TAG#v}"
+          CURRENT=$(scripts/get_version.sh)
+          if [ "$VERSION" != "$CURRENT" ]; then
+            echo "::error::Tag $TAG does not match version.go ($CURRENT). Run Prepare release first."
+            exit 1
+          fi
+          if ! git branch -r --contains "$GITHUB_SHA" | grep -qx '  origin/main'; then
+            echo "::error::$TAG is not on main."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          scripts/changelog_entry.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+      - name: Test
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+      - name: Publish to the Go module proxy (pkg.go.dev)
+        run: |
+          module=$(go list -m)
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS "https://proxy.golang.org/${module}/@v/${TAG}.info"; then
+              echo; echo "proxy.golang.org has ${module}@${TAG}"
+              curl -fsS -X POST "https://pkg.go.dev/fetch/${module}@${TAG}" >/dev/null || true
+              exit 0
+            fi
+            sleep $((attempt * 15))
+          done
+          echo "::warning::proxy.golang.org did not return ${module}@${TAG} yet; pkg.go.dev will index it on first use."
+      - name: Open develop version sync pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          BRANCH="chore/release-v${VERSION}-develop"
+          cp CHANGELOG.md "$RUNNER_TEMP/released-CHANGELOG.md"
+          cp scripts/release_changelog.py "$RUNNER_TEMP/release_changelog.py"
+          git fetch origin develop
+          git checkout -B "$BRANCH" origin/develop
+          scripts/set_version.sh "$VERSION"
+          python3 "$RUNNER_TEMP/release_changelog.py" --version "$VERSION" --sync-from "$RUNNER_TEMP/released-CHANGELOG.md"
+          if [ -z "$(git status --porcelain --untracked-files=all -- . ':(exclude)build')" ]; then
+            echo "develop already carries v${VERSION}."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':(exclude)build'
+          git commit -m "chore(release): sync v${VERSION} to develop"
+          git push --force origin "HEAD:${BRANCH}"
+          owner="${GITHUB_REPOSITORY%%/*}"
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
+              -f title="chore(release): sync v${VERSION} to develop" -f head="$BRANCH" -f base=develop \
+              -f body="v${VERSION} was released from main; this sets develop's version to ${VERSION} and copies the released CHANGELOG entry." \
+              || echo "::warning::Could not open the develop version sync PR (Actions may not be allowed to create PRs)."
+          fi
