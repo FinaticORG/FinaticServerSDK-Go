@@ -192,3 +192,9 @@ tell which SDK versions are in use. It carries no user data.
 - OpenAPI: https://finatic.dev/openapi.json
 - Python SDK: https://github.com/FinaticORG/FinaticServerSDK-Python
 - Node SDK: https://github.com/FinaticORG/FinaticServerSDK-Node
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).
+The license covers this SDK only; use of the Finatic API and service is subject
+to Finatic's terms of service.
