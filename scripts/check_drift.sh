@@ -2,7 +2,8 @@
 # CI gate: the curated spec and the generated tree must match what is committed.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-python3 scripts/curate_spec.py --check
+PROFILE=$(sed -n 's#^inputSpec: /work/spec/curated/\([a-z]*\)\..*#\1#p' config/openapi-generator.yaml)
+python3 scripts/curate_spec.py --check --profile "$PROFILE"
 scripts/generate.sh
 if [ -n "$(git status --porcelain --untracked-files=all -- . ':(exclude)build')" ]; then
   echo "Generated code drifts from the committed tree. Run scripts/generate.sh and commit:" >&2
