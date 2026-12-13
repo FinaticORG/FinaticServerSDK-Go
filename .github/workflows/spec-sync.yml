@@ -35,7 +35,7 @@ jobs:
       BRANCH: bot/spec-sync
       BASE: develop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: develop
       - name: Check credentials
