@@ -90,7 +90,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add -A -- . ':(exclude)build'
+          git add -A
           git commit -m "feat(spec): regenerate from FinaticAPI ${sha:0:12}"
           git push --force origin "$BRANCH"
           owner="${GITHUB_REPOSITORY%%/*}"

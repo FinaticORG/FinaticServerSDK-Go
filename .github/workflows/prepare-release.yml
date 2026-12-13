@@ -45,7 +45,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add -A -- . ':(exclude)build'
+          git add -A
           git commit -m "chore(release): v${VERSION}"
           git push --force origin "$BRANCH"
           gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
