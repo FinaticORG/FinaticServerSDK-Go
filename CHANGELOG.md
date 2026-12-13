@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Licensed under the Apache License, Version 2.0 (was a proprietary license
+  that forbade publishing to package registries). Adds a NOTICE file.
+
 ## 0.1.0
 
 First release of the Go server SDK, at parity with the Python and Node server
