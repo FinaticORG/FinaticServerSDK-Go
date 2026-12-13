@@ -27,4 +27,6 @@ SDKs.
 - Pagination iterators: `IterateOrders`, `IteratePositions`,
   `IterateBalances`, `IterateTransactions`, `IterateAccountResource`
   (page tokens) and `IterateOrderFills` (offsets).
+- `PlaceOrder` / `ModifyOrder` / `CancelOrder` with a required idempotency key;
+  `finatic.Order` sends standard and provider-specific fields unchanged.
 - `X-Finatic-SDK: finatic-server-go/<version>` on every request.

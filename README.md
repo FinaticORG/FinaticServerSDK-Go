@@ -60,9 +60,24 @@ result also exposes `Status`, `ProvidedUserIDRejected` and
 `PortalConnectionManagementPending`.
 
 Every generated operation is available on `client.API` (for example
-`client.API.AccountsAPI.PlaceOrder`). Pass `client.Context(ctx)` so it
-authenticates with the current session. Order commands take an
-`Idempotency-Key`; set one so the call is safe to retry.
+`client.API.AccountsAPI.GetOrderSchemas`). Pass `client.Context(ctx)` so it
+authenticates with the current session.
+
+## Trading
+
+Fetch the broker schema (`client.API.AccountsAPI.GetOrderSchemas`), then send
+an idempotent command. `finatic.Order` is a free-form map: standard and
+provider-specific fields are sent as given.
+
+```go
+result, err := client.PlaceOrder(ctx, accountID,
+	finatic.Order{"symbol": "AAPL", "quantity": 1, "side": "buy", "type": "market"},
+	"partner-order-123") // Idempotency-Key, required
+_, err = client.ModifyOrder(ctx, accountID, orderID, finatic.Order{"limitPrice": "10.50"}, "partner-modify-1")
+_, err = client.CancelOrder(ctx, accountID, orderID, "partner-cancel-1")
+```
+
+The idempotency key makes order commands safe to retry.
 
 ## Embed Connect
 
@@ -155,7 +170,7 @@ tell which SDK versions are in use. It carries no user data.
 
 | Path | Role |
 |------|------|
-| `finatic.go`, `transport.go`, `pagination.go`, `webhook.go`, `version.go` | Hand-written client, retries, iterators, webhook verification |
+| `finatic.go`, `orders.go`, `transport.go`, `pagination.go`, `webhook.go`, `version.go` | Hand-written client, retries, iterators, webhook verification |
 | `api_*.go`, `model_*.go`, `client.go`, `configuration.go` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
 | `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
