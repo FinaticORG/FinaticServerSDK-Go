@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // DefaultBaseURL is the Finatic production API.
@@ -53,6 +54,7 @@ type options struct {
 	baseURL     string
 	environment Environment
 	maxRetries  *int
+	timeout     time.Duration
 	httpClient  *http.Client
 }
 
@@ -70,6 +72,9 @@ func WithEnvironment(env Environment) Option { return func(o *options) { o.envir
 // WithMaxRetries sets retries after the first attempt (default 3, or
 // FINATIC_MAX_RETRIES; 0 disables).
 func WithMaxRetries(n int) Option { return func(o *options) { o.maxRetries = &n } }
+
+// WithTimeout sets the per-request timeout on the HTTP client (default none).
+func WithTimeout(d time.Duration) Option { return func(o *options) { o.timeout = d } }
 
 // WithHTTPClient uses your *http.Client. Its Transport is wrapped (not
 // replaced) with the SDK header and retry policy.
@@ -113,6 +118,9 @@ func New(apiKey string, opts ...Option) *Client {
 		copied := *o.httpClient
 		httpClient = &copied
 	}
+	if o.timeout > 0 {
+		httpClient.Timeout = o.timeout
+	}
 	httpClient.Transport = NewTransport(httpClient.Transport, retries)
 
 	cfg := NewConfiguration()
@@ -126,13 +134,19 @@ func New(apiKey string, opts ...Option) *Client {
 	return &Client{API: NewAPIClient(cfg), apiKey: apiKey, environment: o.environment}
 }
 
+// Environment returns the environment the client sends (explicit option,
+// FINATIC_API_ENVIRONMENT, then the API key prefix, otherwise live).
+func (c *Client) Environment() Environment { return c.environment }
+
 // APIError is an error envelope returned by the API ({"error": {...}}).
 type APIError struct {
 	StatusCode int
 	Code       string
 	Message    string
-	TraceID    string
-	Details    map[string]interface{}
+	// Field is the offending request field when the API names one ("" otherwise).
+	Field   string
+	TraceID string
+	Details map[string]interface{}
 }
 
 func (e *APIError) Error() string {
@@ -150,12 +164,18 @@ func (e *APIError) Error() string {
 }
 
 func envelopeError(body map[string]interface{}, traceID string, httpResp *http.Response) error {
+	return envelopeErrorDetail(body, nil, traceID, httpResp)
+}
+
+func envelopeErrorDetail(body map[string]interface{}, detail interface{}, traceID string, httpResp *http.Response) error {
 	if body == nil {
 		return nil
 	}
-	e := &APIError{Details: body, TraceID: traceID}
+	e := &APIError{Details: body, TraceID: traceID, Field: errorField(body, detail)}
 	if httpResp != nil {
 		e.StatusCode = httpResp.StatusCode
+	} else if v, ok := body["status"].(float64); ok {
+		e.StatusCode = int(v)
 	}
 	if v, ok := body["message"].(string); ok {
 		e.Message = v
@@ -179,13 +199,19 @@ func asAPIError(err error, httpResp *http.Response) error {
 		Detail  interface{}            `json:"detail"`
 	}
 	if json.Unmarshal(generic.Body(), &envelope) == nil && envelope.Error != nil {
-		return envelopeError(envelope.Error, envelope.TraceID, httpResp)
+		return envelopeErrorDetail(envelope.Error, envelope.Detail, envelope.TraceID, httpResp)
 	}
 	status := 0
 	if httpResp != nil {
 		status = httpResp.StatusCode
 	}
-	return &APIError{StatusCode: status, Message: generic.Error(), Details: map[string]interface{}{"body": string(generic.Body())}}
+	return &APIError{
+		StatusCode: status,
+		Message:    generic.Error(),
+		Field:      errorField(nil, envelope.Detail),
+		TraceID:    envelope.TraceID,
+		Details:    map[string]interface{}{"body": string(generic.Body())},
+	}
 }
 
 func (c *Client) apiKeyContext(ctx context.Context) context.Context {

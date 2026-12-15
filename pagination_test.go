@@ -115,3 +115,76 @@ func TestIterateSurfacesAPIErrorAndEarlyBreak(t *testing.T) {
 		t.Fatal("break not honored")
 	}
 }
+
+func TestPaginateGenericTokenAndOffset(t *testing.T) {
+	var cursors []Cursor
+	rows := Paginate(func(c Cursor) (Page[int], error) {
+		cursors = append(cursors, c)
+		switch c.Token {
+		case "":
+			return Page[int]{Rows: []int{1, 2}, Meta: map[string]interface{}{"has_more": true, "next_page_token": "a"}}, nil
+		case "a":
+			return Page[int]{Rows: []int{3}, Meta: map[string]interface{}{"has_more": false}}, nil
+		}
+		return Page[int]{}, nil
+	})
+	var got []int
+	for r, err := range rows {
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, r)
+	}
+	if len(got) != 3 || len(cursors) != 2 || cursors[1].Token != "a" {
+		t.Fatalf("got %v cursors %v", got, cursors)
+	}
+
+	cursors = nil
+	got = nil
+	for r, err := range Paginate(func(c Cursor) (Page[int], error) {
+		cursors = append(cursors, c)
+		if c.Offset == 0 {
+			return Page[int]{Rows: []int{1, 2}, Meta: map[string]interface{}{"has_more": true, "next_offset": float64(2)}}, nil
+		}
+		// Offset that does not advance stops the loop.
+		return Page[int]{Rows: []int{3}, Meta: map[string]interface{}{"has_more": true, "next_offset": float64(2)}}, nil
+	}) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, r)
+	}
+	if len(got) != 3 || len(cursors) != 2 || cursors[1].Offset != 2 {
+		t.Fatalf("got %v cursors %v", got, cursors)
+	}
+}
+
+func TestPaginateStopsOnRepeatedTokenAndSurfacesError(t *testing.T) {
+	calls := 0
+	for range Paginate(func(c Cursor) (Page[int], error) {
+		calls++
+		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true, "next_page_token": "same"}}, nil
+	}) {
+	}
+	if calls != 2 {
+		t.Fatalf("calls = %d, want 2", calls)
+	}
+
+	boom := &APIError{StatusCode: 500, Message: "boom"}
+	n := 0
+	var seen error
+	for _, err := range Paginate(func(c Cursor) (Page[int], error) {
+		n++
+		if n == 2 {
+			return Page[int]{}, boom
+		}
+		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true, "next_page_token": "t"}}, nil
+	}) {
+		if err != nil {
+			seen = err
+		}
+	}
+	if seen != boom || n != 2 {
+		t.Fatalf("err %v n %d", seen, n)
+	}
+}

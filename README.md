@@ -10,10 +10,10 @@ mobile), or start a session and redirect to Connect.
 go get github.com/FinaticORG/FinaticServerSDK-Go
 ```
 
-Requires Go 1.23 or newer (iterators use `range`-over-func). No third-party
-dependencies.
+Requires Go 1.23 or newer (iterators use `range`-over-func). The only
+dependency is `github.com/coder/websocket`, used by the beta realtime client.
 
-## Quick start
+## Create a client
 
 ```go
 import finatic "github.com/FinaticORG/FinaticServerSDK-Go"
@@ -43,9 +43,16 @@ for position, err := range client.IteratePositions(ctx, accountID, 0) {
 Runnable versions: [`examples/quickstart`](examples/quickstart/main.go) and
 [`examples/webhook`](examples/webhook/main.go).
 
-The environment is inferred from the key: `fntc_sandbox_` keys use Finatic
-synthetic data (`sandbox`), everything else is `live`. `WithEnvironment(...)`
-or `FINATIC_API_ENVIRONMENT` overrides this. Broker paper/sim accounts stay `live`.
+Options: `WithBaseURL`, `WithEnvironment`, `WithMaxRetries`, `WithTimeout`
+and `WithHTTPClient`.
+
+## Sandbox vs live
+
+The environment is chosen in this order: `WithEnvironment(...)`, then the
+`FINATIC_API_ENVIRONMENT` variable, then the key prefix (`fntc_sandbox_` keys
+use Finatic synthetic data, `sandbox`), otherwise `live`. It is sent as
+`X-Finatic-Environment`, and `client.Environment()` returns what was
+detected. Broker paper/sim accounts stay `live`.
 
 ## Auth model
 
@@ -64,7 +71,7 @@ Every generated operation is available on `client.API` (for example
 `client.API.AccountsAPI.GetOrderSchemas`). Pass `client.Context(ctx)` so it
 authenticates with the current session.
 
-## Trading
+## Place an order (idempotency key)
 
 Fetch the broker schema (`client.API.AccountsAPI.GetOrderSchemas`), then send
 an idempotent command. `finatic.Order` is a free-form map: standard and
@@ -89,7 +96,7 @@ URL for the current session; `PortalOptions` sets `Theme`/`CustomTheme`,
 `account.grant.created` webhook (or poll accounts on an active session) before
 account-scoped reads.
 
-## Verify webhook deliveries
+## Verify a webhook
 
 Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
 `X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
@@ -146,7 +153,7 @@ returns the response. Configure with `finatic.WithMaxRetries(n)` or
 `FINATIC_MAX_RETRIES` (default 3; `0` disables). `WithHTTPClient` wraps your
 client's transport rather than replacing it.
 
-## Pagination
+## Paginate
 
 ```go
 for order, err := range client.IterateOrders(ctx, "acct_123", 0) {
@@ -157,10 +164,56 @@ for order, err := range client.IterateOrders(ctx, "acct_123", 0) {
 }
 ```
 
-`IterateOrders`, `IteratePositions`, `IterateBalances`, `IterateTransactions`
+`finatic.Paginate` turns any generated list call into a lazy iterator. Your
+closure fetches one page for the given cursor and returns the rows and
+`meta`; it follows `next_page_token` or `next_offset`:
+
+```go
+rows := finatic.Paginate(func(c finatic.Cursor) (finatic.Page[finatic.FDXBrokerOrder], error) {
+	req := client.API.AccountsAPI.ListOrders(client.Context(ctx), accountID)
+	if c.Token != "" {
+		req = req.PageToken(c.Token)
+	}
+	resp, httpResp, err := req.Execute()
+	if err != nil {
+		return finatic.Page[finatic.FDXBrokerOrder]{}, finatic.AsAPIError(err, httpResp)
+	}
+	s := resp.GetSuccess()
+	return finatic.Page[finatic.FDXBrokerOrder]{Rows: s.Data, Meta: s.Meta}, nil
+})
+for order, err := range rows { /* ... */ }
+```
+
+The ready-made `IterateOrders`, `IteratePositions`, `IterateBalances`, `IterateTransactions`
 and `IterateAccountResource` follow `meta.next_page_token`;
 `IterateOrderFills` follows `meta.next_offset`. Iteration stops on a repeated
 token or a non-advancing offset.
+
+## Realtime (beta)
+
+Realtime is rolling out and may not be enabled on every environment yet. Use
+it for live screens; keep webhooks for your backend and REST for the first
+load and for recovery after a resume gap. It needs a started session.
+
+```go
+rt, err := client.Realtime()
+if err != nil {
+	return err
+}
+rt.OnResumeGap(func(gap finatic.RealtimeResumeGap) { /* reload state through REST */ })
+rt.OnError(func(e *finatic.RealtimeError) { log.Println(e) })
+unsubscribe := rt.Subscribe(
+	finatic.SubscribeOptions{Events: []string{"order.created"}},
+	func(m finatic.RealtimeMessage) { fmt.Println(m.Event.EventType, m.Event.EventId) })
+defer unsubscribe()
+```
+
+One socket is shared by all subscriptions. It fetches a fresh ticket on every
+connect, sends a ping every heartbeat (30 s by default), reconnects with
+full-jitter backoff (0.5 s base, 30 s cap), resumes from the last sequence and
+drops duplicate events. `rt.Status()`, `rt.OnStatusChange` and `rt.Close()`
+report and end the connection. Pass `finatic.WithSocketDialer` to use another
+WebSocket library.
 
 ## SDK identification
 
