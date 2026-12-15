@@ -17,12 +17,13 @@ func TestErrorFieldExtraction(t *testing.T) {
 		{"details.field", `{"error":{"code":"invalid","message":"m","details":{"field":"quantity"}}}`, "quantity"},
 		{"fields[].path", `{"error":{"code":"invalid","message":"m","fields":[{"path":"order.side"}]}}`, "order.side"},
 		{"422 detail loc", `{"detail":[{"loc":["body","order",0,"type"],"msg":"bad"}]}`, "body.order.0.type"},
+		{"details.errors loc", `{"trace_id":"t1","error":{"type":"VALIDATION","code":"VALIDATION_ERROR","message":"Invalid order payload for broker: assetType: Field required","status":422,"details":{"errors":[{"type":"missing","loc":["assetType"],"msg":"Field required"}]}}}`, "assetType"},
 		{"none", `{"error":{"code":"x","message":"m"}}`, ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			status := 400
-			if tc.name == "422 detail loc" {
+			if tc.name == "422 detail loc" || tc.name == "details.errors loc" {
 				status = 422
 			}
 			srv, _ := fakeAPI(t, map[string]func(r *http.Request) (int, string){

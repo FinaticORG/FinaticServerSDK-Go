@@ -9,8 +9,8 @@ import (
 )
 
 // errorField extracts the offending field from an API error: error.field,
-// else error.details.field, else the first error.fields[].path, else the
-// first 422 detail[].loc joined with ".". It returns "" when there is none.
+// else error.details.field, else the first error.fields[].path, else the first
+// error.details.errors[].loc, else the first 422 detail[].loc joined with ".". It returns "" when there is none.
 func errorField(errBody map[string]interface{}, detail interface{}) string {
 	if v, ok := errBody["field"].(string); ok && v != "" {
 		return v
@@ -29,6 +29,16 @@ func errorField(errBody map[string]interface{}, detail interface{}) string {
 			}
 		}
 	}
+	if details, ok := errBody["details"].(map[string]interface{}); ok {
+		if v := locJoin(details["errors"]); v != "" {
+			return v
+		}
+	}
+	return locJoin(detail)
+}
+
+// locJoin joins the loc of the first item that has one with ".".
+func locJoin(detail interface{}) string {
 	if items, ok := detail.([]interface{}); ok {
 		for _, item := range items {
 			m, ok := item.(map[string]interface{})

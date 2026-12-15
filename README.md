@@ -79,7 +79,7 @@ provider-specific fields are sent as given.
 
 ```go
 result, err := client.PlaceOrder(ctx, accountID,
-	finatic.Order{"symbol": "AAPL", "quantity": 1, "side": "buy", "type": "market"},
+	finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
 	"partner-order-123") // Idempotency-Key, required
 _, err = client.ModifyOrder(ctx, accountID, orderID, finatic.Order{"limitPrice": "10.50"}, "partner-modify-1")
 _, err = client.CancelOrder(ctx, accountID, orderID, "partner-cancel-1")
