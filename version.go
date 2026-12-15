@@ -4,7 +4,7 @@ package finatic
 
 // Version is the SDK release. The release workflow refuses a tag that does not
 // match it.
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 // SDKName identifies this SDK in the X-Finatic-SDK header.
 const SDKName = "finatic-server-go"
