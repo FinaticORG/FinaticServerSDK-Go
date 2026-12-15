@@ -22,12 +22,16 @@ var _ MappedNullable = &AccountValueHistory{}
 type AccountValueHistory struct {
 	CoverageStart NullableString `json:"coverageStart"`
 	// One entry per currency; totals are never converted.
-	Currencies []CurrencyValueHistory `json:"currencies"`
-	EndDate    NullableString         `json:"endDate"`
-	GroupBy    NullableString         `json:"groupBy,omitempty"`
+	Currencies  []CurrencyValueHistory `json:"currencies"`
+	EndDate     NullableString         `json:"endDate"`
+	GroupBy     NullableString         `json:"groupBy,omitempty"`
+	LatestValue NullableFloat64        `json:"latestValue,omitempty"`
+	// Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
+	LatestValueByCurrency map[string]TotalvaluebycurrencyValue `json:"latestValueByCurrency,omitempty"`
 	// account: one account; accounts: every account the session can read; user/company: dashboard scopes.
 	Scope                string         `json:"scope"`
 	StartDate            NullableString `json:"startDate"`
+	TotalCurrency        NullableString `json:"totalCurrency,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -174,6 +178,81 @@ func (o *AccountValueHistory) UnsetGroupBy() {
 	o.GroupBy.Unset()
 }
 
+// GetLatestValue returns the LatestValue field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountValueHistory) GetLatestValue() float64 {
+	if o == nil || IsNil(o.LatestValue.Get()) {
+		var ret float64
+		return ret
+	}
+	return *o.LatestValue.Get()
+}
+
+// GetLatestValueOk returns a tuple with the LatestValue field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountValueHistory) GetLatestValueOk() (*float64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LatestValue.Get(), o.LatestValue.IsSet()
+}
+
+// HasLatestValue returns a boolean if a field has been set.
+func (o *AccountValueHistory) HasLatestValue() bool {
+	if o != nil && o.LatestValue.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLatestValue gets a reference to the given NullableFloat64 and assigns it to the LatestValue field.
+func (o *AccountValueHistory) SetLatestValue(v float64) {
+	o.LatestValue.Set(&v)
+}
+
+// SetLatestValueNil sets the value for LatestValue to be an explicit nil
+func (o *AccountValueHistory) SetLatestValueNil() {
+	o.LatestValue.Set(nil)
+}
+
+// UnsetLatestValue ensures that no value is present for LatestValue, not even an explicit nil
+func (o *AccountValueHistory) UnsetLatestValue() {
+	o.LatestValue.Unset()
+}
+
+// GetLatestValueByCurrency returns the LatestValueByCurrency field value if set, zero value otherwise.
+func (o *AccountValueHistory) GetLatestValueByCurrency() map[string]TotalvaluebycurrencyValue {
+	if o == nil || IsNil(o.LatestValueByCurrency) {
+		var ret map[string]TotalvaluebycurrencyValue
+		return ret
+	}
+	return o.LatestValueByCurrency
+}
+
+// GetLatestValueByCurrencyOk returns a tuple with the LatestValueByCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AccountValueHistory) GetLatestValueByCurrencyOk() (map[string]TotalvaluebycurrencyValue, bool) {
+	if o == nil || IsNil(o.LatestValueByCurrency) {
+		return map[string]TotalvaluebycurrencyValue{}, false
+	}
+	return o.LatestValueByCurrency, true
+}
+
+// HasLatestValueByCurrency returns a boolean if a field has been set.
+func (o *AccountValueHistory) HasLatestValueByCurrency() bool {
+	if o != nil && !IsNil(o.LatestValueByCurrency) {
+		return true
+	}
+
+	return false
+}
+
+// SetLatestValueByCurrency gets a reference to the given map[string]TotalvaluebycurrencyValue and assigns it to the LatestValueByCurrency field.
+func (o *AccountValueHistory) SetLatestValueByCurrency(v map[string]TotalvaluebycurrencyValue) {
+	o.LatestValueByCurrency = v
+}
+
 // GetScope returns the Scope field value
 func (o *AccountValueHistory) GetScope() string {
 	if o == nil {
@@ -224,6 +303,49 @@ func (o *AccountValueHistory) SetStartDate(v string) {
 	o.StartDate.Set(&v)
 }
 
+// GetTotalCurrency returns the TotalCurrency field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountValueHistory) GetTotalCurrency() string {
+	if o == nil || IsNil(o.TotalCurrency.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TotalCurrency.Get()
+}
+
+// GetTotalCurrencyOk returns a tuple with the TotalCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountValueHistory) GetTotalCurrencyOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TotalCurrency.Get(), o.TotalCurrency.IsSet()
+}
+
+// HasTotalCurrency returns a boolean if a field has been set.
+func (o *AccountValueHistory) HasTotalCurrency() bool {
+	if o != nil && o.TotalCurrency.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalCurrency gets a reference to the given NullableString and assigns it to the TotalCurrency field.
+func (o *AccountValueHistory) SetTotalCurrency(v string) {
+	o.TotalCurrency.Set(&v)
+}
+
+// SetTotalCurrencyNil sets the value for TotalCurrency to be an explicit nil
+func (o *AccountValueHistory) SetTotalCurrencyNil() {
+	o.TotalCurrency.Set(nil)
+}
+
+// UnsetTotalCurrency ensures that no value is present for TotalCurrency, not even an explicit nil
+func (o *AccountValueHistory) UnsetTotalCurrency() {
+	o.TotalCurrency.Unset()
+}
+
 func (o AccountValueHistory) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -240,8 +362,17 @@ func (o AccountValueHistory) ToMap() (map[string]interface{}, error) {
 	if o.GroupBy.IsSet() {
 		toSerialize["groupBy"] = o.GroupBy.Get()
 	}
+	if o.LatestValue.IsSet() {
+		toSerialize["latestValue"] = o.LatestValue.Get()
+	}
+	if !IsNil(o.LatestValueByCurrency) {
+		toSerialize["latestValueByCurrency"] = o.LatestValueByCurrency
+	}
 	toSerialize["scope"] = o.Scope
 	toSerialize["startDate"] = o.StartDate.Get()
+	if o.TotalCurrency.IsSet() {
+		toSerialize["totalCurrency"] = o.TotalCurrency.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -293,8 +424,11 @@ func (o *AccountValueHistory) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "endDate")
 		delete(additionalProperties, "groupBy")
+		delete(additionalProperties, "latestValue")
+		delete(additionalProperties, "latestValueByCurrency")
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "totalCurrency")
 		o.AdditionalProperties = additionalProperties
 	}
 

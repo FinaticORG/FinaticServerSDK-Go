@@ -767,9 +767,11 @@ func (r ApiGetAccountRealizedPnlRequest) Execute() (*AccountRealizedPnlEnvelope,
 /*
 GetAccountRealizedPnl Get Account Realized Pnl
 
-One account's realized P&L and trade statistics (FIFO over its fills).
+One account's ESTIMATED realized P&L and trade statistics (FIFO).
 
-Needs the ORDERS and POSITIONS data clusters.
+Computed from the fills Finatic holds (“basis: estimated_from_fills“),
+with “coverage“ and “unreconciledInstruments“ as on the aggregate
+route. Needs the ORDERS and POSITIONS data clusters.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
@@ -1500,12 +1502,19 @@ type ApiGetAllocationRequest struct {
 	ctx                 context.Context
 	ApiService          *AccountsAPIService
 	asOf                *string
+	accountMode         *string
 	xFinaticEnvironment *string
 }
 
 // Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
 func (r ApiGetAllocationRequest) AsOf(asOf string) ApiGetAllocationRequest {
 	r.asOf = &asOf
+	return r
+}
+
+// Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+func (r ApiGetAllocationRequest) AccountMode(accountMode string) ApiGetAllocationRequest {
+	r.accountMode = &accountMode
 	return r
 }
 
@@ -1524,7 +1533,9 @@ GetAllocation Get Accounts Allocation
 Allocation and concentration of every account the session can read.
 
 From the daily snapshots of synced balances and positions (broker
-values, no market data), per currency with no FX. Breakdowns by asset
+values, no market data), per currency with no FX (“totalValueByCurrency“;
+“totalValue“ only when one currency is involved; “cash“ is null when an
+account reports none, never zero). Breakdowns by asset
 class (cash and unattributed value included), broker, account and
 symbol, as shares of total value, plus concentration (largest position,
 top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
@@ -1563,6 +1574,9 @@ func (a *AccountsAPIService) GetAllocationExecute(r ApiGetAllocationRequest) (*A
 
 	if r.asOf != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "asOf", r.asOf, "form", "")
+	}
+	if r.accountMode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountMode", r.accountMode, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -2213,6 +2227,7 @@ type ApiGetRealizedPnlRequest struct {
 	ApiService          *AccountsAPIService
 	startDate           *string
 	endDate             *string
+	accountMode         *string
 	xFinaticEnvironment *string
 }
 
@@ -2225,6 +2240,12 @@ func (r ApiGetRealizedPnlRequest) StartDate(startDate string) ApiGetRealizedPnlR
 // Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
 func (r ApiGetRealizedPnlRequest) EndDate(endDate string) ApiGetRealizedPnlRequest {
 	r.endDate = &endDate
+	return r
+}
+
+// Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+func (r ApiGetRealizedPnlRequest) AccountMode(accountMode string) ApiGetRealizedPnlRequest {
+	r.accountMode = &accountMode
 	return r
 }
 
@@ -2242,11 +2263,15 @@ GetRealizedPnl Get Accounts Realized Pnl
 
 Realized P&L and trade statistics of every account the session can read.
 
-FIFO over each account's stored fills of equities, crypto and equity
-options, per currency. An instrument whose fills do not reconcile with
-the quantity held now is reported separately (partialRealizedPnl), and
-futures, forex and CFDs are listed under notComputed. Needs the ORDERS
-and POSITIONS data clusters.
+An ESTIMATE (“basis: estimated_from_fills“): FIFO over each account's
+stored fills of equities, crypto and equity options, per currency, never
+converted. “coverage“ says how many fills and instruments are included,
+the date range covered, whether coverage is “sufficient“ for a headline,
+and lists “unreconciledInstruments“ (fills-derived quantity or cost basis
+does not match the broker's): they are excluded from the totals and
+reported separately. “realizedPnl“ is set only for a single currency,
+otherwise read “realizedPnlByCurrency“. Futures, forex and CFDs are
+listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetRealizedPnlRequest
@@ -2285,6 +2310,9 @@ func (a *AccountsAPIService) GetRealizedPnlExecute(r ApiGetRealizedPnlRequest) (
 	}
 	if r.endDate != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "endDate", r.endDate, "form", "")
+	}
+	if r.accountMode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountMode", r.accountMode, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -2690,6 +2718,7 @@ type ApiGetValueHistoryRequest struct {
 	startDate           *string
 	endDate             *string
 	groupBy             *string
+	accountMode         *string
 	xFinaticEnvironment *string
 }
 
@@ -2711,6 +2740,12 @@ func (r ApiGetValueHistoryRequest) GroupBy(groupBy string) ApiGetValueHistoryReq
 	return r
 }
 
+// Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+func (r ApiGetValueHistoryRequest) AccountMode(accountMode string) ApiGetValueHistoryRequest {
+	r.accountMode = &accountMode
+	return r
+}
+
 func (r ApiGetValueHistoryRequest) XFinaticEnvironment(xFinaticEnvironment string) ApiGetValueHistoryRequest {
 	r.xFinaticEnvironment = &xFinaticEnvironment
 	return r
@@ -2726,15 +2761,23 @@ GetValueHistory Get Accounts Value History
 Value over time of every account the session can read, per currency.
 
 One point per day from daily snapshots of synced balances (no FX: one
-entry per currency). Days without a snapshot are null, never filled.
+entry per currency; amounts of different currencies are never added:
+“latestValueByCurrency“ has each currency's latest total, and
+“latestValue“ with “totalCurrency“ is set only when one currency is
+involved). Days without a snapshot are null, never filled or zero.
 A day where an account that contributed before has no value (it stopped
 syncing for more than 7 days) is “partial“: “totalValue“ is null,
 “observedTotalValue“ sums the rest and “missingAccountIds“ names the
 missing accounts; returns and risk skip that day. A removed account
 (revoked or closed) leaves as a withdrawal, not a loss.
 Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and
-withdrawals. History starts at “coverageStart“. Needs the BALANCES
-data cluster on each account's grant.
+withdrawals. History starts at “coverageStart“. Each point has
+“source“ (“observed“ = real snapshot, “reconstructed“ = rebuilt
+before the first snapshot from the broker's own history and proven to match
+the broker's balance to the cent, “mixed“) and “reconstructed“;
+reconstructed days are display only (returns and risk use real snapshots)
+and anything unproven is discarded. Needs the BALANCES data cluster on
+each account's grant.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetValueHistoryRequest
@@ -2776,6 +2819,9 @@ func (a *AccountsAPIService) GetValueHistoryExecute(r ApiGetValueHistoryRequest)
 	}
 	if r.groupBy != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "groupBy", r.groupBy, "form", "")
+	}
+	if r.accountMode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountMode", r.accountMode, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

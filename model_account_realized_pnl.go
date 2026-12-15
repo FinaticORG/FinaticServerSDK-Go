@@ -20,17 +20,25 @@ var _ MappedNullable = &AccountRealizedPnl{}
 
 // AccountRealizedPnl Realized P&L and trade statistics, per currency.
 type AccountRealizedPnl struct {
+	// Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
+	Basis       *string `json:"basis,omitempty"`
+	BasisNotice *string `json:"basisNotice,omitempty"`
 	// True when every computed instrument reconciled.
-	Complete                bool                  `json:"complete"`
-	Currencies              []CurrencyRealizedPnl `json:"currencies"`
-	EndDate                 NullableString        `json:"endDate"`
-	FillsCoverageStart      NullableString        `json:"fillsCoverageStart"`
-	Method                  *string               `json:"method,omitempty"`
-	NotComputed             []NotComputed         `json:"notComputed"`
-	ReconciledInstruments   int32                 `json:"reconciledInstruments"`
-	Scope                   string                `json:"scope"`
-	StartDate               NullableString        `json:"startDate"`
-	UnreconciledInstruments int32                 `json:"unreconciledInstruments"`
+	Complete           bool                        `json:"complete"`
+	Coverage           NullableRealizedPnlCoverage `json:"coverage,omitempty"`
+	Currencies         []CurrencyRealizedPnl       `json:"currencies"`
+	EndDate            NullableString              `json:"endDate"`
+	FillsCoverageStart NullableString              `json:"fillsCoverageStart"`
+	Method             *string                     `json:"method,omitempty"`
+	NotComputed        []NotComputed               `json:"notComputed"`
+	RealizedPnl        NullableFloat64             `json:"realizedPnl,omitempty"`
+	// Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies.
+	RealizedPnlByCurrency   map[string]TotalvaluebycurrencyValue `json:"realizedPnlByCurrency,omitempty"`
+	ReconciledInstruments   int32                                `json:"reconciledInstruments"`
+	Scope                   string                               `json:"scope"`
+	StartDate               NullableString                       `json:"startDate"`
+	TotalCurrency           NullableString                       `json:"totalCurrency,omitempty"`
+	UnreconciledInstruments int32                                `json:"unreconciledInstruments"`
 	AdditionalProperties    map[string]interface{}
 }
 
@@ -42,6 +50,10 @@ type _AccountRealizedPnl AccountRealizedPnl
 // will change when the set of required properties is changed
 func NewAccountRealizedPnl(complete bool, currencies []CurrencyRealizedPnl, endDate NullableString, fillsCoverageStart NullableString, notComputed []NotComputed, reconciledInstruments int32, scope string, startDate NullableString, unreconciledInstruments int32) *AccountRealizedPnl {
 	this := AccountRealizedPnl{}
+	var basis string = "estimated_from_fills"
+	this.Basis = &basis
+	var basisNotice string = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments."
+	this.BasisNotice = &basisNotice
 	this.Complete = complete
 	this.Currencies = currencies
 	this.EndDate = endDate
@@ -61,9 +73,77 @@ func NewAccountRealizedPnl(complete bool, currencies []CurrencyRealizedPnl, endD
 // but it doesn't guarantee that properties required by API are set
 func NewAccountRealizedPnlWithDefaults() *AccountRealizedPnl {
 	this := AccountRealizedPnl{}
+	var basis string = "estimated_from_fills"
+	this.Basis = &basis
+	var basisNotice string = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments."
+	this.BasisNotice = &basisNotice
 	var method string = "fifo"
 	this.Method = &method
 	return &this
+}
+
+// GetBasis returns the Basis field value if set, zero value otherwise.
+func (o *AccountRealizedPnl) GetBasis() string {
+	if o == nil || IsNil(o.Basis) {
+		var ret string
+		return ret
+	}
+	return *o.Basis
+}
+
+// GetBasisOk returns a tuple with the Basis field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AccountRealizedPnl) GetBasisOk() (*string, bool) {
+	if o == nil || IsNil(o.Basis) {
+		return nil, false
+	}
+	return o.Basis, true
+}
+
+// HasBasis returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasBasis() bool {
+	if o != nil && !IsNil(o.Basis) {
+		return true
+	}
+
+	return false
+}
+
+// SetBasis gets a reference to the given string and assigns it to the Basis field.
+func (o *AccountRealizedPnl) SetBasis(v string) {
+	o.Basis = &v
+}
+
+// GetBasisNotice returns the BasisNotice field value if set, zero value otherwise.
+func (o *AccountRealizedPnl) GetBasisNotice() string {
+	if o == nil || IsNil(o.BasisNotice) {
+		var ret string
+		return ret
+	}
+	return *o.BasisNotice
+}
+
+// GetBasisNoticeOk returns a tuple with the BasisNotice field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AccountRealizedPnl) GetBasisNoticeOk() (*string, bool) {
+	if o == nil || IsNil(o.BasisNotice) {
+		return nil, false
+	}
+	return o.BasisNotice, true
+}
+
+// HasBasisNotice returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasBasisNotice() bool {
+	if o != nil && !IsNil(o.BasisNotice) {
+		return true
+	}
+
+	return false
+}
+
+// SetBasisNotice gets a reference to the given string and assigns it to the BasisNotice field.
+func (o *AccountRealizedPnl) SetBasisNotice(v string) {
+	o.BasisNotice = &v
 }
 
 // GetComplete returns the Complete field value
@@ -88,6 +168,49 @@ func (o *AccountRealizedPnl) GetCompleteOk() (*bool, bool) {
 // SetComplete sets field value
 func (o *AccountRealizedPnl) SetComplete(v bool) {
 	o.Complete = v
+}
+
+// GetCoverage returns the Coverage field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountRealizedPnl) GetCoverage() RealizedPnlCoverage {
+	if o == nil || IsNil(o.Coverage.Get()) {
+		var ret RealizedPnlCoverage
+		return ret
+	}
+	return *o.Coverage.Get()
+}
+
+// GetCoverageOk returns a tuple with the Coverage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountRealizedPnl) GetCoverageOk() (*RealizedPnlCoverage, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Coverage.Get(), o.Coverage.IsSet()
+}
+
+// HasCoverage returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasCoverage() bool {
+	if o != nil && o.Coverage.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCoverage gets a reference to the given NullableRealizedPnlCoverage and assigns it to the Coverage field.
+func (o *AccountRealizedPnl) SetCoverage(v RealizedPnlCoverage) {
+	o.Coverage.Set(&v)
+}
+
+// SetCoverageNil sets the value for Coverage to be an explicit nil
+func (o *AccountRealizedPnl) SetCoverageNil() {
+	o.Coverage.Set(nil)
+}
+
+// UnsetCoverage ensures that no value is present for Coverage, not even an explicit nil
+func (o *AccountRealizedPnl) UnsetCoverage() {
+	o.Coverage.Unset()
 }
 
 // GetCurrencies returns the Currencies field value
@@ -222,6 +345,81 @@ func (o *AccountRealizedPnl) SetNotComputed(v []NotComputed) {
 	o.NotComputed = v
 }
 
+// GetRealizedPnl returns the RealizedPnl field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountRealizedPnl) GetRealizedPnl() float64 {
+	if o == nil || IsNil(o.RealizedPnl.Get()) {
+		var ret float64
+		return ret
+	}
+	return *o.RealizedPnl.Get()
+}
+
+// GetRealizedPnlOk returns a tuple with the RealizedPnl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RealizedPnl.Get(), o.RealizedPnl.IsSet()
+}
+
+// HasRealizedPnl returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasRealizedPnl() bool {
+	if o != nil && o.RealizedPnl.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRealizedPnl gets a reference to the given NullableFloat64 and assigns it to the RealizedPnl field.
+func (o *AccountRealizedPnl) SetRealizedPnl(v float64) {
+	o.RealizedPnl.Set(&v)
+}
+
+// SetRealizedPnlNil sets the value for RealizedPnl to be an explicit nil
+func (o *AccountRealizedPnl) SetRealizedPnlNil() {
+	o.RealizedPnl.Set(nil)
+}
+
+// UnsetRealizedPnl ensures that no value is present for RealizedPnl, not even an explicit nil
+func (o *AccountRealizedPnl) UnsetRealizedPnl() {
+	o.RealizedPnl.Unset()
+}
+
+// GetRealizedPnlByCurrency returns the RealizedPnlByCurrency field value if set, zero value otherwise.
+func (o *AccountRealizedPnl) GetRealizedPnlByCurrency() map[string]TotalvaluebycurrencyValue {
+	if o == nil || IsNil(o.RealizedPnlByCurrency) {
+		var ret map[string]TotalvaluebycurrencyValue
+		return ret
+	}
+	return o.RealizedPnlByCurrency
+}
+
+// GetRealizedPnlByCurrencyOk returns a tuple with the RealizedPnlByCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AccountRealizedPnl) GetRealizedPnlByCurrencyOk() (map[string]TotalvaluebycurrencyValue, bool) {
+	if o == nil || IsNil(o.RealizedPnlByCurrency) {
+		return map[string]TotalvaluebycurrencyValue{}, false
+	}
+	return o.RealizedPnlByCurrency, true
+}
+
+// HasRealizedPnlByCurrency returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasRealizedPnlByCurrency() bool {
+	if o != nil && !IsNil(o.RealizedPnlByCurrency) {
+		return true
+	}
+
+	return false
+}
+
+// SetRealizedPnlByCurrency gets a reference to the given map[string]TotalvaluebycurrencyValue and assigns it to the RealizedPnlByCurrency field.
+func (o *AccountRealizedPnl) SetRealizedPnlByCurrency(v map[string]TotalvaluebycurrencyValue) {
+	o.RealizedPnlByCurrency = v
+}
+
 // GetReconciledInstruments returns the ReconciledInstruments field value
 func (o *AccountRealizedPnl) GetReconciledInstruments() int32 {
 	if o == nil {
@@ -296,6 +494,49 @@ func (o *AccountRealizedPnl) SetStartDate(v string) {
 	o.StartDate.Set(&v)
 }
 
+// GetTotalCurrency returns the TotalCurrency field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountRealizedPnl) GetTotalCurrency() string {
+	if o == nil || IsNil(o.TotalCurrency.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TotalCurrency.Get()
+}
+
+// GetTotalCurrencyOk returns a tuple with the TotalCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountRealizedPnl) GetTotalCurrencyOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TotalCurrency.Get(), o.TotalCurrency.IsSet()
+}
+
+// HasTotalCurrency returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasTotalCurrency() bool {
+	if o != nil && o.TotalCurrency.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalCurrency gets a reference to the given NullableString and assigns it to the TotalCurrency field.
+func (o *AccountRealizedPnl) SetTotalCurrency(v string) {
+	o.TotalCurrency.Set(&v)
+}
+
+// SetTotalCurrencyNil sets the value for TotalCurrency to be an explicit nil
+func (o *AccountRealizedPnl) SetTotalCurrencyNil() {
+	o.TotalCurrency.Set(nil)
+}
+
+// UnsetTotalCurrency ensures that no value is present for TotalCurrency, not even an explicit nil
+func (o *AccountRealizedPnl) UnsetTotalCurrency() {
+	o.TotalCurrency.Unset()
+}
+
 // GetUnreconciledInstruments returns the UnreconciledInstruments field value
 func (o *AccountRealizedPnl) GetUnreconciledInstruments() int32 {
 	if o == nil {
@@ -330,7 +571,16 @@ func (o AccountRealizedPnl) MarshalJSON() ([]byte, error) {
 
 func (o AccountRealizedPnl) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Basis) {
+		toSerialize["basis"] = o.Basis
+	}
+	if !IsNil(o.BasisNotice) {
+		toSerialize["basisNotice"] = o.BasisNotice
+	}
 	toSerialize["complete"] = o.Complete
+	if o.Coverage.IsSet() {
+		toSerialize["coverage"] = o.Coverage.Get()
+	}
 	toSerialize["currencies"] = o.Currencies
 	toSerialize["endDate"] = o.EndDate.Get()
 	toSerialize["fillsCoverageStart"] = o.FillsCoverageStart.Get()
@@ -338,9 +588,18 @@ func (o AccountRealizedPnl) ToMap() (map[string]interface{}, error) {
 		toSerialize["method"] = o.Method
 	}
 	toSerialize["notComputed"] = o.NotComputed
+	if o.RealizedPnl.IsSet() {
+		toSerialize["realizedPnl"] = o.RealizedPnl.Get()
+	}
+	if !IsNil(o.RealizedPnlByCurrency) {
+		toSerialize["realizedPnlByCurrency"] = o.RealizedPnlByCurrency
+	}
 	toSerialize["reconciledInstruments"] = o.ReconciledInstruments
 	toSerialize["scope"] = o.Scope
 	toSerialize["startDate"] = o.StartDate.Get()
+	if o.TotalCurrency.IsSet() {
+		toSerialize["totalCurrency"] = o.TotalCurrency.Get()
+	}
 	toSerialize["unreconciledInstruments"] = o.UnreconciledInstruments
 
 	for key, value := range o.AdditionalProperties {
@@ -393,15 +652,21 @@ func (o *AccountRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "basis")
+		delete(additionalProperties, "basisNotice")
 		delete(additionalProperties, "complete")
+		delete(additionalProperties, "coverage")
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "endDate")
 		delete(additionalProperties, "fillsCoverageStart")
 		delete(additionalProperties, "method")
 		delete(additionalProperties, "notComputed")
+		delete(additionalProperties, "realizedPnl")
+		delete(additionalProperties, "realizedPnlByCurrency")
 		delete(additionalProperties, "reconciledInstruments")
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "totalCurrency")
 		delete(additionalProperties, "unreconciledInstruments")
 		o.AdditionalProperties = additionalProperties
 	}

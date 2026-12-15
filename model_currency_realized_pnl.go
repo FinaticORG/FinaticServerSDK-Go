@@ -20,16 +20,16 @@ var _ MappedNullable = &CurrencyRealizedPnl{}
 
 // CurrencyRealizedPnl struct for CurrencyRealizedPnl
 type CurrencyRealizedPnl struct {
-	ByPeriod         []PeriodRealizedPnl `json:"byPeriod"`
-	BySymbol         []SymbolRealizedPnl `json:"bySymbol"`
-	Currency         NullableString      `json:"currency"`
-	Fees             float64             `json:"fees"`
-	GrossRealizedPnl float64             `json:"grossRealizedPnl"`
+	ByPeriod         []PeriodRealizedPnl         `json:"byPeriod"`
+	BySymbol         []SymbolRealizedPnl         `json:"bySymbol"`
+	Coverage         NullableRealizedPnlCoverage `json:"coverage,omitempty"`
+	Currency         NullableString              `json:"currency"`
+	Fees             NullableFloat64             `json:"fees"`
+	GrossRealizedPnl NullableFloat64             `json:"grossRealizedPnl"`
 	// Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.
-	PartialRealizedPnl float64 `json:"partialRealizedPnl"`
-	// Net realized P&L of reconciled instruments in the period.
-	RealizedPnl float64    `json:"realizedPnl"`
-	Stats       TradeStats `json:"stats"`
+	PartialRealizedPnl float64         `json:"partialRealizedPnl"`
+	RealizedPnl        NullableFloat64 `json:"realizedPnl"`
+	Stats              TradeStats      `json:"stats"`
 	// Most recent closing trades in the period (at most 500).
 	Trades               []RealizedTrade `json:"trades"`
 	AdditionalProperties map[string]interface{}
@@ -41,7 +41,7 @@ type _CurrencyRealizedPnl CurrencyRealizedPnl
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCurrencyRealizedPnl(byPeriod []PeriodRealizedPnl, bySymbol []SymbolRealizedPnl, currency NullableString, fees float64, grossRealizedPnl float64, partialRealizedPnl float64, realizedPnl float64, stats TradeStats, trades []RealizedTrade) *CurrencyRealizedPnl {
+func NewCurrencyRealizedPnl(byPeriod []PeriodRealizedPnl, bySymbol []SymbolRealizedPnl, currency NullableString, fees NullableFloat64, grossRealizedPnl NullableFloat64, partialRealizedPnl float64, realizedPnl NullableFloat64, stats TradeStats, trades []RealizedTrade) *CurrencyRealizedPnl {
 	this := CurrencyRealizedPnl{}
 	this.ByPeriod = byPeriod
 	this.BySymbol = bySymbol
@@ -111,6 +111,49 @@ func (o *CurrencyRealizedPnl) SetBySymbol(v []SymbolRealizedPnl) {
 	o.BySymbol = v
 }
 
+// GetCoverage returns the Coverage field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CurrencyRealizedPnl) GetCoverage() RealizedPnlCoverage {
+	if o == nil || IsNil(o.Coverage.Get()) {
+		var ret RealizedPnlCoverage
+		return ret
+	}
+	return *o.Coverage.Get()
+}
+
+// GetCoverageOk returns a tuple with the Coverage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CurrencyRealizedPnl) GetCoverageOk() (*RealizedPnlCoverage, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Coverage.Get(), o.Coverage.IsSet()
+}
+
+// HasCoverage returns a boolean if a field has been set.
+func (o *CurrencyRealizedPnl) HasCoverage() bool {
+	if o != nil && o.Coverage.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCoverage gets a reference to the given NullableRealizedPnlCoverage and assigns it to the Coverage field.
+func (o *CurrencyRealizedPnl) SetCoverage(v RealizedPnlCoverage) {
+	o.Coverage.Set(&v)
+}
+
+// SetCoverageNil sets the value for Coverage to be an explicit nil
+func (o *CurrencyRealizedPnl) SetCoverageNil() {
+	o.Coverage.Set(nil)
+}
+
+// UnsetCoverage ensures that no value is present for Coverage, not even an explicit nil
+func (o *CurrencyRealizedPnl) UnsetCoverage() {
+	o.Coverage.Unset()
+}
+
 // GetCurrency returns the Currency field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *CurrencyRealizedPnl) GetCurrency() string {
@@ -138,51 +181,55 @@ func (o *CurrencyRealizedPnl) SetCurrency(v string) {
 }
 
 // GetFees returns the Fees field value
+// If the value is explicit nil, the zero value for float64 will be returned
 func (o *CurrencyRealizedPnl) GetFees() float64 {
-	if o == nil {
+	if o == nil || o.Fees.Get() == nil {
 		var ret float64
 		return ret
 	}
 
-	return o.Fees
+	return *o.Fees.Get()
 }
 
 // GetFeesOk returns a tuple with the Fees field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CurrencyRealizedPnl) GetFeesOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Fees, true
+	return o.Fees.Get(), o.Fees.IsSet()
 }
 
 // SetFees sets field value
 func (o *CurrencyRealizedPnl) SetFees(v float64) {
-	o.Fees = v
+	o.Fees.Set(&v)
 }
 
 // GetGrossRealizedPnl returns the GrossRealizedPnl field value
+// If the value is explicit nil, the zero value for float64 will be returned
 func (o *CurrencyRealizedPnl) GetGrossRealizedPnl() float64 {
-	if o == nil {
+	if o == nil || o.GrossRealizedPnl.Get() == nil {
 		var ret float64
 		return ret
 	}
 
-	return o.GrossRealizedPnl
+	return *o.GrossRealizedPnl.Get()
 }
 
 // GetGrossRealizedPnlOk returns a tuple with the GrossRealizedPnl field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CurrencyRealizedPnl) GetGrossRealizedPnlOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.GrossRealizedPnl, true
+	return o.GrossRealizedPnl.Get(), o.GrossRealizedPnl.IsSet()
 }
 
 // SetGrossRealizedPnl sets field value
 func (o *CurrencyRealizedPnl) SetGrossRealizedPnl(v float64) {
-	o.GrossRealizedPnl = v
+	o.GrossRealizedPnl.Set(&v)
 }
 
 // GetPartialRealizedPnl returns the PartialRealizedPnl field value
@@ -210,27 +257,29 @@ func (o *CurrencyRealizedPnl) SetPartialRealizedPnl(v float64) {
 }
 
 // GetRealizedPnl returns the RealizedPnl field value
+// If the value is explicit nil, the zero value for float64 will be returned
 func (o *CurrencyRealizedPnl) GetRealizedPnl() float64 {
-	if o == nil {
+	if o == nil || o.RealizedPnl.Get() == nil {
 		var ret float64
 		return ret
 	}
 
-	return o.RealizedPnl
+	return *o.RealizedPnl.Get()
 }
 
 // GetRealizedPnlOk returns a tuple with the RealizedPnl field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CurrencyRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.RealizedPnl, true
+	return o.RealizedPnl.Get(), o.RealizedPnl.IsSet()
 }
 
 // SetRealizedPnl sets field value
 func (o *CurrencyRealizedPnl) SetRealizedPnl(v float64) {
-	o.RealizedPnl = v
+	o.RealizedPnl.Set(&v)
 }
 
 // GetStats returns the Stats field value
@@ -293,11 +342,14 @@ func (o CurrencyRealizedPnl) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["byPeriod"] = o.ByPeriod
 	toSerialize["bySymbol"] = o.BySymbol
+	if o.Coverage.IsSet() {
+		toSerialize["coverage"] = o.Coverage.Get()
+	}
 	toSerialize["currency"] = o.Currency.Get()
-	toSerialize["fees"] = o.Fees
-	toSerialize["grossRealizedPnl"] = o.GrossRealizedPnl
+	toSerialize["fees"] = o.Fees.Get()
+	toSerialize["grossRealizedPnl"] = o.GrossRealizedPnl.Get()
 	toSerialize["partialRealizedPnl"] = o.PartialRealizedPnl
-	toSerialize["realizedPnl"] = o.RealizedPnl
+	toSerialize["realizedPnl"] = o.RealizedPnl.Get()
 	toSerialize["stats"] = o.Stats
 	toSerialize["trades"] = o.Trades
 
@@ -353,6 +405,7 @@ func (o *CurrencyRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "byPeriod")
 		delete(additionalProperties, "bySymbol")
+		delete(additionalProperties, "coverage")
 		delete(additionalProperties, "currency")
 		delete(additionalProperties, "fees")
 		delete(additionalProperties, "grossRealizedPnl")
