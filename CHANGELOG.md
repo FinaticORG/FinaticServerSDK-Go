@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+### Features
+
+- **sdk:** helper-layer parity (generic Paginate, APIError.Field, realtime client)
+
 ## 0.3.0
 
 ### Features
