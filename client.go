@@ -52,7 +52,11 @@ type APIClient struct {
 
 	AccountsAPI *AccountsAPIService
 
+	CompanyAPI *CompanyAPIService
+
 	IntegrationsAPI *IntegrationsAPIService
+
+	RealtimeAPI *RealtimeAPIService
 
 	SessionAPI *SessionAPIService
 
@@ -81,7 +85,9 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	// API Services
 	c.AccountGrantsAPI = (*AccountGrantsAPIService)(&c.common)
 	c.AccountsAPI = (*AccountsAPIService)(&c.common)
+	c.CompanyAPI = (*CompanyAPIService)(&c.common)
 	c.IntegrationsAPI = (*IntegrationsAPIService)(&c.common)
+	c.RealtimeAPI = (*RealtimeAPIService)(&c.common)
 	c.SessionAPI = (*SessionAPIService)(&c.common)
 	c.SessionsAPI = (*SessionsAPIService)(&c.common)
 	c.UserLifecycleAPI = (*UserLifecycleAPIService)(&c.common)
@@ -434,6 +440,11 @@ func (c *APIClient) prepareRequest(
 		localVarRequest = localVarRequest.WithContext(ctx)
 
 		// Walk through any authentication.
+
+		// AccessToken Authentication
+		if auth, ok := ctx.Value(ContextAccessToken).(string); ok {
+			localVarRequest.Header.Add("Authorization", "Bearer "+auth)
+		}
 
 	}
 

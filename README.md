@@ -43,8 +43,9 @@ for position, err := range client.IteratePositions(ctx, accountID, 0) {
 Runnable versions: [`examples/quickstart`](examples/quickstart/main.go) and
 [`examples/webhook`](examples/webhook/main.go).
 
-`WithEnvironment(finatic.EnvironmentSandbox)` selects Finatic synthetic data
-(`fntc_sandbox_` keys). Broker paper/sim accounts stay `live`.
+The environment is inferred from the key: `fntc_sandbox_` keys use Finatic
+synthetic data (`sandbox`), everything else is `live`. `WithEnvironment(...)`
+or `FINATIC_API_ENVIRONMENT` overrides this. Broker paper/sim accounts stay `live`.
 
 ## Auth model
 

@@ -23,8 +23,8 @@ type FinaticV1ResponseEnvelope struct {
 	Error   map[string]interface{} `json:"error,omitempty"`
 	Success map[string]interface{} `json:"success,omitempty"`
 	// Request id for this call. Always equals the X-Request-Id response header; quote it to support.
-	TraceId              string                    `json:"trace_id"`
-	Warning              []*map[string]interface{} `json:"warning,omitempty"`
+	TraceId              string                   `json:"trace_id"`
+	Warning              []map[string]interface{} `json:"warning,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -139,9 +139,9 @@ func (o *FinaticV1ResponseEnvelope) SetTraceId(v string) {
 }
 
 // GetWarning returns the Warning field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FinaticV1ResponseEnvelope) GetWarning() []*map[string]interface{} {
+func (o *FinaticV1ResponseEnvelope) GetWarning() []map[string]interface{} {
 	if o == nil {
-		var ret []*map[string]interface{}
+		var ret []map[string]interface{}
 		return ret
 	}
 	return o.Warning
@@ -150,7 +150,7 @@ func (o *FinaticV1ResponseEnvelope) GetWarning() []*map[string]interface{} {
 // GetWarningOk returns a tuple with the Warning field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FinaticV1ResponseEnvelope) GetWarningOk() ([]*map[string]interface{}, bool) {
+func (o *FinaticV1ResponseEnvelope) GetWarningOk() ([]map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Warning) {
 		return nil, false
 	}
@@ -166,8 +166,8 @@ func (o *FinaticV1ResponseEnvelope) HasWarning() bool {
 	return false
 }
 
-// SetWarning gets a reference to the given []*map[string]interface{} and assigns it to the Warning field.
-func (o *FinaticV1ResponseEnvelope) SetWarning(v []*map[string]interface{}) {
+// SetWarning gets a reference to the given []map[string]interface{} and assigns it to the Warning field.
+func (o *FinaticV1ResponseEnvelope) SetWarning(v []map[string]interface{}) {
 	o.Warning = v
 }
 

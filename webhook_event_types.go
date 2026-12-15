@@ -23,4 +23,5 @@ var KnownWebhookEventTypes = map[string]bool{
 	"order.filled":                 true,
 	"order.rejected":               true,
 	"order.updated":                true,
+	"user.merged":                  true,
 }

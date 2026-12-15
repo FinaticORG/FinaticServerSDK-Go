@@ -273,7 +273,11 @@ func (r ApiCreateSessionRequest) Execute() (*SessionResponseDataEnvelope, *http.
 /*
 CreateSession Create Session
 
-Create an account-first v1 session from a company API key.
+Create an account-first v1 session from a company or personal API key.
+
+A personal API key opens a session over its owner's own accounts only
+(“userId“ may be omitted or must be the owner). Every request on that
+session re-checks the key, and order routes apply its trading settings.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateSessionRequest
