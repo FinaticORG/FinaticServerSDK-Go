@@ -35,8 +35,8 @@ EXAMPLES = {
     ("/api/v1/session/start", "post"): {"session_id": "sess_mock_123", "company_id": "co_mock", "user_id": "user_mock", "status": "active", "expires_at": "2026-12-12T13:00:00Z"},
     ("/api/v1/session/portal", "get"): {"portal_url": "https://connect.finatic.dev/portal/tok_mock"},
     ("/api/v1/accounts", "get"): [
-        {"accountId": "acc_mock_1", "brokerId": "alpaca", "accountName": "Mock Brokerage", "accountType": "margin", "currency": "USD"},
-        {"accountId": "acc_mock_2", "brokerId": "tastytrade", "accountName": "Mock IRA", "accountType": "ira", "currency": "USD"},
+        {"accountId": "acc_mock_1", "brokerId": "alpaca", "accountName": "Mock Brokerage", "accountType": "margin", "currency": "USD", "syncStatus": "ready"},
+        {"accountId": "acc_mock_2", "brokerId": "tastytrade", "accountName": "Mock IRA", "accountType": "ira", "currency": "USD", "syncStatus": "ready"},
     ],
 }
 for (path, method), data in EXAMPLES.items():
