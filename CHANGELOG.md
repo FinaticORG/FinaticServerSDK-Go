@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+### Fixes
+
+- **sdk:** extract field from error.details.errors[].loc; correct order sample
+
 ## 0.4.0
 
 ### Features
