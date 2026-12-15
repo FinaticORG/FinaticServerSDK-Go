@@ -8,8 +8,8 @@ import (
 	"fmt"
 )
 
-// Order is a broker order body. Standard fields (symbol, quantity, side,
-// type, timeInForce, limitPrice, assetType, ...) and provider-specific fields
+// Order is a broker order body. Standard fields (symbol, assetType, orderType,
+// action, orderQty, timeInForce, limitPrice, ...; camelCase) and provider-specific fields
 // are sent as given; Finatic validates them against the account's order
 // schema (API.AccountsAPI.GetOrderSchemas).
 type Order map[string]interface{}
@@ -26,7 +26,7 @@ func orderPayload(order Order) AccountOrderPayload {
 // safe to retry and is how Finatic deduplicates commands.
 //
 //	result, err := client.PlaceOrder(ctx, accountID,
-//		finatic.Order{"symbol": "AAPL", "quantity": 1, "side": "buy", "type": "market"},
+//		finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
 //		"partner-order-123")
 func (c *Client) PlaceOrder(ctx context.Context, accountID string, order Order, idempotencyKey string) (*FDXBrokerOrderCommandResult, error) {
 	if idempotencyKey == "" {
