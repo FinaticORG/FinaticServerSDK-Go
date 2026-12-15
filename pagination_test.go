@@ -50,7 +50,7 @@ func TestIterateStopsOnRepeatedToken(t *testing.T) {
 	srv, _ := fakeAPI(t, map[string]func(r *http.Request) (int, string){
 		"GET /api/v1/accounts/acct_1/transactions": func(r *http.Request) (int, string) {
 			calls++
-			return 200, envelope([]map[string]string{{"id": "t"}}, map[string]interface{}{"has_more": true, "next_page_token": "same"})
+			return 200, envelope([]map[string]interface{}{{"id": "t", "accountId": "acct_1", "transactionType": "BUY", "transactionDate": "2026-12-01T00:00:00Z", "transactionAmount": 1.5, "unitCode": "USD", "status": "POSTED"}}, map[string]interface{}{"has_more": true, "next_page_token": "same"})
 		},
 	})
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
@@ -97,7 +97,7 @@ func TestIterateSurfacesAPIErrorAndEarlyBreak(t *testing.T) {
 			return 403, `{"error":{"message":"no grant","code":"forbidden"},"trace_id":"t"}`
 		},
 		"GET /api/v1/accounts/acct_1/balances": func(r *http.Request) (int, string) {
-			return 200, envelope([]map[string]string{{"a": "1"}, {"a": "2"}}, map[string]interface{}{"has_more": true, "next_page_token": "n"})
+			return 200, envelope([]map[string]string{{"balanceId": "b1", "accountId": "acct_1", "balanceType": "CASH"}, {"balanceId": "b2", "accountId": "acct_1", "balanceType": "CASH"}}, map[string]interface{}{"has_more": true, "next_page_token": "n"})
 		},
 	})
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))

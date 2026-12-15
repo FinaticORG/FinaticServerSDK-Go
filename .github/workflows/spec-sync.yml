@@ -3,16 +3,14 @@ name: Spec sync
 # Pull the current FinaticAPI OpenAPI artifact, regenerate, test, and open (or
 # update) a pull request against develop when the generated SDK changed.
 # Triggers: repository_dispatch from FinaticAPI (event type
-# "finatic-api-spec-updated", optional client_payload.sha), a nightly fallback,
-# or a manual run. Needs the FINATIC_API_SPEC_TOKEN secret (read access to the
+# "finatic-api-spec-updated", optional client_payload.sha),
+# or a manual run (no nightly schedule). Needs the FINATIC_API_SPEC_TOKEN secret (read access to the
 # private FinaticORG/FinaticAPI repo); without it the run is skipped with a
 # warning.
 
 on:
   repository_dispatch:
     types: [finatic-api-spec-updated]
-  schedule:
-    - cron: "23 8 * * *"
   workflow_dispatch:
     inputs:
       ref:

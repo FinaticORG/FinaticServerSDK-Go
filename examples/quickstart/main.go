@@ -51,7 +51,7 @@ func main() {
 	}
 	success := accounts.GetSuccess()
 	for _, account := range success.Data {
-		accountID, _ := account["accountId"].(string)
+		accountID := account.AccountId
 		fmt.Println("account", accountID)
 		for position, err := range client.IteratePositions(ctx, accountID, 0) {
 			if err != nil {

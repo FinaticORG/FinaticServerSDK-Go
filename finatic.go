@@ -62,7 +62,9 @@ type Option func(*options)
 // WithBaseURL points the client at another API host (default https://api.finatic.dev).
 func WithBaseURL(baseURL string) Option { return func(o *options) { o.baseURL = baseURL } }
 
-// WithEnvironment sends X-Finatic-Environment on every request.
+// WithEnvironment sends X-Finatic-Environment on every request. It overrides
+// the environment otherwise inferred from the API key (fntc_sandbox_ keys are
+// sandbox) or FINATIC_API_ENVIRONMENT.
 func WithEnvironment(env Environment) Option { return func(o *options) { o.environment = env } }
 
 // WithMaxRetries sets retries after the first attempt (default 3, or
@@ -72,6 +74,25 @@ func WithMaxRetries(n int) Option { return func(o *options) { o.maxRetries = &n 
 // WithHTTPClient uses your *http.Client. Its Transport is wrapped (not
 // replaced) with the SDK header and retry policy.
 func WithHTTPClient(c *http.Client) Option { return func(o *options) { o.httpClient = c } }
+
+// ResolveEnvironment returns the environment to use: an explicit value wins,
+// then FINATIC_API_ENVIRONMENT ("live" or "sandbox"), then the API key prefix
+// (fntc_sandbox_ means sandbox), otherwise live.
+func ResolveEnvironment(apiKey string, explicit Environment) Environment {
+	if explicit != "" {
+		return explicit
+	}
+	switch Environment(os.Getenv("FINATIC_API_ENVIRONMENT")) {
+	case EnvironmentSandbox:
+		return EnvironmentSandbox
+	case EnvironmentLive:
+		return EnvironmentLive
+	}
+	if strings.HasPrefix(apiKey, "fntc_sandbox_") {
+		return EnvironmentSandbox
+	}
+	return EnvironmentLive
+}
 
 // New returns a server client for the company API key.
 func New(apiKey string, opts ...Option) *Client {
@@ -98,6 +119,7 @@ func New(apiKey string, opts ...Option) *Client {
 	cfg.Servers = ServerConfigurations{{URL: strings.TrimRight(o.baseURL, "/")}}
 	cfg.UserAgent = SDKHeaderValue
 	cfg.HTTPClient = httpClient
+	o.environment = ResolveEnvironment(apiKey, o.environment)
 	if o.environment != "" {
 		cfg.AddDefaultHeader("X-Finatic-Environment", string(o.environment))
 	}
