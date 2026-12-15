@@ -6,7 +6,7 @@ gitUserId: FinaticORG
 gitRepoId: FinaticServerSDK-Go
 additionalProperties:
   packageName: finatic
-  packageVersion: 0.1.1
+  packageVersion: 0.2.0
   withGoMod: true
   enumClassPrefix: true
   generateInterfaces: false
