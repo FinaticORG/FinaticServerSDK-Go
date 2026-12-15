@@ -24,7 +24,8 @@ type SessionResponseData struct {
 	// Company ID
 	CompanyId string `json:"company_id"`
 	// Session expiration time
-	ExpiresAt time.Time `json:"expires_at"`
+	ExpiresAt      time.Time      `json:"expires_at"`
+	MtIngestOrigin NullableString `json:"mt_ingest_origin,omitempty"`
 	// True when a valid provisional user_id was applied: trading/data may proceed, but portal connection-management still requires link-user / OTP step-up.
 	PortalConnectionManagementPending *bool `json:"portal_connection_management_pending,omitempty"`
 	// True when a provisional user_id was supplied on start but was not applied (invalid UUID or no broker connection with company access for this company).
@@ -114,6 +115,49 @@ func (o *SessionResponseData) GetExpiresAtOk() (*time.Time, bool) {
 // SetExpiresAt sets field value
 func (o *SessionResponseData) SetExpiresAt(v time.Time) {
 	o.ExpiresAt = v
+}
+
+// GetMtIngestOrigin returns the MtIngestOrigin field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *SessionResponseData) GetMtIngestOrigin() string {
+	if o == nil || IsNil(o.MtIngestOrigin.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.MtIngestOrigin.Get()
+}
+
+// GetMtIngestOriginOk returns a tuple with the MtIngestOrigin field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SessionResponseData) GetMtIngestOriginOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MtIngestOrigin.Get(), o.MtIngestOrigin.IsSet()
+}
+
+// HasMtIngestOrigin returns a boolean if a field has been set.
+func (o *SessionResponseData) HasMtIngestOrigin() bool {
+	if o != nil && o.MtIngestOrigin.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMtIngestOrigin gets a reference to the given NullableString and assigns it to the MtIngestOrigin field.
+func (o *SessionResponseData) SetMtIngestOrigin(v string) {
+	o.MtIngestOrigin.Set(&v)
+}
+
+// SetMtIngestOriginNil sets the value for MtIngestOrigin to be an explicit nil
+func (o *SessionResponseData) SetMtIngestOriginNil() {
+	o.MtIngestOrigin.Set(nil)
+}
+
+// UnsetMtIngestOrigin ensures that no value is present for MtIngestOrigin, not even an explicit nil
+func (o *SessionResponseData) UnsetMtIngestOrigin() {
+	o.MtIngestOrigin.Unset()
 }
 
 // GetPortalConnectionManagementPending returns the PortalConnectionManagementPending field value if set, zero value otherwise.
@@ -283,6 +327,9 @@ func (o SessionResponseData) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["company_id"] = o.CompanyId
 	toSerialize["expires_at"] = o.ExpiresAt
+	if o.MtIngestOrigin.IsSet() {
+		toSerialize["mt_ingest_origin"] = o.MtIngestOrigin.Get()
+	}
 	if !IsNil(o.PortalConnectionManagementPending) {
 		toSerialize["portal_connection_management_pending"] = o.PortalConnectionManagementPending
 	}
@@ -342,6 +389,7 @@ func (o *SessionResponseData) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "company_id")
 		delete(additionalProperties, "expires_at")
+		delete(additionalProperties, "mt_ingest_origin")
 		delete(additionalProperties, "portal_connection_management_pending")
 		delete(additionalProperties, "provided_user_id_rejected")
 		delete(additionalProperties, "session_id")

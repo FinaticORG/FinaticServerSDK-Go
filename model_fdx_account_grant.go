@@ -33,6 +33,7 @@ type FDXAccountGrant struct {
 	ExpiresAt            NullableTime   `json:"expiresAt,omitempty"`
 	Id                   string         `json:"id"`
 	LookbackDays         NullableInt32  `json:"lookbackDays,omitempty"`
+	RequirementsUnmet    []string       `json:"requirementsUnmet,omitempty"`
 	RevokedAt            NullableTime   `json:"revokedAt,omitempty"`
 	Status               string         `json:"status"`
 	UpdatedAt            NullableTime   `json:"updatedAt,omitempty"`
@@ -456,6 +457,39 @@ func (o *FDXAccountGrant) UnsetLookbackDays() {
 	o.LookbackDays.Unset()
 }
 
+// GetRequirementsUnmet returns the RequirementsUnmet field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FDXAccountGrant) GetRequirementsUnmet() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.RequirementsUnmet
+}
+
+// GetRequirementsUnmetOk returns a tuple with the RequirementsUnmet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FDXAccountGrant) GetRequirementsUnmetOk() ([]string, bool) {
+	if o == nil || IsNil(o.RequirementsUnmet) {
+		return nil, false
+	}
+	return o.RequirementsUnmet, true
+}
+
+// HasRequirementsUnmet returns a boolean if a field has been set.
+func (o *FDXAccountGrant) HasRequirementsUnmet() bool {
+	if o != nil && !IsNil(o.RequirementsUnmet) {
+		return true
+	}
+
+	return false
+}
+
+// SetRequirementsUnmet gets a reference to the given []string and assigns it to the RequirementsUnmet field.
+func (o *FDXAccountGrant) SetRequirementsUnmet(v []string) {
+	o.RequirementsUnmet = v
+}
+
 // GetRevokedAt returns the RevokedAt field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *FDXAccountGrant) GetRevokedAt() time.Time {
 	if o == nil || IsNil(o.RevokedAt.Get()) {
@@ -600,6 +634,9 @@ func (o FDXAccountGrant) ToMap() (map[string]interface{}, error) {
 	if o.LookbackDays.IsSet() {
 		toSerialize["lookbackDays"] = o.LookbackDays.Get()
 	}
+	if o.RequirementsUnmet != nil {
+		toSerialize["requirementsUnmet"] = o.RequirementsUnmet
+	}
 	if o.RevokedAt.IsSet() {
 		toSerialize["revokedAt"] = o.RevokedAt.Get()
 	}
@@ -668,6 +705,7 @@ func (o *FDXAccountGrant) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "expiresAt")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "lookbackDays")
+		delete(additionalProperties, "requirementsUnmet")
 		delete(additionalProperties, "revokedAt")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "updatedAt")

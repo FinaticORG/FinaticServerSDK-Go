@@ -124,8 +124,8 @@ func (c *Client) IteratePositions(ctx context.Context, accountID string, limit i
 }
 
 // IterateBalances yields every balance row of an account.
-func (c *Client) IterateBalances(ctx context.Context, accountID string, limit int32) iter.Seq2[map[string]interface{}, error] {
-	return tokenPages(func(token string) (page[map[string]interface{}], error) {
+func (c *Client) IterateBalances(ctx context.Context, accountID string, limit int32) iter.Seq2[FDXV1Balance, error] {
+	return tokenPages(func(token string) (page[FDXV1Balance], error) {
 		req := c.API.AccountsAPI.ListBalances(c.Context(ctx), accountID)
 		if limit > 0 {
 			req = req.Limit(limit)
@@ -133,13 +133,18 @@ func (c *Client) IterateBalances(ctx context.Context, accountID string, limit in
 		if token != "" {
 			req = req.PageToken(token)
 		}
-		return objectPage("balances", req.Execute)
+		resp, httpResp, err := req.Execute()
+		if err != nil || resp.Error != nil {
+			return page[FDXV1Balance]{}, listError("balances", resp.GetError(), resp.GetTraceId(), httpResp, err)
+		}
+		s := resp.GetSuccess()
+		return page[FDXV1Balance]{s.Data, s.Meta}, nil
 	})
 }
 
-// IterateTransactions yields every transaction of an account.
-func (c *Client) IterateTransactions(ctx context.Context, accountID string, limit int32) iter.Seq2[map[string]interface{}, error] {
-	return tokenPages(func(token string) (page[map[string]interface{}], error) {
+// IterateTransactions yields every transaction row of an account.
+func (c *Client) IterateTransactions(ctx context.Context, accountID string, limit int32) iter.Seq2[FDXV1Transaction, error] {
+	return tokenPages(func(token string) (page[FDXV1Transaction], error) {
 		req := c.API.AccountsAPI.ListTransactions(c.Context(ctx), accountID)
 		if limit > 0 {
 			req = req.Limit(limit)
@@ -147,7 +152,12 @@ func (c *Client) IterateTransactions(ctx context.Context, accountID string, limi
 		if token != "" {
 			req = req.PageToken(token)
 		}
-		return objectPage("transactions", req.Execute)
+		resp, httpResp, err := req.Execute()
+		if err != nil || resp.Error != nil {
+			return page[FDXV1Transaction]{}, listError("transactions", resp.GetError(), resp.GetTraceId(), httpResp, err)
+		}
+		s := resp.GetSuccess()
+		return page[FDXV1Transaction]{s.Data, s.Meta}, nil
 	})
 }
 

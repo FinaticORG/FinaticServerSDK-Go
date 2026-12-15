@@ -43,6 +43,7 @@ type FDXBrokerPosition struct {
 	PositionCreatedAt                NullableTime                             `json:"positionCreatedAt,omitempty"`
 	PositionGroupId                  NullableString                           `json:"positionGroupId,omitempty"`
 	PositionUpdatedAt                NullableTime                             `json:"positionUpdatedAt,omitempty"`
+	PriceSource                      NullableString                           `json:"priceSource,omitempty"`
 	Quantity                         Quantity1                                `json:"quantity"`
 	RealizedProfitLoss               NullableRealizedprofitloss               `json:"realizedProfitLoss,omitempty"`
 	RealizedProfitLossPercent        NullableRealizedprofitlosspercent        `json:"realizedProfitLossPercent,omitempty"`
@@ -827,6 +828,49 @@ func (o *FDXBrokerPosition) UnsetPositionUpdatedAt() {
 	o.PositionUpdatedAt.Unset()
 }
 
+// GetPriceSource returns the PriceSource field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FDXBrokerPosition) GetPriceSource() string {
+	if o == nil || IsNil(o.PriceSource.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PriceSource.Get()
+}
+
+// GetPriceSourceOk returns a tuple with the PriceSource field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FDXBrokerPosition) GetPriceSourceOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PriceSource.Get(), o.PriceSource.IsSet()
+}
+
+// HasPriceSource returns a boolean if a field has been set.
+func (o *FDXBrokerPosition) HasPriceSource() bool {
+	if o != nil && o.PriceSource.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPriceSource gets a reference to the given NullableString and assigns it to the PriceSource field.
+func (o *FDXBrokerPosition) SetPriceSource(v string) {
+	o.PriceSource.Set(&v)
+}
+
+// SetPriceSourceNil sets the value for PriceSource to be an explicit nil
+func (o *FDXBrokerPosition) SetPriceSourceNil() {
+	o.PriceSource.Set(nil)
+}
+
+// UnsetPriceSource ensures that no value is present for PriceSource, not even an explicit nil
+func (o *FDXBrokerPosition) UnsetPriceSource() {
+	o.PriceSource.Unset()
+}
+
 // GetQuantity returns the Quantity field value
 func (o *FDXBrokerPosition) GetQuantity() Quantity1 {
 	if o == nil {
@@ -1347,6 +1391,9 @@ func (o FDXBrokerPosition) ToMap() (map[string]interface{}, error) {
 	if o.PositionUpdatedAt.IsSet() {
 		toSerialize["positionUpdatedAt"] = o.PositionUpdatedAt.Get()
 	}
+	if o.PriceSource.IsSet() {
+		toSerialize["priceSource"] = o.PriceSource.Get()
+	}
 	toSerialize["quantity"] = o.Quantity
 	if o.RealizedProfitLoss.IsSet() {
 		toSerialize["realizedProfitLoss"] = o.RealizedProfitLoss.Get()
@@ -1444,6 +1491,7 @@ func (o *FDXBrokerPosition) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "positionCreatedAt")
 		delete(additionalProperties, "positionGroupId")
 		delete(additionalProperties, "positionUpdatedAt")
+		delete(additionalProperties, "priceSource")
 		delete(additionalProperties, "quantity")
 		delete(additionalProperties, "realizedProfitLoss")
 		delete(additionalProperties, "realizedProfitLossPercent")
