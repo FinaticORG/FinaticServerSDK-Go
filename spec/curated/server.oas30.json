@@ -33,6 +33,27 @@
             ],
             "title": "Scope",
             "type": "string"
+          },
+          "totalCurrency": {
+            "description": "Currency of totalValue when it is set.",
+            "nullable": true,
+            "title": "Totalcurrency",
+            "type": "string"
+          },
+          "totalValue": {
+            "description": "Grand total, only when every account reports the same currency (see totalCurrency); null with several currencies: use totalValueByCurrency.",
+            "nullable": true,
+            "title": "Totalvalue",
+            "type": "number"
+          },
+          "totalValueByCurrency": {
+            "additionalProperties": {
+              "nullable": true,
+              "type": "number"
+            },
+            "description": "Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.",
+            "title": "Totalvaluebycurrency",
+            "type": "object"
           }
         },
         "required": [
@@ -280,10 +301,33 @@
       "AccountRealizedPnl": {
         "description": "Realized P&L and trade statistics, per currency.",
         "properties": {
+          "basis": {
+            "default": "estimated_from_fills",
+            "description": "Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.",
+            "enum": [
+              "estimated_from_fills"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "basisNotice": {
+            "default": "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.",
+            "title": "Basisnotice",
+            "type": "string"
+          },
           "complete": {
             "description": "True when every computed instrument reconciled.",
             "title": "Complete",
             "type": "boolean"
+          },
+          "coverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RealizedPnlCoverage"
+              }
+            ],
+            "description": "Fills and instruments included in and excluded from the estimate, the date range covered and the unreconciled instruments.",
+            "nullable": true
           },
           "currencies": {
             "items": {
@@ -320,6 +364,21 @@
             "title": "Notcomputed",
             "type": "array"
           },
+          "realizedPnl": {
+            "description": "Estimated net realized P&L, only when every included instrument shares one currency (see totalCurrency); null when several currencies are involved: read realizedPnlByCurrency.",
+            "nullable": true,
+            "title": "Realizedpnl",
+            "type": "number"
+          },
+          "realizedPnlByCurrency": {
+            "additionalProperties": {
+              "nullable": true,
+              "type": "number"
+            },
+            "description": "Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies.",
+            "title": "Realizedpnlbycurrency",
+            "type": "object"
+          },
           "reconciledInstruments": {
             "title": "Reconciledinstruments",
             "type": "integer"
@@ -338,6 +397,12 @@
             "format": "date",
             "nullable": true,
             "title": "Startdate",
+            "type": "string"
+          },
+          "totalCurrency": {
+            "description": "Currency of realizedPnl when it is set.",
+            "nullable": true,
+            "title": "Totalcurrency",
             "type": "string"
           },
           "unreconciledInstruments": {
@@ -604,6 +669,21 @@
             "title": "Groupby",
             "type": "string"
           },
+          "latestValue": {
+            "description": "latestValueByCurrency collapsed to one number, only when every account reports the same currency (see totalCurrency); null with several currencies: use latestValueByCurrency.",
+            "nullable": true,
+            "title": "Latestvalue",
+            "type": "number"
+          },
+          "latestValueByCurrency": {
+            "additionalProperties": {
+              "nullable": true,
+              "type": "number"
+            },
+            "description": "Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.",
+            "title": "Latestvaluebycurrency",
+            "type": "object"
+          },
           "scope": {
             "description": "account: one account; accounts: every account the session can read; user/company: dashboard scopes.",
             "enum": [
@@ -620,6 +700,12 @@
             "format": "date",
             "nullable": true,
             "title": "Startdate",
+            "type": "string"
+          },
+          "totalCurrency": {
+            "description": "Currency of latestValue when it is set.",
+            "nullable": true,
+            "title": "Totalcurrency",
             "type": "string"
           }
         },
@@ -945,6 +1031,28 @@
         "title": "Concentration",
         "type": "object"
       },
+      "CoverageDateRange": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "nullable": true,
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "nullable": true,
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "CoverageDateRange",
+        "type": "object"
+      },
       "CreateSessionRequest": {
         "description": "Create-session request.",
         "properties": {
@@ -1012,7 +1120,8 @@
             "type": "array"
           },
           "cash": {
-            "description": "Sum of cash.",
+            "description": "Sum of cash. Null when an included account reports no cash (missing, not zero).",
+            "nullable": true,
             "title": "Cash",
             "type": "number"
           },
@@ -1069,7 +1178,8 @@
             "type": "number"
           },
           "unattributedValue": {
-            "description": "totalValue - cash - positionsValue.",
+            "description": "totalValue - cash - positionsValue. Null when cash is unknown.",
+            "nullable": true,
             "title": "Unattributedvalue",
             "type": "number"
           }
@@ -1109,16 +1219,27 @@
             "title": "Bysymbol",
             "type": "array"
           },
+          "coverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RealizedPnlCoverage"
+              }
+            ],
+            "description": "Coverage of this currency's instruments.",
+            "nullable": true
+          },
           "currency": {
             "nullable": true,
             "title": "Currency",
             "type": "string"
           },
           "fees": {
+            "nullable": true,
             "title": "Fees",
             "type": "number"
           },
           "grossRealizedPnl": {
+            "nullable": true,
             "title": "Grossrealizedpnl",
             "type": "number"
           },
@@ -1128,7 +1249,8 @@
             "type": "number"
           },
           "realizedPnl": {
-            "description": "Net realized P&L of reconciled instruments in the period.",
+            "description": "ESTIMATED net realized P&L of reconciled instruments in the period. Null when no instrument in this currency reconciled (no figure, not zero).",
+            "nullable": true,
             "title": "Realizedpnl",
             "type": "number"
           },
@@ -1198,6 +1320,19 @@
           },
           "metrics": {
             "$ref": "#/components/schemas/ValueHistoryMetrics"
+          },
+          "reconstructedDays": {
+            "default": 0,
+            "description": "Series days that include reconstructed values.",
+            "title": "Reconstructeddays",
+            "type": "integer"
+          },
+          "reconstructedUntil": {
+            "description": "Last day with reconstructed values; real snapshots take over after it. Null without reconstructed history.",
+            "format": "date",
+            "nullable": true,
+            "title": "Reconstructeduntil",
+            "type": "string"
           },
           "series": {
             "description": "Every day in the requested range within coverage.",
@@ -6706,6 +6841,74 @@
         "title": "PublicTradeCapability",
         "type": "object"
       },
+      "RealizedPnlCoverage": {
+        "description": "How much of the trading the estimate covers.",
+        "properties": {
+          "coverageRatio": {
+            "description": "fillsIncluded / (fillsIncluded + fillsExcluded + fillsNotComputed); null without fills.",
+            "nullable": true,
+            "title": "Coverageratio",
+            "type": "number"
+          },
+          "dateRange": {
+            "$ref": "#/components/schemas/CoverageDateRange",
+            "description": "First and last fill of the included instruments."
+          },
+          "fillsExcluded": {
+            "title": "Fillsexcluded",
+            "type": "integer"
+          },
+          "fillsIncluded": {
+            "title": "Fillsincluded",
+            "type": "integer"
+          },
+          "fillsNotComputed": {
+            "description": "Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.",
+            "title": "Fillsnotcomputed",
+            "type": "integer"
+          },
+          "instrumentsExcluded": {
+            "title": "Instrumentsexcluded",
+            "type": "integer"
+          },
+          "instrumentsIncluded": {
+            "title": "Instrumentsincluded",
+            "type": "integer"
+          },
+          "minCoverageRatio": {
+            "description": "Ratio below which the headline figure is not shown.",
+            "title": "Mincoverageratio",
+            "type": "number"
+          },
+          "sufficient": {
+            "description": "True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).",
+            "title": "Sufficient",
+            "type": "boolean"
+          },
+          "unreconciledInstruments": {
+            "description": "Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker's. Reported here, never netted into totals.",
+            "items": {
+              "$ref": "#/components/schemas/UnreconciledInstrument"
+            },
+            "title": "Unreconciledinstruments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "instrumentsIncluded",
+          "instrumentsExcluded",
+          "fillsIncluded",
+          "fillsExcluded",
+          "fillsNotComputed",
+          "coverageRatio",
+          "minCoverageRatio",
+          "sufficient",
+          "dateRange",
+          "unreconciledInstruments"
+        ],
+        "title": "RealizedPnlCoverage",
+        "type": "object"
+      },
       "RealizedTrade": {
         "description": "One closing fill: the lots it closed.",
         "properties": {
@@ -7559,6 +7762,103 @@
         "title": "TradeStats",
         "type": "object"
       },
+      "UnreconciledInstrument": {
+        "description": "An instrument left out of the headline totals, and why.",
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "assetClass": {
+            "title": "Assetclass",
+            "type": "string"
+          },
+          "brokerCostBasis": {
+            "description": "Cost basis the broker reports, when it reports one.",
+            "nullable": true,
+            "title": "Brokercostbasis",
+            "type": "number"
+          },
+          "currency": {
+            "nullable": true,
+            "title": "Currency",
+            "type": "string"
+          },
+          "fills": {
+            "description": "Stored fills of the instrument.",
+            "title": "Fills",
+            "type": "integer"
+          },
+          "fillsCostBasis": {
+            "description": "Cost of the open lots from our fills (FIFO).",
+            "nullable": true,
+            "title": "Fillscostbasis",
+            "type": "number"
+          },
+          "fillsQuantity": {
+            "description": "Quantity our fills leave open (signed).",
+            "nullable": true,
+            "title": "Fillsquantity",
+            "type": "number"
+          },
+          "firstFillDate": {
+            "format": "date",
+            "nullable": true,
+            "title": "Firstfilldate",
+            "type": "string"
+          },
+          "heldQuantity": {
+            "description": "Quantity the broker reports now (signed).",
+            "nullable": true,
+            "title": "Heldquantity",
+            "type": "number"
+          },
+          "lastFillDate": {
+            "format": "date",
+            "nullable": true,
+            "title": "Lastfilldate",
+            "type": "string"
+          },
+          "partialRealizedPnl": {
+            "description": "Realized P&L our fills give for the instrument in the period; not part of any total.",
+            "nullable": true,
+            "title": "Partialrealizedpnl",
+            "type": "number"
+          },
+          "reason": {
+            "description": "quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.",
+            "enum": [
+              "quantity_mismatch",
+              "cost_basis_mismatch",
+              "broker_cost_basis_unavailable",
+              "position_without_fills"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "symbol",
+          "assetClass",
+          "currency",
+          "reason",
+          "fills",
+          "firstFillDate",
+          "lastFillDate",
+          "fillsQuantity",
+          "heldQuantity",
+          "fillsCostBasis",
+          "brokerCostBasis",
+          "partialRealizedPnl"
+        ],
+        "title": "UnreconciledInstrument",
+        "type": "object"
+      },
       "UserOffboardingConnectionResult": {
         "description": "Tenant-safe result for one affected broker connection.",
         "properties": {
@@ -7830,7 +8130,7 @@
             "type": "integer"
           },
           "netExternalFlows": {
-            "description": "Deposits minus withdrawals since each account's previous snapshot, up to this day. Null on gaps.",
+            "description": "Deposits minus withdrawals since each account's previous snapshot, up to this day. Null on gaps and on reconstructed days (flows are unknown there).",
             "nullable": true,
             "title": "Netexternalflows",
             "type": "number"
@@ -7847,6 +8147,12 @@
             "title": "Partial",
             "type": "boolean"
           },
+          "reconstructed": {
+            "default": false,
+            "description": "True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.",
+            "title": "Reconstructed",
+            "type": "boolean"
+          },
           "removedAccounts": {
             "default": 0,
             "description": "Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set.",
@@ -7860,7 +8166,7 @@
             "type": "number"
           },
           "source": {
-            "description": "observed: live snapshots; reconstructed: rebuilt from market data (later); mixed: both. Null on gaps.",
+            "description": "observed: real snapshots of the broker's balance; reconstructed: rebuilt before the first snapshot from the broker's own transaction or equity history and proven to match the broker's balance to the cent (display only: it feeds no return or risk metric); mixed: both across accounts. Null on gaps.",
             "enum": [
               "observed",
               "reconstructed",
@@ -9201,7 +9507,7 @@
     },
     "/api/v1/accounts/allocation": {
       "get": {
-        "description": "Allocation and concentration of every account the session can read.\n\nFrom the daily snapshots of synced balances and positions (broker\nvalues, no market data), per currency with no FX. Breakdowns by asset\nclass (cash and unattributed value included), broker, account and\nsymbol, as shares of total value, plus concentration (largest position,\ntop 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.",
+        "description": "Allocation and concentration of every account the session can read.\n\nFrom the daily snapshots of synced balances and positions (broker\nvalues, no market data), per currency with no FX (``totalValueByCurrency``;\n``totalValue`` only when one currency is involved; ``cash`` is null when an\naccount reports none, never zero). Breakdowns by asset\nclass (cash and unattributed value included), broker, account and\nsymbol, as shares of total value, plus concentration (largest position,\ntop 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.",
         "operationId": "getAllocation",
         "parameters": [
           {
@@ -9214,6 +9520,22 @@
               "format": "date",
               "nullable": true,
               "title": "Asof",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "in": "query",
+            "name": "accountMode",
+            "required": false,
+            "schema": {
+              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "enum": [
+                "live",
+                "paper"
+              ],
+              "nullable": true,
+              "title": "Accountmode",
               "type": "string"
             }
           },
@@ -9371,7 +9693,7 @@
     },
     "/api/v1/accounts/history": {
       "get": {
-        "description": "Value over time of every account the session can read, per currency.\n\nOne point per day from daily snapshots of synced balances (no FX: one\nentry per currency). Days without a snapshot are null, never filled.\nA day where an account that contributed before has no value (it stopped\nsyncing for more than 7 days) is ``partial``: ``totalValue`` is null,\n``observedTotalValue`` sums the rest and ``missingAccountIds`` names the\nmissing accounts; returns and risk skip that day. A removed account\n(revoked or closed) leaves as a withdrawal, not a loss.\nTime-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and\nwithdrawals. History starts at ``coverageStart``. Needs the BALANCES\ndata cluster on each account's grant.",
+        "description": "Value over time of every account the session can read, per currency.\n\nOne point per day from daily snapshots of synced balances (no FX: one\nentry per currency; amounts of different currencies are never added:\n``latestValueByCurrency`` has each currency's latest total, and\n``latestValue`` with ``totalCurrency`` is set only when one currency is\ninvolved). Days without a snapshot are null, never filled or zero.\nA day where an account that contributed before has no value (it stopped\nsyncing for more than 7 days) is ``partial``: ``totalValue`` is null,\n``observedTotalValue`` sums the rest and ``missingAccountIds`` names the\nmissing accounts; returns and risk skip that day. A removed account\n(revoked or closed) leaves as a withdrawal, not a loss.\nTime-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and\nwithdrawals. History starts at ``coverageStart``. Each point has\n``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt\nbefore the first snapshot from the broker's own history and proven to match\nthe broker's balance to the cent, ``mixed``) and ``reconstructed``;\nreconstructed days are display only (returns and risk use real snapshots)\nand anything unproven is discarded. Needs the BALANCES data cluster on\neach account's grant.",
         "operationId": "getValueHistory",
         "parameters": [
           {
@@ -9413,6 +9735,22 @@
               ],
               "nullable": true,
               "title": "Groupby",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "in": "query",
+            "name": "accountMode",
+            "required": false,
+            "schema": {
+              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "enum": [
+                "live",
+                "paper"
+              ],
+              "nullable": true,
+              "title": "Accountmode",
               "type": "string"
             }
           },
@@ -9570,7 +9908,7 @@
     },
     "/api/v1/accounts/realized-pnl": {
       "get": {
-        "description": "Realized P&L and trade statistics of every account the session can read.\n\nFIFO over each account's stored fills of equities, crypto and equity\noptions, per currency. An instrument whose fills do not reconcile with\nthe quantity held now is reported separately (partialRealizedPnl), and\nfutures, forex and CFDs are listed under notComputed. Needs the ORDERS\nand POSITIONS data clusters.",
+        "description": "Realized P&L and trade statistics of every account the session can read.\n\nAn ESTIMATE (``basis: estimated_from_fills``): FIFO over each account's\nstored fills of equities, crypto and equity options, per currency, never\nconverted. ``coverage`` says how many fills and instruments are included,\nthe date range covered, whether coverage is ``sufficient`` for a headline,\nand lists ``unreconciledInstruments`` (fills-derived quantity or cost basis\ndoes not match the broker's): they are excluded from the totals and\nreported separately. ``realizedPnl`` is set only for a single currency,\notherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are\nlisted under notComputed. Needs the ORDERS and POSITIONS data clusters.",
         "operationId": "getRealizedPnl",
         "parameters": [
           {
@@ -9596,6 +9934,22 @@
               "format": "date",
               "nullable": true,
               "title": "Enddate",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+            "in": "query",
+            "name": "accountMode",
+            "required": false,
+            "schema": {
+              "description": "Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.",
+              "enum": [
+                "live",
+                "paper"
+              ],
+              "nullable": true,
+              "title": "Accountmode",
               "type": "string"
             }
           },
@@ -12501,7 +12855,7 @@
     },
     "/api/v1/accounts/{accountId}/realized-pnl": {
       "get": {
-        "description": "One account's realized P&L and trade statistics (FIFO over its fills).\n\nNeeds the ORDERS and POSITIONS data clusters.",
+        "description": "One account's ESTIMATED realized P&L and trade statistics (FIFO).\n\nComputed from the fills Finatic holds (``basis: estimated_from_fills``),\nwith ``coverage`` and ``unreconciledInstruments`` as on the aggregate\nroute. Needs the ORDERS and POSITIONS data clusters.",
         "operationId": "getAccountRealizedPnl",
         "parameters": [
           {

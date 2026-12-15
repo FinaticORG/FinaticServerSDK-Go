@@ -21,10 +21,14 @@ var _ MappedNullable = &AccountAllocation{}
 // AccountAllocation Allocation and concentration, per currency.
 type AccountAllocation struct {
 	// Requested day; each account uses its latest snapshot day.
-	AsOfDate             string               `json:"asOfDate"`
-	Currencies           []CurrencyAllocation `json:"currencies"`
-	OldestSnapshotDate   NullableString       `json:"oldestSnapshotDate"`
-	Scope                string               `json:"scope"`
+	AsOfDate           string               `json:"asOfDate"`
+	Currencies         []CurrencyAllocation `json:"currencies"`
+	OldestSnapshotDate NullableString       `json:"oldestSnapshotDate"`
+	Scope              string               `json:"scope"`
+	TotalCurrency      NullableString       `json:"totalCurrency,omitempty"`
+	TotalValue         NullableFloat64      `json:"totalValue,omitempty"`
+	// Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.
+	TotalValueByCurrency map[string]TotalvaluebycurrencyValue `json:"totalValueByCurrency,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -149,6 +153,124 @@ func (o *AccountAllocation) SetScope(v string) {
 	o.Scope = v
 }
 
+// GetTotalCurrency returns the TotalCurrency field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountAllocation) GetTotalCurrency() string {
+	if o == nil || IsNil(o.TotalCurrency.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TotalCurrency.Get()
+}
+
+// GetTotalCurrencyOk returns a tuple with the TotalCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountAllocation) GetTotalCurrencyOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TotalCurrency.Get(), o.TotalCurrency.IsSet()
+}
+
+// HasTotalCurrency returns a boolean if a field has been set.
+func (o *AccountAllocation) HasTotalCurrency() bool {
+	if o != nil && o.TotalCurrency.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalCurrency gets a reference to the given NullableString and assigns it to the TotalCurrency field.
+func (o *AccountAllocation) SetTotalCurrency(v string) {
+	o.TotalCurrency.Set(&v)
+}
+
+// SetTotalCurrencyNil sets the value for TotalCurrency to be an explicit nil
+func (o *AccountAllocation) SetTotalCurrencyNil() {
+	o.TotalCurrency.Set(nil)
+}
+
+// UnsetTotalCurrency ensures that no value is present for TotalCurrency, not even an explicit nil
+func (o *AccountAllocation) UnsetTotalCurrency() {
+	o.TotalCurrency.Unset()
+}
+
+// GetTotalValue returns the TotalValue field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountAllocation) GetTotalValue() float64 {
+	if o == nil || IsNil(o.TotalValue.Get()) {
+		var ret float64
+		return ret
+	}
+	return *o.TotalValue.Get()
+}
+
+// GetTotalValueOk returns a tuple with the TotalValue field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountAllocation) GetTotalValueOk() (*float64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TotalValue.Get(), o.TotalValue.IsSet()
+}
+
+// HasTotalValue returns a boolean if a field has been set.
+func (o *AccountAllocation) HasTotalValue() bool {
+	if o != nil && o.TotalValue.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalValue gets a reference to the given NullableFloat64 and assigns it to the TotalValue field.
+func (o *AccountAllocation) SetTotalValue(v float64) {
+	o.TotalValue.Set(&v)
+}
+
+// SetTotalValueNil sets the value for TotalValue to be an explicit nil
+func (o *AccountAllocation) SetTotalValueNil() {
+	o.TotalValue.Set(nil)
+}
+
+// UnsetTotalValue ensures that no value is present for TotalValue, not even an explicit nil
+func (o *AccountAllocation) UnsetTotalValue() {
+	o.TotalValue.Unset()
+}
+
+// GetTotalValueByCurrency returns the TotalValueByCurrency field value if set, zero value otherwise.
+func (o *AccountAllocation) GetTotalValueByCurrency() map[string]TotalvaluebycurrencyValue {
+	if o == nil || IsNil(o.TotalValueByCurrency) {
+		var ret map[string]TotalvaluebycurrencyValue
+		return ret
+	}
+	return o.TotalValueByCurrency
+}
+
+// GetTotalValueByCurrencyOk returns a tuple with the TotalValueByCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AccountAllocation) GetTotalValueByCurrencyOk() (map[string]TotalvaluebycurrencyValue, bool) {
+	if o == nil || IsNil(o.TotalValueByCurrency) {
+		return map[string]TotalvaluebycurrencyValue{}, false
+	}
+	return o.TotalValueByCurrency, true
+}
+
+// HasTotalValueByCurrency returns a boolean if a field has been set.
+func (o *AccountAllocation) HasTotalValueByCurrency() bool {
+	if o != nil && !IsNil(o.TotalValueByCurrency) {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalValueByCurrency gets a reference to the given map[string]TotalvaluebycurrencyValue and assigns it to the TotalValueByCurrency field.
+func (o *AccountAllocation) SetTotalValueByCurrency(v map[string]TotalvaluebycurrencyValue) {
+	o.TotalValueByCurrency = v
+}
+
 func (o AccountAllocation) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -163,6 +285,15 @@ func (o AccountAllocation) ToMap() (map[string]interface{}, error) {
 	toSerialize["currencies"] = o.Currencies
 	toSerialize["oldestSnapshotDate"] = o.OldestSnapshotDate.Get()
 	toSerialize["scope"] = o.Scope
+	if o.TotalCurrency.IsSet() {
+		toSerialize["totalCurrency"] = o.TotalCurrency.Get()
+	}
+	if o.TotalValue.IsSet() {
+		toSerialize["totalValue"] = o.TotalValue.Get()
+	}
+	if !IsNil(o.TotalValueByCurrency) {
+		toSerialize["totalValueByCurrency"] = o.TotalValueByCurrency
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -213,6 +344,9 @@ func (o *AccountAllocation) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "oldestSnapshotDate")
 		delete(additionalProperties, "scope")
+		delete(additionalProperties, "totalCurrency")
+		delete(additionalProperties, "totalValue")
+		delete(additionalProperties, "totalValueByCurrency")
 		o.AdditionalProperties = additionalProperties
 	}
 
