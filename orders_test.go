@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"testing"
+	"time"
 )
 
 func TestPlaceOrderSendsEveryField(t *testing.T) {
@@ -69,5 +70,30 @@ func TestModifyAndCancelOrder(t *testing.T) {
 	}
 	if _, err := c.CancelOrder(context.Background(), "acct_1", "o1", "c1"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestPlaceOrderRetriedOn503WithIdempotencyKey(t *testing.T) {
+	calls := 0
+	srv, _ := fakeAPI(t, map[string]func(r *http.Request) (int, string){
+		"POST /api/v1/accounts/acct_1/orders": func(r *http.Request) (int, string) {
+			calls++
+			if calls == 1 {
+				return 503, `{"error":{"message":"busy"}}`
+			}
+			if r.Header.Get("Idempotency-Key") != "k-1" {
+				return 400, `{}`
+			}
+			return 200, envelope(map[string]interface{}{"action": "place", "accepted": true, "order": order("o1")}, nil)
+		},
+	})
+	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(2))
+	tr := c.API.GetConfig().HTTPClient.Transport.(*Transport)
+	tr.sleep = func(context.Context, time.Duration) error { return nil }
+	if _, err := c.PlaceOrder(context.Background(), "acct_1", Order{"symbol": "AAPL"}, "k-1"); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 2 {
+		t.Fatalf("calls = %d, want 2", calls)
 	}
 }
