@@ -49,6 +49,7 @@ model_contractmultiplier.go
 model_contractmultiplier_1.go
 model_costbasis.go
 model_costbasiswithcommission.go
+model_coverage_date_range.go
 model_create_session_request.go
 model_currency_allocation.go
 model_currency_realized_pnl.go
@@ -193,6 +194,7 @@ model_public_trade_capability.go
 model_quantity.go
 model_quantity_1.go
 model_quantity_2.go
+model_realized_pnl_coverage.go
 model_realized_trade.go
 model_realizedprofitloss.go
 model_realizedprofitlosspercent.go
@@ -247,12 +249,14 @@ model_token_response_data_envelope.go
 model_token_response_data_payload.go
 model_totalcashvalue.go
 model_totalrealizedpnl.go
+model_totalvaluebycurrency_value.go
 model_trade_stats.go
 model_transactionamount.go
 model_units.go
 model_unrealizedprofitloss.go
 model_unrealizedprofitloss_1.go
 model_unrealizedprofitlosspercent.go
+model_unreconciled_instrument.go
 model_user_offboarding_connection_result.go
 model_user_offboarding_result.go
 model_user_offboarding_result_envelope.go

@@ -29,6 +29,9 @@ type CurrencyValueHistory struct {
 	Currency      NullableString      `json:"currency"`
 	Groups        []ValueHistoryGroup `json:"groups,omitempty"`
 	Metrics       ValueHistoryMetrics `json:"metrics"`
+	// Series days that include reconstructed values.
+	ReconstructedDays  *int32         `json:"reconstructedDays,omitempty"`
+	ReconstructedUntil NullableString `json:"reconstructedUntil,omitempty"`
 	// Every day in the requested range within coverage.
 	Series               []ValueHistoryPoint `json:"series"`
 	AdditionalProperties map[string]interface{}
@@ -47,6 +50,8 @@ func NewCurrencyValueHistory(accountIds []string, coverageEnd string, coverageSt
 	this.CoverageStart = coverageStart
 	this.Currency = currency
 	this.Metrics = metrics
+	var reconstructedDays int32 = 0
+	this.ReconstructedDays = &reconstructedDays
 	this.Series = series
 	return &this
 }
@@ -56,6 +61,8 @@ func NewCurrencyValueHistory(accountIds []string, coverageEnd string, coverageSt
 // but it doesn't guarantee that properties required by API are set
 func NewCurrencyValueHistoryWithDefaults() *CurrencyValueHistory {
 	this := CurrencyValueHistory{}
+	var reconstructedDays int32 = 0
+	this.ReconstructedDays = &reconstructedDays
 	return &this
 }
 
@@ -214,6 +221,81 @@ func (o *CurrencyValueHistory) SetMetrics(v ValueHistoryMetrics) {
 	o.Metrics = v
 }
 
+// GetReconstructedDays returns the ReconstructedDays field value if set, zero value otherwise.
+func (o *CurrencyValueHistory) GetReconstructedDays() int32 {
+	if o == nil || IsNil(o.ReconstructedDays) {
+		var ret int32
+		return ret
+	}
+	return *o.ReconstructedDays
+}
+
+// GetReconstructedDaysOk returns a tuple with the ReconstructedDays field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CurrencyValueHistory) GetReconstructedDaysOk() (*int32, bool) {
+	if o == nil || IsNil(o.ReconstructedDays) {
+		return nil, false
+	}
+	return o.ReconstructedDays, true
+}
+
+// HasReconstructedDays returns a boolean if a field has been set.
+func (o *CurrencyValueHistory) HasReconstructedDays() bool {
+	if o != nil && !IsNil(o.ReconstructedDays) {
+		return true
+	}
+
+	return false
+}
+
+// SetReconstructedDays gets a reference to the given int32 and assigns it to the ReconstructedDays field.
+func (o *CurrencyValueHistory) SetReconstructedDays(v int32) {
+	o.ReconstructedDays = &v
+}
+
+// GetReconstructedUntil returns the ReconstructedUntil field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CurrencyValueHistory) GetReconstructedUntil() string {
+	if o == nil || IsNil(o.ReconstructedUntil.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ReconstructedUntil.Get()
+}
+
+// GetReconstructedUntilOk returns a tuple with the ReconstructedUntil field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CurrencyValueHistory) GetReconstructedUntilOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ReconstructedUntil.Get(), o.ReconstructedUntil.IsSet()
+}
+
+// HasReconstructedUntil returns a boolean if a field has been set.
+func (o *CurrencyValueHistory) HasReconstructedUntil() bool {
+	if o != nil && o.ReconstructedUntil.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetReconstructedUntil gets a reference to the given NullableString and assigns it to the ReconstructedUntil field.
+func (o *CurrencyValueHistory) SetReconstructedUntil(v string) {
+	o.ReconstructedUntil.Set(&v)
+}
+
+// SetReconstructedUntilNil sets the value for ReconstructedUntil to be an explicit nil
+func (o *CurrencyValueHistory) SetReconstructedUntilNil() {
+	o.ReconstructedUntil.Set(nil)
+}
+
+// UnsetReconstructedUntil ensures that no value is present for ReconstructedUntil, not even an explicit nil
+func (o *CurrencyValueHistory) UnsetReconstructedUntil() {
+	o.ReconstructedUntil.Unset()
+}
+
 // GetSeries returns the Series field value
 func (o *CurrencyValueHistory) GetSeries() []ValueHistoryPoint {
 	if o == nil {
@@ -256,6 +338,12 @@ func (o CurrencyValueHistory) ToMap() (map[string]interface{}, error) {
 		toSerialize["groups"] = o.Groups
 	}
 	toSerialize["metrics"] = o.Metrics
+	if !IsNil(o.ReconstructedDays) {
+		toSerialize["reconstructedDays"] = o.ReconstructedDays
+	}
+	if o.ReconstructedUntil.IsSet() {
+		toSerialize["reconstructedUntil"] = o.ReconstructedUntil.Get()
+	}
 	toSerialize["series"] = o.Series
 
 	for key, value := range o.AdditionalProperties {
@@ -311,6 +399,8 @@ func (o *CurrencyValueHistory) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "currency")
 		delete(additionalProperties, "groups")
 		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "reconstructedDays")
+		delete(additionalProperties, "reconstructedUntil")
 		delete(additionalProperties, "series")
 		o.AdditionalProperties = additionalProperties
 	}

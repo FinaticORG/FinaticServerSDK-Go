@@ -20,16 +20,15 @@ var _ MappedNullable = &CurrencyAllocation{}
 
 // CurrencyAllocation Allocation of the accounts reporting one currency (no FX).
 type CurrencyAllocation struct {
-	Accounts     int32              `json:"accounts"`
-	ByAccount    []AllocationBucket `json:"byAccount"`
-	ByAssetClass []AllocationBucket `json:"byAssetClass"`
-	ByBroker     []AllocationBucket `json:"byBroker"`
-	BySymbol     []AllocationBucket `json:"bySymbol"`
-	ByUser       []AllocationBucket `json:"byUser"`
-	// Sum of cash.
-	Cash          float64        `json:"cash"`
-	Concentration Concentration  `json:"concentration"`
-	Currency      NullableString `json:"currency"`
+	Accounts      int32              `json:"accounts"`
+	ByAccount     []AllocationBucket `json:"byAccount"`
+	ByAssetClass  []AllocationBucket `json:"byAssetClass"`
+	ByBroker      []AllocationBucket `json:"byBroker"`
+	BySymbol      []AllocationBucket `json:"bySymbol"`
+	ByUser        []AllocationBucket `json:"byUser"`
+	Cash          NullableFloat64    `json:"cash"`
+	Concentration Concentration      `json:"concentration"`
+	Currency      NullableString     `json:"currency"`
 	// Ids of the missing accounts.
 	MissingAccountIds []string `json:"missingAccountIds,omitempty"`
 	// Accounts without a recent snapshot.
@@ -41,10 +40,9 @@ type CurrencyAllocation struct {
 	// True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
 	Partial *bool `json:"partial,omitempty"`
 	// Sum of valued positions.
-	PositionsValue float64         `json:"positionsValue"`
-	TotalValue     NullableFloat64 `json:"totalValue"`
-	// totalValue - cash - positionsValue.
-	UnattributedValue    float64 `json:"unattributedValue"`
+	PositionsValue       float64         `json:"positionsValue"`
+	TotalValue           NullableFloat64 `json:"totalValue"`
+	UnattributedValue    NullableFloat64 `json:"unattributedValue"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -54,7 +52,7 @@ type _CurrencyAllocation CurrencyAllocation
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCurrencyAllocation(accounts int32, byAccount []AllocationBucket, byAssetClass []AllocationBucket, byBroker []AllocationBucket, bySymbol []AllocationBucket, byUser []AllocationBucket, cash float64, concentration Concentration, currency NullableString, notionalExposure []AllocationBucket, observedTotalValue float64, positionsValue float64, totalValue NullableFloat64, unattributedValue float64) *CurrencyAllocation {
+func NewCurrencyAllocation(accounts int32, byAccount []AllocationBucket, byAssetClass []AllocationBucket, byBroker []AllocationBucket, bySymbol []AllocationBucket, byUser []AllocationBucket, cash NullableFloat64, concentration Concentration, currency NullableString, notionalExposure []AllocationBucket, observedTotalValue float64, positionsValue float64, totalValue NullableFloat64, unattributedValue NullableFloat64) *CurrencyAllocation {
 	this := CurrencyAllocation{}
 	this.Accounts = accounts
 	this.ByAccount = byAccount
@@ -236,27 +234,29 @@ func (o *CurrencyAllocation) SetByUser(v []AllocationBucket) {
 }
 
 // GetCash returns the Cash field value
+// If the value is explicit nil, the zero value for float64 will be returned
 func (o *CurrencyAllocation) GetCash() float64 {
-	if o == nil {
+	if o == nil || o.Cash.Get() == nil {
 		var ret float64
 		return ret
 	}
 
-	return o.Cash
+	return *o.Cash.Get()
 }
 
 // GetCashOk returns a tuple with the Cash field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CurrencyAllocation) GetCashOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Cash, true
+	return o.Cash.Get(), o.Cash.IsSet()
 }
 
 // SetCash sets field value
 func (o *CurrencyAllocation) SetCash(v float64) {
-	o.Cash = v
+	o.Cash.Set(&v)
 }
 
 // GetConcentration returns the Concentration field value
@@ -504,27 +504,29 @@ func (o *CurrencyAllocation) SetTotalValue(v float64) {
 }
 
 // GetUnattributedValue returns the UnattributedValue field value
+// If the value is explicit nil, the zero value for float64 will be returned
 func (o *CurrencyAllocation) GetUnattributedValue() float64 {
-	if o == nil {
+	if o == nil || o.UnattributedValue.Get() == nil {
 		var ret float64
 		return ret
 	}
 
-	return o.UnattributedValue
+	return *o.UnattributedValue.Get()
 }
 
 // GetUnattributedValueOk returns a tuple with the UnattributedValue field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CurrencyAllocation) GetUnattributedValueOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.UnattributedValue, true
+	return o.UnattributedValue.Get(), o.UnattributedValue.IsSet()
 }
 
 // SetUnattributedValue sets field value
 func (o *CurrencyAllocation) SetUnattributedValue(v float64) {
-	o.UnattributedValue = v
+	o.UnattributedValue.Set(&v)
 }
 
 func (o CurrencyAllocation) MarshalJSON() ([]byte, error) {
@@ -545,7 +547,7 @@ func (o CurrencyAllocation) ToMap() (map[string]interface{}, error) {
 	if o.ByUser != nil {
 		toSerialize["byUser"] = o.ByUser
 	}
-	toSerialize["cash"] = o.Cash
+	toSerialize["cash"] = o.Cash.Get()
 	toSerialize["concentration"] = o.Concentration
 	toSerialize["currency"] = o.Currency.Get()
 	if !IsNil(o.MissingAccountIds) {
@@ -561,7 +563,7 @@ func (o CurrencyAllocation) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["positionsValue"] = o.PositionsValue
 	toSerialize["totalValue"] = o.TotalValue.Get()
-	toSerialize["unattributedValue"] = o.UnattributedValue
+	toSerialize["unattributedValue"] = o.UnattributedValue.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value

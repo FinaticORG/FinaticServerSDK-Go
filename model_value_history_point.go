@@ -37,6 +37,8 @@ type ValueHistoryPoint struct {
 	ObservedTotalValue NullableFloat64 `json:"observedTotalValue,omitempty"`
 	// True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop.
 	Partial *bool `json:"partial,omitempty"`
+	// True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.
+	Reconstructed *bool `json:"reconstructed,omitempty"`
 	// Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set.
 	RemovedAccounts      *int32          `json:"removedAccounts,omitempty"`
 	RemovedValue         NullableFloat64 `json:"removedValue,omitempty"`
@@ -65,6 +67,8 @@ func NewValueHistoryPoint(accounts int32, buyingPower NullableFloat64, cash Null
 	this.NetExternalFlows = netExternalFlows
 	var partial bool = false
 	this.Partial = &partial
+	var reconstructed bool = false
+	this.Reconstructed = &reconstructed
 	var removedAccounts int32 = 0
 	this.RemovedAccounts = &removedAccounts
 	this.Source = source
@@ -84,6 +88,8 @@ func NewValueHistoryPointWithDefaults() *ValueHistoryPoint {
 	this.MissingAccounts = &missingAccounts
 	var partial bool = false
 	this.Partial = &partial
+	var reconstructed bool = false
+	this.Reconstructed = &reconstructed
 	var removedAccounts int32 = 0
 	this.RemovedAccounts = &removedAccounts
 	return &this
@@ -386,6 +392,38 @@ func (o *ValueHistoryPoint) SetPartial(v bool) {
 	o.Partial = &v
 }
 
+// GetReconstructed returns the Reconstructed field value if set, zero value otherwise.
+func (o *ValueHistoryPoint) GetReconstructed() bool {
+	if o == nil || IsNil(o.Reconstructed) {
+		var ret bool
+		return ret
+	}
+	return *o.Reconstructed
+}
+
+// GetReconstructedOk returns a tuple with the Reconstructed field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ValueHistoryPoint) GetReconstructedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Reconstructed) {
+		return nil, false
+	}
+	return o.Reconstructed, true
+}
+
+// HasReconstructed returns a boolean if a field has been set.
+func (o *ValueHistoryPoint) HasReconstructed() bool {
+	if o != nil && !IsNil(o.Reconstructed) {
+		return true
+	}
+
+	return false
+}
+
+// SetReconstructed gets a reference to the given bool and assigns it to the Reconstructed field.
+func (o *ValueHistoryPoint) SetReconstructed(v bool) {
+	o.Reconstructed = &v
+}
+
 // GetRemovedAccounts returns the RemovedAccounts field value if set, zero value otherwise.
 func (o *ValueHistoryPoint) GetRemovedAccounts() int32 {
 	if o == nil || IsNil(o.RemovedAccounts) {
@@ -569,6 +607,9 @@ func (o ValueHistoryPoint) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Partial) {
 		toSerialize["partial"] = o.Partial
 	}
+	if !IsNil(o.Reconstructed) {
+		toSerialize["reconstructed"] = o.Reconstructed
+	}
 	if !IsNil(o.RemovedAccounts) {
 		toSerialize["removedAccounts"] = o.RemovedAccounts
 	}
@@ -638,6 +679,7 @@ func (o *ValueHistoryPoint) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "netExternalFlows")
 		delete(additionalProperties, "observedTotalValue")
 		delete(additionalProperties, "partial")
+		delete(additionalProperties, "reconstructed")
 		delete(additionalProperties, "removedAccounts")
 		delete(additionalProperties, "removedValue")
 		delete(additionalProperties, "source")
