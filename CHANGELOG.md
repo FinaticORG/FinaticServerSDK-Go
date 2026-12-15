@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 6e52f604; infer environment from key prefix
+
+### Fixes
+
+- **mock:** include required syncStatus in account mock
+- **ci:** remove unconditional dependency auto-enable (#12)
+- **ci:** stage release and spec-sync changes with plain git add -A
+
 ## 0.1.1
 
 ### Other changes
