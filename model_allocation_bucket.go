@@ -29,6 +29,7 @@ type AllocationBucket struct {
 	Positions int32 `json:"positions"`
 	// Broker-reported value of the slice.
 	Value                float64         `json:"value"`
+	ValueSource          NullableString  `json:"valueSource,omitempty"`
 	Weight               NullableFloat64 `json:"weight"`
 	AdditionalProperties map[string]interface{}
 }
@@ -257,6 +258,49 @@ func (o *AllocationBucket) SetValue(v float64) {
 	o.Value = v
 }
 
+// GetValueSource returns the ValueSource field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AllocationBucket) GetValueSource() string {
+	if o == nil || IsNil(o.ValueSource.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ValueSource.Get()
+}
+
+// GetValueSourceOk returns a tuple with the ValueSource field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AllocationBucket) GetValueSourceOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ValueSource.Get(), o.ValueSource.IsSet()
+}
+
+// HasValueSource returns a boolean if a field has been set.
+func (o *AllocationBucket) HasValueSource() bool {
+	if o != nil && o.ValueSource.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetValueSource gets a reference to the given NullableString and assigns it to the ValueSource field.
+func (o *AllocationBucket) SetValueSource(v string) {
+	o.ValueSource.Set(&v)
+}
+
+// SetValueSourceNil sets the value for ValueSource to be an explicit nil
+func (o *AllocationBucket) SetValueSourceNil() {
+	o.ValueSource.Set(nil)
+}
+
+// UnsetValueSource ensures that no value is present for ValueSource, not even an explicit nil
+func (o *AllocationBucket) UnsetValueSource() {
+	o.ValueSource.Unset()
+}
+
 // GetWeight returns the Weight field value
 // If the value is explicit nil, the zero value for float64 will be returned
 func (o *AllocationBucket) GetWeight() float64 {
@@ -305,6 +349,9 @@ func (o AllocationBucket) ToMap() (map[string]interface{}, error) {
 	toSerialize["key"] = o.Key
 	toSerialize["positions"] = o.Positions
 	toSerialize["value"] = o.Value
+	if o.ValueSource.IsSet() {
+		toSerialize["valueSource"] = o.ValueSource.Get()
+	}
 	toSerialize["weight"] = o.Weight.Get()
 
 	for key, value := range o.AdditionalProperties {
@@ -358,6 +405,7 @@ func (o *AllocationBucket) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "key")
 		delete(additionalProperties, "positions")
 		delete(additionalProperties, "value")
+		delete(additionalProperties, "valueSource")
 		delete(additionalProperties, "weight")
 		o.AdditionalProperties = additionalProperties
 	}

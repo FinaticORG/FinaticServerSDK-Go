@@ -20,9 +20,10 @@ var _ MappedNullable = &NotComputed{}
 
 // NotComputed struct for NotComputed
 type NotComputed struct {
-	AssetClass           string `json:"assetClass"`
-	Fills                int32  `json:"fills"`
-	Reason               string `json:"reason"`
+	AssetClass           string  `json:"assetClass"`
+	Fills                int32   `json:"fills"`
+	Reason               string  `json:"reason"`
+	ReasonCode           *string `json:"reasonCode,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -37,6 +38,8 @@ func NewNotComputed(assetClass string, fills int32, reason string) *NotComputed 
 	this.AssetClass = assetClass
 	this.Fills = fills
 	this.Reason = reason
+	var reasonCode string = "asset_type_not_supported"
+	this.ReasonCode = &reasonCode
 	return &this
 }
 
@@ -45,6 +48,8 @@ func NewNotComputed(assetClass string, fills int32, reason string) *NotComputed 
 // but it doesn't guarantee that properties required by API are set
 func NewNotComputedWithDefaults() *NotComputed {
 	this := NotComputed{}
+	var reasonCode string = "asset_type_not_supported"
+	this.ReasonCode = &reasonCode
 	return &this
 }
 
@@ -120,6 +125,38 @@ func (o *NotComputed) SetReason(v string) {
 	o.Reason = v
 }
 
+// GetReasonCode returns the ReasonCode field value if set, zero value otherwise.
+func (o *NotComputed) GetReasonCode() string {
+	if o == nil || IsNil(o.ReasonCode) {
+		var ret string
+		return ret
+	}
+	return *o.ReasonCode
+}
+
+// GetReasonCodeOk returns a tuple with the ReasonCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NotComputed) GetReasonCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.ReasonCode) {
+		return nil, false
+	}
+	return o.ReasonCode, true
+}
+
+// HasReasonCode returns a boolean if a field has been set.
+func (o *NotComputed) HasReasonCode() bool {
+	if o != nil && !IsNil(o.ReasonCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetReasonCode gets a reference to the given string and assigns it to the ReasonCode field.
+func (o *NotComputed) SetReasonCode(v string) {
+	o.ReasonCode = &v
+}
+
 func (o NotComputed) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -133,6 +170,9 @@ func (o NotComputed) ToMap() (map[string]interface{}, error) {
 	toSerialize["assetClass"] = o.AssetClass
 	toSerialize["fills"] = o.Fills
 	toSerialize["reason"] = o.Reason
+	if !IsNil(o.ReasonCode) {
+		toSerialize["reasonCode"] = o.ReasonCode
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -181,6 +221,7 @@ func (o *NotComputed) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "assetClass")
 		delete(additionalProperties, "fills")
 		delete(additionalProperties, "reason")
+		delete(additionalProperties, "reasonCode")
 		o.AdditionalProperties = additionalProperties
 	}
 

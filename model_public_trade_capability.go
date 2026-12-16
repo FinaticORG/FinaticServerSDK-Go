@@ -11,7 +11,6 @@ API version: 1.0.0
 package finatic
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,13 @@ var _ MappedNullable = &PublicTradeCapability{}
 // PublicTradeCapability Trading capability for one provider asset class.
 type PublicTradeCapability struct {
 	// Public provider-specific trading caveats.
-	Caveats []string `json:"caveats"`
+	Caveats       []string                    `json:"caveats"`
+	OrderFeatures NullablePublicOrderFeatures `json:"orderFeatures,omitempty"`
 	// Supported normalized order types.
 	OrderTypes []string `json:"orderTypes"`
 	// Whether trading is supported for this asset class.
-	SupportsTrading bool `json:"supportsTrading"`
+	SupportsTrading      bool `json:"supportsTrading"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PublicTradeCapability PublicTradeCapability
@@ -73,6 +74,49 @@ func (o *PublicTradeCapability) GetCaveatsOk() ([]string, bool) {
 // SetCaveats sets field value
 func (o *PublicTradeCapability) SetCaveats(v []string) {
 	o.Caveats = v
+}
+
+// GetOrderFeatures returns the OrderFeatures field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PublicTradeCapability) GetOrderFeatures() PublicOrderFeatures {
+	if o == nil || IsNil(o.OrderFeatures.Get()) {
+		var ret PublicOrderFeatures
+		return ret
+	}
+	return *o.OrderFeatures.Get()
+}
+
+// GetOrderFeaturesOk returns a tuple with the OrderFeatures field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PublicTradeCapability) GetOrderFeaturesOk() (*PublicOrderFeatures, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OrderFeatures.Get(), o.OrderFeatures.IsSet()
+}
+
+// HasOrderFeatures returns a boolean if a field has been set.
+func (o *PublicTradeCapability) HasOrderFeatures() bool {
+	if o != nil && o.OrderFeatures.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderFeatures gets a reference to the given NullablePublicOrderFeatures and assigns it to the OrderFeatures field.
+func (o *PublicTradeCapability) SetOrderFeatures(v PublicOrderFeatures) {
+	o.OrderFeatures.Set(&v)
+}
+
+// SetOrderFeaturesNil sets the value for OrderFeatures to be an explicit nil
+func (o *PublicTradeCapability) SetOrderFeaturesNil() {
+	o.OrderFeatures.Set(nil)
+}
+
+// UnsetOrderFeatures ensures that no value is present for OrderFeatures, not even an explicit nil
+func (o *PublicTradeCapability) UnsetOrderFeatures() {
+	o.OrderFeatures.Unset()
 }
 
 // GetOrderTypes returns the OrderTypes field value
@@ -134,8 +178,16 @@ func (o PublicTradeCapability) MarshalJSON() ([]byte, error) {
 func (o PublicTradeCapability) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["caveats"] = o.Caveats
+	if o.OrderFeatures.IsSet() {
+		toSerialize["orderFeatures"] = o.OrderFeatures.Get()
+	}
 	toSerialize["orderTypes"] = o.OrderTypes
 	toSerialize["supportsTrading"] = o.SupportsTrading
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +217,23 @@ func (o *PublicTradeCapability) UnmarshalJSON(data []byte) (err error) {
 
 	varPublicTradeCapability := _PublicTradeCapability{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPublicTradeCapability)
+	err = json.Unmarshal(data, &varPublicTradeCapability)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PublicTradeCapability(varPublicTradeCapability)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "caveats")
+		delete(additionalProperties, "orderFeatures")
+		delete(additionalProperties, "orderTypes")
+		delete(additionalProperties, "supportsTrading")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

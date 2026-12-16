@@ -24,6 +24,14 @@
             "title": "Oldestsnapshotdate",
             "type": "string"
           },
+          "outOfDateAccounts": {
+            "description": "Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.",
+            "items": {
+              "$ref": "#/components/schemas/OutOfDateAccount"
+            },
+            "title": "Outofdateaccounts",
+            "type": "array"
+          },
           "scope": {
             "enum": [
               "account",
@@ -209,6 +217,15 @@
             "$ref": "#/components/schemas/EventContractCapabilityResponse",
             "description": "Account-scoped Event Contract capability axes."
           },
+          "orderFeaturesByAssetClass": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "description": "Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null = not verified).",
+            "title": "Orderfeaturesbyassetclass",
+            "type": "object"
+          },
           "orderSchema": {
             "additionalProperties": true,
             "description": "Developer-facing normalized order JSON Schema.",
@@ -233,6 +250,7 @@
           "orderSchema",
           "brokerWireSchema",
           "supportedOrderTypesByAssetClass",
+          "orderFeaturesByAssetClass",
           "eventContract"
         ],
         "title": "AccountOrderSchemaResponse",
@@ -815,6 +833,16 @@
             "title": "Value",
             "type": "number"
           },
+          "valueSource": {
+            "description": "Symbol and exposure slices: 'calculated' when any position in the slice was valued as quantity x price x contract size because the broker reported no market value; otherwise 'broker'.",
+            "enum": [
+              "broker",
+              "calculated"
+            ],
+            "nullable": true,
+            "title": "Valuesource",
+            "type": "string"
+          },
           "weight": {
             "description": "Share of totalValue (0.25 = 25%); null if total <= 0.",
             "nullable": true,
@@ -974,6 +1002,72 @@
         "title": "SuccessPayload[BrokerConnectionOffboardingResult]",
         "type": "object"
       },
+      "BrokerRealizedCheck": {
+        "description": "Our realized P&L for one broker-reported window, next to the broker's.",
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "asOf": {
+            "description": "When the broker reported the figure.",
+            "format": "date-time",
+            "title": "Asof",
+            "type": "string"
+          },
+          "brokerRealizedPnl": {
+            "description": "Realized P&L reported by the broker, net of commissions.",
+            "title": "Brokerrealizedpnl",
+            "type": "number"
+          },
+          "computedRealizedPnl": {
+            "description": "Our fills' P&L for the same window, net of known fees.",
+            "title": "Computedrealizedpnl",
+            "type": "number"
+          },
+          "difference": {
+            "description": "computedRealizedPnl minus brokerRealizedPnl.",
+            "title": "Difference",
+            "type": "number"
+          },
+          "fillsWithoutFee": {
+            "description": "Fills in the window whose commission we do not hold; their P&L is before fees.",
+            "title": "Fillswithoutfee",
+            "type": "integer"
+          },
+          "status": {
+            "description": "agrees: within 1 or 1%. agrees_before_missing_fees: ours is higher by no more than the fees of the fills without a stored commission. differs: fills are likely missing (or extra); the totals are not sufficient.",
+            "enum": [
+              "agrees",
+              "agrees_before_missing_fees",
+              "differs"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "window": {
+            "description": "day: current trading day (rolls 17:00 New York). week: since Sunday 17:00 New York.",
+            "enum": [
+              "day",
+              "week"
+            ],
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "window",
+          "asOf",
+          "brokerRealizedPnl",
+          "computedRealizedPnl",
+          "difference",
+          "fillsWithoutFee",
+          "status"
+        ],
+        "title": "BrokerRealizedCheck",
+        "type": "object"
+      },
       "CatalogEnvironment": {
         "description": "Requested Finatic execution environment.",
         "enum": [
@@ -1051,6 +1145,43 @@
           "end"
         ],
         "title": "CoverageDateRange",
+        "type": "object"
+      },
+      "CoverageExclusion": {
+        "description": "Fills left out of the headline, grouped by their one true reason.",
+        "properties": {
+          "fills": {
+            "title": "Fills",
+            "type": "integer"
+          },
+          "instruments": {
+            "description": "Instruments affected; null when only fills are counted.",
+            "nullable": true,
+            "title": "Instruments",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "Why these fills are not in the totals. Only quantity_mismatch, cost_basis_mismatch, broker_cost_basis_unavailable and position_without_fills say our data disagrees with or lacks the broker's position; contract_size_unknown, expired_no_settlement, asset_type_not_supported and side_not_buy_or_sell do not.",
+            "enum": [
+              "quantity_mismatch",
+              "cost_basis_mismatch",
+              "broker_cost_basis_unavailable",
+              "position_without_fills",
+              "contract_size_unknown",
+              "expired_no_settlement",
+              "asset_type_not_supported",
+              "side_not_buy_or_sell"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "fills",
+          "instruments"
+        ],
+        "title": "CoverageExclusion",
         "type": "object"
       },
       "CreateSessionRequest": {
@@ -1159,6 +1290,20 @@
             "description": "Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.",
             "title": "Observedtotalvalue",
             "type": "number"
+          },
+          "openPositions": {
+            "description": "Every open position (up to 500): valued ones first by absolute value, then the ones without a value.",
+            "items": {
+              "$ref": "#/components/schemas/OpenPosition"
+            },
+            "title": "Openpositions",
+            "type": "array"
+          },
+          "openPositionsTotal": {
+            "default": 0,
+            "description": "Open positions before the row cap.",
+            "title": "Openpositionstotal",
+            "type": "integer"
           },
           "partial": {
             "default": false,
@@ -1856,18 +2001,10 @@
             "type": "string"
           },
           "commission": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Total commission for this order (aggregated from fills)",
             "nullable": true,
-            "title": "Commission"
+            "title": "Commission",
+            "type": "number"
           },
           "connectionId": {
             "description": "User-broker connection identifier",
@@ -3429,18 +3566,10 @@
             "title": "Assettype"
           },
           "averageFillPrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Average fill price (VWAP)",
             "nullable": true,
-            "title": "Averagefillprice"
+            "title": "Averagefillprice",
+            "type": "number"
           },
           "brokerProvidedSymbol": {
             "description": "Raw symbol/contract from broker",
@@ -3455,18 +3584,10 @@
             "type": "string"
           },
           "contractMultiplier": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Units of the instrument per 1.0 of quantity, as stated by the broker (e.g. TradeLocker lotSize: 100 for an index CFD, 100000 for an FX lot). quantity stays in the broker's unit (lots); P&L in quoteCurrency = quantity * contractMultiplier * price change. Null when the broker did not state it.",
             "nullable": true,
-            "title": "Contractmultiplier"
+            "title": "Contractmultiplier",
+            "type": "number"
           },
           "cryptoBaseSymbol": {
             "description": "Crypto base symbol",
@@ -3488,18 +3609,10 @@
             "type": "string"
           },
           "filledQuantity": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Filled quantity",
             "nullable": true,
-            "title": "Filledquantity"
+            "title": "Filledquantity",
+            "type": "number"
           },
           "futureUnderlyingAssetType": {
             "anyOf": [
@@ -3529,32 +3642,16 @@
             "type": "integer"
           },
           "limitPrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Limit price",
             "nullable": true,
-            "title": "Limitprice"
+            "title": "Limitprice",
+            "type": "number"
           },
           "notional": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Notional value for this leg",
             "nullable": true,
-            "title": "Notional"
+            "title": "Notional",
+            "type": "number"
           },
           "optionType": {
             "description": "Option type (CALL, PUT)",
@@ -3576,17 +3673,9 @@
             "title": "Positionintent"
           },
           "quantity": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Requested quantity",
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "number"
           },
           "quoteCurrency": {
             "description": "Currency the prices are quoted in, as stated by the broker: an FX pair's counter currency (JPY for GBPJPY), so quantity * contractMultiplier * price change is P&L in this currency, not the account currency. Null when unknown.",
@@ -3595,18 +3684,10 @@
             "type": "string"
           },
           "remainingQuantity": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Remaining open quantity",
             "nullable": true,
-            "title": "Remainingquantity"
+            "title": "Remainingquantity",
+            "type": "number"
           },
           "securityId": {
             "description": "Symbol or instrument identifier",
@@ -3638,60 +3719,28 @@
             "title": "Side"
           },
           "stopPrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Stop price",
             "nullable": true,
-            "title": "Stopprice"
+            "title": "Stopprice",
+            "type": "number"
           },
           "strikePrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Strike price",
             "nullable": true,
-            "title": "Strikeprice"
+            "title": "Strikeprice",
+            "type": "number"
           },
           "tickSize": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Minimum price change at the price of this leg, as stated by the broker (e.g. TradeLocker tickSize for the price range containing the leg price). Null when unknown.",
             "nullable": true,
-            "title": "Ticksize"
+            "title": "Ticksize",
+            "type": "number"
           },
           "tickValue": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Value of one tick for that range, as stated by the broker (e.g. TradeLocker tickCost). Null when unknown.",
             "nullable": true,
-            "title": "Tickvalue"
+            "title": "Tickvalue",
+            "type": "number"
           },
           "underlyingSymbol": {
             "description": "Underlying symbol",
@@ -5733,6 +5782,15 @@
           "reason": {
             "title": "Reason",
             "type": "string"
+          },
+          "reasonCode": {
+            "default": "asset_type_not_supported",
+            "enum": [
+              "asset_type_not_supported",
+              "side_not_buy_or_sell"
+            ],
+            "title": "Reasoncode",
+            "type": "string"
           }
         },
         "required": [
@@ -5860,6 +5918,155 @@
           }
         },
         "title": "SuccessPayload[dict[str, Any]]",
+        "type": "object"
+      },
+      "OpenPosition": {
+        "description": "One open position of the latest snapshot day, as the broker sent it.\n\nA value or P&L we do not have is null (show a dash), never zero.",
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "accountMode": {
+            "description": "Paper (demo, practice) or live; unknown counts as live.",
+            "enum": [
+              "live",
+              "paper"
+            ],
+            "title": "Accountmode",
+            "type": "string"
+          },
+          "assetClass": {
+            "nullable": true,
+            "title": "Assetclass",
+            "type": "string"
+          },
+          "notional": {
+            "description": "Futures, forex and CFDs: value is exposure, not invested money.",
+            "title": "Notional",
+            "type": "boolean"
+          },
+          "price": {
+            "description": "Broker-reported price.",
+            "nullable": true,
+            "title": "Price",
+            "type": "number"
+          },
+          "quantity": {
+            "nullable": true,
+            "title": "Quantity",
+            "type": "number"
+          },
+          "side": {
+            "nullable": true,
+            "title": "Side",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "unrealizedPl": {
+            "nullable": true,
+            "title": "Unrealizedpl",
+            "type": "number"
+          },
+          "unrealizedPlSource": {
+            "description": "'broker' = reported; 'calculated' = value - cost basis; null = unknown.",
+            "enum": [
+              "broker",
+              "calculated"
+            ],
+            "nullable": true,
+            "title": "Unrealizedplsource",
+            "type": "string"
+          },
+          "value": {
+            "description": "Market value (signed: shorts negative); null if unknown.",
+            "nullable": true,
+            "title": "Value",
+            "type": "number"
+          },
+          "valueSource": {
+            "description": "'broker' = reported by the broker; 'calculated' = quantity x broker price x contract size; null = no value.",
+            "enum": [
+              "broker",
+              "calculated"
+            ],
+            "nullable": true,
+            "title": "Valuesource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "assetClass",
+          "side",
+          "quantity",
+          "accountId",
+          "accountMode",
+          "value",
+          "valueSource",
+          "price",
+          "notional",
+          "unrealizedPl",
+          "unrealizedPlSource"
+        ],
+        "title": "OpenPosition",
+        "type": "object"
+      },
+      "OutOfDateAccount": {
+        "description": "An account whose connection needs a new sign-in (reconnect).",
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "broker": {
+            "nullable": true,
+            "title": "Broker",
+            "type": "string"
+          },
+          "connectionId": {
+            "nullable": true,
+            "title": "Connectionid",
+            "type": "string"
+          },
+          "connectionStatus": {
+            "description": "needs_reauth, reauth_required or pending_initial_auth (a reconnect that was started and not finished).",
+            "title": "Connectionstatus",
+            "type": "string"
+          },
+          "currency": {
+            "nullable": true,
+            "title": "Currency",
+            "type": "string"
+          },
+          "lastSnapshotDate": {
+            "description": "Day of the account's last value snapshot, if any.",
+            "format": "date",
+            "nullable": true,
+            "title": "Lastsnapshotdate",
+            "type": "string"
+          },
+          "lastUpdatedAt": {
+            "description": "When the connection last synced (else null). Show as 'Reconnect needed, last updated <date>'.",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Lastupdatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "connectionId",
+          "broker",
+          "connectionStatus",
+          "currency",
+          "lastSnapshotDate",
+          "lastUpdatedAt"
+        ],
+        "title": "OutOfDateAccount",
         "type": "object"
       },
       "PeriodRealizedPnl": {
@@ -6408,6 +6615,98 @@
         "title": "PublicOrderExecutionCapability",
         "type": "object"
       },
+      "PublicOrderFeatures": {
+        "additionalProperties": false,
+        "description": "Order features for one provider asset class.\n\n``true`` = Finatic accepts and sends it, ``false`` = refused before\ndispatch, ``null`` = not verified with the broker yet.",
+        "properties": {
+          "brokerOffersNotWired": {
+            "description": "Features the broker offers that Finatic does not send yet.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Brokeroffersnotwired",
+            "type": "array"
+          },
+          "extendedHours": {
+            "description": "Pre- and post-market (extended-hours) orders.",
+            "nullable": true,
+            "title": "Extendedhours",
+            "type": "boolean"
+          },
+          "extendedHoursOrderTypes": {
+            "description": "Order types allowed outside regular hours; null = any.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "title": "Extendedhoursordertypes",
+            "type": "array"
+          },
+          "fractional": {
+            "description": "Fractional quantities (shares, units or lots).",
+            "nullable": true,
+            "title": "Fractional",
+            "type": "boolean"
+          },
+          "notional": {
+            "description": "Dollar-amount (notional) orders instead of a quantity.",
+            "nullable": true,
+            "title": "Notional",
+            "type": "boolean"
+          },
+          "overnight24h": {
+            "description": "Overnight or 24-hour trading (or a market that never closes).",
+            "nullable": true,
+            "title": "Overnight24H",
+            "type": "boolean"
+          },
+          "shortSelling": {
+            "description": "Short selling.",
+            "nullable": true,
+            "title": "Shortselling",
+            "type": "boolean"
+          },
+          "timeInForce": {
+            "description": "Accepted timeInForce values; null when not published.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "title": "Timeinforce",
+            "type": "array"
+          },
+          "tradingSessions": {
+            "description": "Accepted tradingSession values; null when not published.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "title": "Tradingsessions",
+            "type": "array"
+          },
+          "unverifiedFeatures": {
+            "description": "Features Finatic accepts and sends that are not yet proven with the broker; each is null above.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unverifiedfeatures",
+            "type": "array"
+          }
+        },
+        "required": [
+          "extendedHours",
+          "overnight24h",
+          "tradingSessions",
+          "fractional",
+          "notional",
+          "shortSelling",
+          "timeInForce",
+          "extendedHoursOrderTypes",
+          "brokerOffersNotWired"
+        ],
+        "title": "PublicOrderFeatures",
+        "type": "object"
+      },
       "PublicPlatformHealth": {
         "additionalProperties": false,
         "description": "platform-health/v2: shared per-platform data, identical for every slug in the family.",
@@ -6819,6 +7118,16 @@
             "title": "Caveats",
             "type": "array"
           },
+          "orderFeatures": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicOrderFeatures"
+              }
+            ],
+            "default": null,
+            "description": "Extended-hours, overnight/24-hour, fractional, notional, session and time-in-force labels; null until published for this asset class.",
+            "nullable": true
+          },
           "orderTypes": {
             "description": "Supported normalized order types.",
             "items": {
@@ -6844,8 +7153,16 @@
       "RealizedPnlCoverage": {
         "description": "How much of the trading the estimate covers.",
         "properties": {
+          "brokerChecks": {
+            "description": "Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false.",
+            "items": {
+              "$ref": "#/components/schemas/BrokerRealizedCheck"
+            },
+            "title": "Brokerchecks",
+            "type": "array"
+          },
           "coverageRatio": {
-            "description": "fillsIncluded / (fillsIncluded + fillsExcluded + fillsNotComputed); null without fills.",
+            "description": "fillsIncluded / (fillsIncluded + fillsExcluded + fillsNotComputed); null without fills. Expired cash-settled contracts (fillsExpiredUnsettled) are not in the denominator.",
             "nullable": true,
             "title": "Coverageratio",
             "type": "number"
@@ -6854,8 +7171,22 @@
             "$ref": "#/components/schemas/CoverageDateRange",
             "description": "First and last fill of the included instruments."
           },
+          "exclusions": {
+            "description": "Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.",
+            "items": {
+              "$ref": "#/components/schemas/CoverageExclusion"
+            },
+            "title": "Exclusions",
+            "type": "array"
+          },
           "fillsExcluded": {
             "title": "Fillsexcluded",
+            "type": "integer"
+          },
+          "fillsExpiredUnsettled": {
+            "default": 0,
+            "description": "Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.",
+            "title": "Fillsexpiredunsettled",
             "type": "integer"
           },
           "fillsIncluded": {
@@ -6863,8 +7194,14 @@
             "type": "integer"
           },
           "fillsNotComputed": {
-            "description": "Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.",
+            "description": "Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).",
             "title": "Fillsnotcomputed",
+            "type": "integer"
+          },
+          "fillsWithoutFee": {
+            "default": 0,
+            "description": "Fills in the totals whose commission we do not hold. Their P&L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).",
+            "title": "Fillswithoutfee",
             "type": "integer"
           },
           "instrumentsExcluded": {
@@ -6881,7 +7218,7 @@
             "type": "number"
           },
           "sufficient": {
-            "description": "True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).",
+            "description": "True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).",
             "title": "Sufficient",
             "type": "boolean"
           },
@@ -7826,12 +8163,14 @@
             "type": "number"
           },
           "reason": {
-            "description": "quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.",
+            "description": "quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&L is computed and this is NOT a mismatch with the broker's positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&L is not in any total and this is NOT a mismatch with the broker's positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.",
             "enum": [
               "quantity_mismatch",
               "cost_basis_mismatch",
               "broker_cost_basis_unavailable",
-              "position_without_fills"
+              "position_without_fills",
+              "contract_size_unknown",
+              "expired_no_settlement"
             ],
             "title": "Reason",
             "type": "string"
