@@ -24,9 +24,11 @@ type AccountAllocation struct {
 	AsOfDate           string               `json:"asOfDate"`
 	Currencies         []CurrencyAllocation `json:"currencies"`
 	OldestSnapshotDate NullableString       `json:"oldestSnapshotDate"`
-	Scope              string               `json:"scope"`
-	TotalCurrency      NullableString       `json:"totalCurrency,omitempty"`
-	TotalValue         NullableFloat64      `json:"totalValue,omitempty"`
+	// Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.
+	OutOfDateAccounts []OutOfDateAccount `json:"outOfDateAccounts,omitempty"`
+	Scope             string             `json:"scope"`
+	TotalCurrency     NullableString     `json:"totalCurrency,omitempty"`
+	TotalValue        NullableFloat64    `json:"totalValue,omitempty"`
 	// Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.
 	TotalValueByCurrency map[string]TotalvaluebycurrencyValue `json:"totalValueByCurrency,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -127,6 +129,38 @@ func (o *AccountAllocation) GetOldestSnapshotDateOk() (*string, bool) {
 // SetOldestSnapshotDate sets field value
 func (o *AccountAllocation) SetOldestSnapshotDate(v string) {
 	o.OldestSnapshotDate.Set(&v)
+}
+
+// GetOutOfDateAccounts returns the OutOfDateAccounts field value if set, zero value otherwise.
+func (o *AccountAllocation) GetOutOfDateAccounts() []OutOfDateAccount {
+	if o == nil || IsNil(o.OutOfDateAccounts) {
+		var ret []OutOfDateAccount
+		return ret
+	}
+	return o.OutOfDateAccounts
+}
+
+// GetOutOfDateAccountsOk returns a tuple with the OutOfDateAccounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AccountAllocation) GetOutOfDateAccountsOk() ([]OutOfDateAccount, bool) {
+	if o == nil || IsNil(o.OutOfDateAccounts) {
+		return nil, false
+	}
+	return o.OutOfDateAccounts, true
+}
+
+// HasOutOfDateAccounts returns a boolean if a field has been set.
+func (o *AccountAllocation) HasOutOfDateAccounts() bool {
+	if o != nil && !IsNil(o.OutOfDateAccounts) {
+		return true
+	}
+
+	return false
+}
+
+// SetOutOfDateAccounts gets a reference to the given []OutOfDateAccount and assigns it to the OutOfDateAccounts field.
+func (o *AccountAllocation) SetOutOfDateAccounts(v []OutOfDateAccount) {
+	o.OutOfDateAccounts = v
 }
 
 // GetScope returns the Scope field value
@@ -284,6 +318,9 @@ func (o AccountAllocation) ToMap() (map[string]interface{}, error) {
 	toSerialize["asOfDate"] = o.AsOfDate
 	toSerialize["currencies"] = o.Currencies
 	toSerialize["oldestSnapshotDate"] = o.OldestSnapshotDate.Get()
+	if !IsNil(o.OutOfDateAccounts) {
+		toSerialize["outOfDateAccounts"] = o.OutOfDateAccounts
+	}
 	toSerialize["scope"] = o.Scope
 	if o.TotalCurrency.IsSet() {
 		toSerialize["totalCurrency"] = o.TotalCurrency.Get()
@@ -343,6 +380,7 @@ func (o *AccountAllocation) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "asOfDate")
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "oldestSnapshotDate")
+		delete(additionalProperties, "outOfDateAccounts")
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "totalCurrency")
 		delete(additionalProperties, "totalValue")

@@ -22,7 +22,7 @@ var _ MappedNullable = &FDXBrokerOrderFill{}
 // FDXBrokerOrderFill FDX-style order fill/execution schema.  Represents individual order executions/fills.
 type FDXBrokerOrderFill struct {
 	AssetType          Assettype                  `json:"assetType"`
-	Commission         NullableCommission1        `json:"commission,omitempty"`
+	Commission         NullableCommission         `json:"commission,omitempty"`
 	ContractMultiplier NullableContractmultiplier `json:"contractMultiplier,omitempty"`
 	// Broker execution timestamp
 	ExecutedAt  time.Time      `json:"executedAt"`
@@ -101,9 +101,9 @@ func (o *FDXBrokerOrderFill) SetAssetType(v Assettype) {
 }
 
 // GetCommission returns the Commission field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrderFill) GetCommission() Commission1 {
+func (o *FDXBrokerOrderFill) GetCommission() Commission {
 	if o == nil || IsNil(o.Commission.Get()) {
-		var ret Commission1
+		var ret Commission
 		return ret
 	}
 	return *o.Commission.Get()
@@ -112,7 +112,7 @@ func (o *FDXBrokerOrderFill) GetCommission() Commission1 {
 // GetCommissionOk returns a tuple with the Commission field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrderFill) GetCommissionOk() (*Commission1, bool) {
+func (o *FDXBrokerOrderFill) GetCommissionOk() (*Commission, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -128,8 +128,8 @@ func (o *FDXBrokerOrderFill) HasCommission() bool {
 	return false
 }
 
-// SetCommission gets a reference to the given NullableCommission1 and assigns it to the Commission field.
-func (o *FDXBrokerOrderFill) SetCommission(v Commission1) {
+// SetCommission gets a reference to the given NullableCommission and assigns it to the Commission field.
+func (o *FDXBrokerOrderFill) SetCommission(v Commission) {
 	o.Commission.Set(&v)
 }
 

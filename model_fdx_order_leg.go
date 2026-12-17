@@ -21,34 +21,35 @@ var _ MappedNullable = &FDXOrderLeg{}
 // FDXOrderLeg FDX-style order leg schema for multi-leg orders.
 type FDXOrderLeg struct {
 	AssetType                 Assettype                         `json:"assetType"`
-	AverageFillPrice          NullableAveragefillprice          `json:"averageFillPrice,omitempty"`
+	AverageFillPrice          NullableFloat64                   `json:"averageFillPrice,omitempty"`
 	BrokerProvidedSymbol      NullableString                    `json:"brokerProvidedSymbol,omitempty"`
 	ContractCode              NullableString                    `json:"contractCode,omitempty"`
-	ContractMultiplier        NullableContractmultiplier1       `json:"contractMultiplier,omitempty"`
+	ContractMultiplier        NullableFloat64                   `json:"contractMultiplier,omitempty"`
 	CryptoBaseSymbol          NullableString                    `json:"cryptoBaseSymbol,omitempty"`
 	CryptoQuoteSymbol         NullableString                    `json:"cryptoQuoteSymbol,omitempty"`
 	ExpirationDate            NullableString                    `json:"expirationDate,omitempty"`
-	FilledQuantity            NullableFilledquantity            `json:"filledQuantity,omitempty"`
+	FilledQuantity            NullableFloat64                   `json:"filledQuantity,omitempty"`
 	FutureUnderlyingAssetType NullableFutureunderlyingassettype `json:"futureUnderlyingAssetType,omitempty"`
 	Instrument                NullableFDXInstrumentDescriptor   `json:"instrument,omitempty"`
 	// Leg index (0 for single-leg)
-	LegIndex          int32                     `json:"legIndex"`
-	LimitPrice        NullableLimitprice        `json:"limitPrice,omitempty"`
-	Notional          NullableNotional2         `json:"notional,omitempty"`
-	OptionType        NullableString            `json:"optionType,omitempty"`
-	PositionIntent    NullablePositionintent    `json:"positionIntent,omitempty"`
-	Quantity          Quantity2                 `json:"quantity"`
-	QuoteCurrency     NullableString            `json:"quoteCurrency,omitempty"`
-	RemainingQuantity NullableRemainingquantity `json:"remainingQuantity,omitempty"`
+	LegIndex       int32                  `json:"legIndex"`
+	LimitPrice     NullableFloat64        `json:"limitPrice,omitempty"`
+	Notional       NullableFloat64        `json:"notional,omitempty"`
+	OptionType     NullableString         `json:"optionType,omitempty"`
+	PositionIntent NullablePositionintent `json:"positionIntent,omitempty"`
+	// Requested quantity
+	Quantity          float64         `json:"quantity"`
+	QuoteCurrency     NullableString  `json:"quoteCurrency,omitempty"`
+	RemainingQuantity NullableFloat64 `json:"remainingQuantity,omitempty"`
 	// Symbol or instrument identifier
-	SecurityId           string               `json:"securityId"`
-	SecurityIdType       Securityidtype       `json:"securityIdType"`
-	Side                 Side2                `json:"side"`
-	StopPrice            NullableStopprice    `json:"stopPrice,omitempty"`
-	StrikePrice          NullableStrikeprice1 `json:"strikePrice,omitempty"`
-	TickSize             NullableTicksize1    `json:"tickSize,omitempty"`
-	TickValue            NullableTickvalue1   `json:"tickValue,omitempty"`
-	UnderlyingSymbol     NullableString       `json:"underlyingSymbol,omitempty"`
+	SecurityId           string          `json:"securityId"`
+	SecurityIdType       Securityidtype  `json:"securityIdType"`
+	Side                 Side2           `json:"side"`
+	StopPrice            NullableFloat64 `json:"stopPrice,omitempty"`
+	StrikePrice          NullableFloat64 `json:"strikePrice,omitempty"`
+	TickSize             NullableFloat64 `json:"tickSize,omitempty"`
+	TickValue            NullableFloat64 `json:"tickValue,omitempty"`
+	UnderlyingSymbol     NullableString  `json:"underlyingSymbol,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -58,7 +59,7 @@ type _FDXOrderLeg FDXOrderLeg
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFDXOrderLeg(assetType Assettype, legIndex int32, quantity Quantity2, securityId string, securityIdType Securityidtype, side Side2) *FDXOrderLeg {
+func NewFDXOrderLeg(assetType Assettype, legIndex int32, quantity float64, securityId string, securityIdType Securityidtype, side Side2) *FDXOrderLeg {
 	this := FDXOrderLeg{}
 	this.AssetType = assetType
 	this.LegIndex = legIndex
@@ -102,9 +103,9 @@ func (o *FDXOrderLeg) SetAssetType(v Assettype) {
 }
 
 // GetAverageFillPrice returns the AverageFillPrice field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetAverageFillPrice() Averagefillprice {
+func (o *FDXOrderLeg) GetAverageFillPrice() float64 {
 	if o == nil || IsNil(o.AverageFillPrice.Get()) {
-		var ret Averagefillprice
+		var ret float64
 		return ret
 	}
 	return *o.AverageFillPrice.Get()
@@ -113,7 +114,7 @@ func (o *FDXOrderLeg) GetAverageFillPrice() Averagefillprice {
 // GetAverageFillPriceOk returns a tuple with the AverageFillPrice field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetAverageFillPriceOk() (*Averagefillprice, bool) {
+func (o *FDXOrderLeg) GetAverageFillPriceOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -129,8 +130,8 @@ func (o *FDXOrderLeg) HasAverageFillPrice() bool {
 	return false
 }
 
-// SetAverageFillPrice gets a reference to the given NullableAveragefillprice and assigns it to the AverageFillPrice field.
-func (o *FDXOrderLeg) SetAverageFillPrice(v Averagefillprice) {
+// SetAverageFillPrice gets a reference to the given NullableFloat64 and assigns it to the AverageFillPrice field.
+func (o *FDXOrderLeg) SetAverageFillPrice(v float64) {
 	o.AverageFillPrice.Set(&v)
 }
 
@@ -231,9 +232,9 @@ func (o *FDXOrderLeg) UnsetContractCode() {
 }
 
 // GetContractMultiplier returns the ContractMultiplier field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetContractMultiplier() Contractmultiplier1 {
+func (o *FDXOrderLeg) GetContractMultiplier() float64 {
 	if o == nil || IsNil(o.ContractMultiplier.Get()) {
-		var ret Contractmultiplier1
+		var ret float64
 		return ret
 	}
 	return *o.ContractMultiplier.Get()
@@ -242,7 +243,7 @@ func (o *FDXOrderLeg) GetContractMultiplier() Contractmultiplier1 {
 // GetContractMultiplierOk returns a tuple with the ContractMultiplier field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetContractMultiplierOk() (*Contractmultiplier1, bool) {
+func (o *FDXOrderLeg) GetContractMultiplierOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -258,8 +259,8 @@ func (o *FDXOrderLeg) HasContractMultiplier() bool {
 	return false
 }
 
-// SetContractMultiplier gets a reference to the given NullableContractmultiplier1 and assigns it to the ContractMultiplier field.
-func (o *FDXOrderLeg) SetContractMultiplier(v Contractmultiplier1) {
+// SetContractMultiplier gets a reference to the given NullableFloat64 and assigns it to the ContractMultiplier field.
+func (o *FDXOrderLeg) SetContractMultiplier(v float64) {
 	o.ContractMultiplier.Set(&v)
 }
 
@@ -403,9 +404,9 @@ func (o *FDXOrderLeg) UnsetExpirationDate() {
 }
 
 // GetFilledQuantity returns the FilledQuantity field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetFilledQuantity() Filledquantity {
+func (o *FDXOrderLeg) GetFilledQuantity() float64 {
 	if o == nil || IsNil(o.FilledQuantity.Get()) {
-		var ret Filledquantity
+		var ret float64
 		return ret
 	}
 	return *o.FilledQuantity.Get()
@@ -414,7 +415,7 @@ func (o *FDXOrderLeg) GetFilledQuantity() Filledquantity {
 // GetFilledQuantityOk returns a tuple with the FilledQuantity field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetFilledQuantityOk() (*Filledquantity, bool) {
+func (o *FDXOrderLeg) GetFilledQuantityOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -430,8 +431,8 @@ func (o *FDXOrderLeg) HasFilledQuantity() bool {
 	return false
 }
 
-// SetFilledQuantity gets a reference to the given NullableFilledquantity and assigns it to the FilledQuantity field.
-func (o *FDXOrderLeg) SetFilledQuantity(v Filledquantity) {
+// SetFilledQuantity gets a reference to the given NullableFloat64 and assigns it to the FilledQuantity field.
+func (o *FDXOrderLeg) SetFilledQuantity(v float64) {
 	o.FilledQuantity.Set(&v)
 }
 
@@ -556,9 +557,9 @@ func (o *FDXOrderLeg) SetLegIndex(v int32) {
 }
 
 // GetLimitPrice returns the LimitPrice field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetLimitPrice() Limitprice {
+func (o *FDXOrderLeg) GetLimitPrice() float64 {
 	if o == nil || IsNil(o.LimitPrice.Get()) {
-		var ret Limitprice
+		var ret float64
 		return ret
 	}
 	return *o.LimitPrice.Get()
@@ -567,7 +568,7 @@ func (o *FDXOrderLeg) GetLimitPrice() Limitprice {
 // GetLimitPriceOk returns a tuple with the LimitPrice field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetLimitPriceOk() (*Limitprice, bool) {
+func (o *FDXOrderLeg) GetLimitPriceOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -583,8 +584,8 @@ func (o *FDXOrderLeg) HasLimitPrice() bool {
 	return false
 }
 
-// SetLimitPrice gets a reference to the given NullableLimitprice and assigns it to the LimitPrice field.
-func (o *FDXOrderLeg) SetLimitPrice(v Limitprice) {
+// SetLimitPrice gets a reference to the given NullableFloat64 and assigns it to the LimitPrice field.
+func (o *FDXOrderLeg) SetLimitPrice(v float64) {
 	o.LimitPrice.Set(&v)
 }
 
@@ -599,9 +600,9 @@ func (o *FDXOrderLeg) UnsetLimitPrice() {
 }
 
 // GetNotional returns the Notional field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetNotional() Notional2 {
+func (o *FDXOrderLeg) GetNotional() float64 {
 	if o == nil || IsNil(o.Notional.Get()) {
-		var ret Notional2
+		var ret float64
 		return ret
 	}
 	return *o.Notional.Get()
@@ -610,7 +611,7 @@ func (o *FDXOrderLeg) GetNotional() Notional2 {
 // GetNotionalOk returns a tuple with the Notional field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetNotionalOk() (*Notional2, bool) {
+func (o *FDXOrderLeg) GetNotionalOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -626,8 +627,8 @@ func (o *FDXOrderLeg) HasNotional() bool {
 	return false
 }
 
-// SetNotional gets a reference to the given NullableNotional2 and assigns it to the Notional field.
-func (o *FDXOrderLeg) SetNotional(v Notional2) {
+// SetNotional gets a reference to the given NullableFloat64 and assigns it to the Notional field.
+func (o *FDXOrderLeg) SetNotional(v float64) {
 	o.Notional.Set(&v)
 }
 
@@ -728,9 +729,9 @@ func (o *FDXOrderLeg) UnsetPositionIntent() {
 }
 
 // GetQuantity returns the Quantity field value
-func (o *FDXOrderLeg) GetQuantity() Quantity2 {
+func (o *FDXOrderLeg) GetQuantity() float64 {
 	if o == nil {
-		var ret Quantity2
+		var ret float64
 		return ret
 	}
 
@@ -739,7 +740,7 @@ func (o *FDXOrderLeg) GetQuantity() Quantity2 {
 
 // GetQuantityOk returns a tuple with the Quantity field value
 // and a boolean to check if the value has been set.
-func (o *FDXOrderLeg) GetQuantityOk() (*Quantity2, bool) {
+func (o *FDXOrderLeg) GetQuantityOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -747,7 +748,7 @@ func (o *FDXOrderLeg) GetQuantityOk() (*Quantity2, bool) {
 }
 
 // SetQuantity sets field value
-func (o *FDXOrderLeg) SetQuantity(v Quantity2) {
+func (o *FDXOrderLeg) SetQuantity(v float64) {
 	o.Quantity = v
 }
 
@@ -795,9 +796,9 @@ func (o *FDXOrderLeg) UnsetQuoteCurrency() {
 }
 
 // GetRemainingQuantity returns the RemainingQuantity field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetRemainingQuantity() Remainingquantity {
+func (o *FDXOrderLeg) GetRemainingQuantity() float64 {
 	if o == nil || IsNil(o.RemainingQuantity.Get()) {
-		var ret Remainingquantity
+		var ret float64
 		return ret
 	}
 	return *o.RemainingQuantity.Get()
@@ -806,7 +807,7 @@ func (o *FDXOrderLeg) GetRemainingQuantity() Remainingquantity {
 // GetRemainingQuantityOk returns a tuple with the RemainingQuantity field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetRemainingQuantityOk() (*Remainingquantity, bool) {
+func (o *FDXOrderLeg) GetRemainingQuantityOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -822,8 +823,8 @@ func (o *FDXOrderLeg) HasRemainingQuantity() bool {
 	return false
 }
 
-// SetRemainingQuantity gets a reference to the given NullableRemainingquantity and assigns it to the RemainingQuantity field.
-func (o *FDXOrderLeg) SetRemainingQuantity(v Remainingquantity) {
+// SetRemainingQuantity gets a reference to the given NullableFloat64 and assigns it to the RemainingQuantity field.
+func (o *FDXOrderLeg) SetRemainingQuantity(v float64) {
 	o.RemainingQuantity.Set(&v)
 }
 
@@ -910,9 +911,9 @@ func (o *FDXOrderLeg) SetSide(v Side2) {
 }
 
 // GetStopPrice returns the StopPrice field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetStopPrice() Stopprice {
+func (o *FDXOrderLeg) GetStopPrice() float64 {
 	if o == nil || IsNil(o.StopPrice.Get()) {
-		var ret Stopprice
+		var ret float64
 		return ret
 	}
 	return *o.StopPrice.Get()
@@ -921,7 +922,7 @@ func (o *FDXOrderLeg) GetStopPrice() Stopprice {
 // GetStopPriceOk returns a tuple with the StopPrice field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetStopPriceOk() (*Stopprice, bool) {
+func (o *FDXOrderLeg) GetStopPriceOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -937,8 +938,8 @@ func (o *FDXOrderLeg) HasStopPrice() bool {
 	return false
 }
 
-// SetStopPrice gets a reference to the given NullableStopprice and assigns it to the StopPrice field.
-func (o *FDXOrderLeg) SetStopPrice(v Stopprice) {
+// SetStopPrice gets a reference to the given NullableFloat64 and assigns it to the StopPrice field.
+func (o *FDXOrderLeg) SetStopPrice(v float64) {
 	o.StopPrice.Set(&v)
 }
 
@@ -953,9 +954,9 @@ func (o *FDXOrderLeg) UnsetStopPrice() {
 }
 
 // GetStrikePrice returns the StrikePrice field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetStrikePrice() Strikeprice1 {
+func (o *FDXOrderLeg) GetStrikePrice() float64 {
 	if o == nil || IsNil(o.StrikePrice.Get()) {
-		var ret Strikeprice1
+		var ret float64
 		return ret
 	}
 	return *o.StrikePrice.Get()
@@ -964,7 +965,7 @@ func (o *FDXOrderLeg) GetStrikePrice() Strikeprice1 {
 // GetStrikePriceOk returns a tuple with the StrikePrice field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetStrikePriceOk() (*Strikeprice1, bool) {
+func (o *FDXOrderLeg) GetStrikePriceOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -980,8 +981,8 @@ func (o *FDXOrderLeg) HasStrikePrice() bool {
 	return false
 }
 
-// SetStrikePrice gets a reference to the given NullableStrikeprice1 and assigns it to the StrikePrice field.
-func (o *FDXOrderLeg) SetStrikePrice(v Strikeprice1) {
+// SetStrikePrice gets a reference to the given NullableFloat64 and assigns it to the StrikePrice field.
+func (o *FDXOrderLeg) SetStrikePrice(v float64) {
 	o.StrikePrice.Set(&v)
 }
 
@@ -996,9 +997,9 @@ func (o *FDXOrderLeg) UnsetStrikePrice() {
 }
 
 // GetTickSize returns the TickSize field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetTickSize() Ticksize1 {
+func (o *FDXOrderLeg) GetTickSize() float64 {
 	if o == nil || IsNil(o.TickSize.Get()) {
-		var ret Ticksize1
+		var ret float64
 		return ret
 	}
 	return *o.TickSize.Get()
@@ -1007,7 +1008,7 @@ func (o *FDXOrderLeg) GetTickSize() Ticksize1 {
 // GetTickSizeOk returns a tuple with the TickSize field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetTickSizeOk() (*Ticksize1, bool) {
+func (o *FDXOrderLeg) GetTickSizeOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -1023,8 +1024,8 @@ func (o *FDXOrderLeg) HasTickSize() bool {
 	return false
 }
 
-// SetTickSize gets a reference to the given NullableTicksize1 and assigns it to the TickSize field.
-func (o *FDXOrderLeg) SetTickSize(v Ticksize1) {
+// SetTickSize gets a reference to the given NullableFloat64 and assigns it to the TickSize field.
+func (o *FDXOrderLeg) SetTickSize(v float64) {
 	o.TickSize.Set(&v)
 }
 
@@ -1039,9 +1040,9 @@ func (o *FDXOrderLeg) UnsetTickSize() {
 }
 
 // GetTickValue returns the TickValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXOrderLeg) GetTickValue() Tickvalue1 {
+func (o *FDXOrderLeg) GetTickValue() float64 {
 	if o == nil || IsNil(o.TickValue.Get()) {
-		var ret Tickvalue1
+		var ret float64
 		return ret
 	}
 	return *o.TickValue.Get()
@@ -1050,7 +1051,7 @@ func (o *FDXOrderLeg) GetTickValue() Tickvalue1 {
 // GetTickValueOk returns a tuple with the TickValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXOrderLeg) GetTickValueOk() (*Tickvalue1, bool) {
+func (o *FDXOrderLeg) GetTickValueOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -1066,8 +1067,8 @@ func (o *FDXOrderLeg) HasTickValue() bool {
 	return false
 }
 
-// SetTickValue gets a reference to the given NullableTickvalue1 and assigns it to the TickValue field.
-func (o *FDXOrderLeg) SetTickValue(v Tickvalue1) {
+// SetTickValue gets a reference to the given NullableFloat64 and assigns it to the TickValue field.
+func (o *FDXOrderLeg) SetTickValue(v float64) {
 	o.TickValue.Set(&v)
 }
 

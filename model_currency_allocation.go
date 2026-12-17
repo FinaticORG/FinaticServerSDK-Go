@@ -37,6 +37,10 @@ type CurrencyAllocation struct {
 	NotionalExposure []AllocationBucket `json:"notionalExposure"`
 	// Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.
 	ObservedTotalValue float64 `json:"observedTotalValue"`
+	// Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
+	OpenPositions []OpenPosition `json:"openPositions,omitempty"`
+	// Open positions before the row cap.
+	OpenPositionsTotal *int32 `json:"openPositionsTotal,omitempty"`
 	// True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
 	Partial *bool `json:"partial,omitempty"`
 	// Sum of valued positions.
@@ -67,6 +71,8 @@ func NewCurrencyAllocation(accounts int32, byAccount []AllocationBucket, byAsset
 	this.MissingAccounts = &missingAccounts
 	this.NotionalExposure = notionalExposure
 	this.ObservedTotalValue = observedTotalValue
+	var openPositionsTotal int32 = 0
+	this.OpenPositionsTotal = &openPositionsTotal
 	var partial bool = false
 	this.Partial = &partial
 	this.PositionsValue = positionsValue
@@ -82,6 +88,8 @@ func NewCurrencyAllocationWithDefaults() *CurrencyAllocation {
 	this := CurrencyAllocation{}
 	var missingAccounts int32 = 0
 	this.MissingAccounts = &missingAccounts
+	var openPositionsTotal int32 = 0
+	this.OpenPositionsTotal = &openPositionsTotal
 	var partial bool = false
 	this.Partial = &partial
 	return &this
@@ -421,6 +429,70 @@ func (o *CurrencyAllocation) SetObservedTotalValue(v float64) {
 	o.ObservedTotalValue = v
 }
 
+// GetOpenPositions returns the OpenPositions field value if set, zero value otherwise.
+func (o *CurrencyAllocation) GetOpenPositions() []OpenPosition {
+	if o == nil || IsNil(o.OpenPositions) {
+		var ret []OpenPosition
+		return ret
+	}
+	return o.OpenPositions
+}
+
+// GetOpenPositionsOk returns a tuple with the OpenPositions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CurrencyAllocation) GetOpenPositionsOk() ([]OpenPosition, bool) {
+	if o == nil || IsNil(o.OpenPositions) {
+		return nil, false
+	}
+	return o.OpenPositions, true
+}
+
+// HasOpenPositions returns a boolean if a field has been set.
+func (o *CurrencyAllocation) HasOpenPositions() bool {
+	if o != nil && !IsNil(o.OpenPositions) {
+		return true
+	}
+
+	return false
+}
+
+// SetOpenPositions gets a reference to the given []OpenPosition and assigns it to the OpenPositions field.
+func (o *CurrencyAllocation) SetOpenPositions(v []OpenPosition) {
+	o.OpenPositions = v
+}
+
+// GetOpenPositionsTotal returns the OpenPositionsTotal field value if set, zero value otherwise.
+func (o *CurrencyAllocation) GetOpenPositionsTotal() int32 {
+	if o == nil || IsNil(o.OpenPositionsTotal) {
+		var ret int32
+		return ret
+	}
+	return *o.OpenPositionsTotal
+}
+
+// GetOpenPositionsTotalOk returns a tuple with the OpenPositionsTotal field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CurrencyAllocation) GetOpenPositionsTotalOk() (*int32, bool) {
+	if o == nil || IsNil(o.OpenPositionsTotal) {
+		return nil, false
+	}
+	return o.OpenPositionsTotal, true
+}
+
+// HasOpenPositionsTotal returns a boolean if a field has been set.
+func (o *CurrencyAllocation) HasOpenPositionsTotal() bool {
+	if o != nil && !IsNil(o.OpenPositionsTotal) {
+		return true
+	}
+
+	return false
+}
+
+// SetOpenPositionsTotal gets a reference to the given int32 and assigns it to the OpenPositionsTotal field.
+func (o *CurrencyAllocation) SetOpenPositionsTotal(v int32) {
+	o.OpenPositionsTotal = &v
+}
+
 // GetPartial returns the Partial field value if set, zero value otherwise.
 func (o *CurrencyAllocation) GetPartial() bool {
 	if o == nil || IsNil(o.Partial) {
@@ -558,6 +630,12 @@ func (o CurrencyAllocation) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["notionalExposure"] = o.NotionalExposure
 	toSerialize["observedTotalValue"] = o.ObservedTotalValue
+	if !IsNil(o.OpenPositions) {
+		toSerialize["openPositions"] = o.OpenPositions
+	}
+	if !IsNil(o.OpenPositionsTotal) {
+		toSerialize["openPositionsTotal"] = o.OpenPositionsTotal
+	}
 	if !IsNil(o.Partial) {
 		toSerialize["partial"] = o.Partial
 	}
@@ -633,6 +711,8 @@ func (o *CurrencyAllocation) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "missingAccounts")
 		delete(additionalProperties, "notionalExposure")
 		delete(additionalProperties, "observedTotalValue")
+		delete(additionalProperties, "openPositions")
+		delete(additionalProperties, "openPositionsTotal")
 		delete(additionalProperties, "partial")
 		delete(additionalProperties, "positionsValue")
 		delete(additionalProperties, "totalValue")

@@ -27,6 +27,8 @@ type AccountOrderSchemaResponse struct {
 	BrokerWireSchema map[string]interface{} `json:"brokerWireSchema"`
 	// Account-scoped Event Contract capability axes.
 	EventContract EventContractCapabilityResponse `json:"eventContract"`
+	// Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null = not verified).
+	OrderFeaturesByAssetClass map[string]map[string]interface{} `json:"orderFeaturesByAssetClass"`
 	// Developer-facing normalized order JSON Schema.
 	OrderSchema map[string]interface{} `json:"orderSchema"`
 	// Supported order types keyed by normalized asset class.
@@ -40,12 +42,13 @@ type _AccountOrderSchemaResponse AccountOrderSchemaResponse
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAccountOrderSchemaResponse(action string, brokerId string, brokerWireSchema map[string]interface{}, eventContract EventContractCapabilityResponse, orderSchema map[string]interface{}, supportedOrderTypesByAssetClass map[string][]string) *AccountOrderSchemaResponse {
+func NewAccountOrderSchemaResponse(action string, brokerId string, brokerWireSchema map[string]interface{}, eventContract EventContractCapabilityResponse, orderFeaturesByAssetClass map[string]map[string]interface{}, orderSchema map[string]interface{}, supportedOrderTypesByAssetClass map[string][]string) *AccountOrderSchemaResponse {
 	this := AccountOrderSchemaResponse{}
 	this.Action = action
 	this.BrokerId = brokerId
 	this.BrokerWireSchema = brokerWireSchema
 	this.EventContract = eventContract
+	this.OrderFeaturesByAssetClass = orderFeaturesByAssetClass
 	this.OrderSchema = orderSchema
 	this.SupportedOrderTypesByAssetClass = supportedOrderTypesByAssetClass
 	return &this
@@ -157,6 +160,30 @@ func (o *AccountOrderSchemaResponse) SetEventContract(v EventContractCapabilityR
 	o.EventContract = v
 }
 
+// GetOrderFeaturesByAssetClass returns the OrderFeaturesByAssetClass field value
+func (o *AccountOrderSchemaResponse) GetOrderFeaturesByAssetClass() map[string]map[string]interface{} {
+	if o == nil {
+		var ret map[string]map[string]interface{}
+		return ret
+	}
+
+	return o.OrderFeaturesByAssetClass
+}
+
+// GetOrderFeaturesByAssetClassOk returns a tuple with the OrderFeaturesByAssetClass field value
+// and a boolean to check if the value has been set.
+func (o *AccountOrderSchemaResponse) GetOrderFeaturesByAssetClassOk() (map[string]map[string]interface{}, bool) {
+	if o == nil {
+		return map[string]map[string]interface{}{}, false
+	}
+	return o.OrderFeaturesByAssetClass, true
+}
+
+// SetOrderFeaturesByAssetClass sets field value
+func (o *AccountOrderSchemaResponse) SetOrderFeaturesByAssetClass(v map[string]map[string]interface{}) {
+	o.OrderFeaturesByAssetClass = v
+}
+
 // GetOrderSchema returns the OrderSchema field value
 func (o *AccountOrderSchemaResponse) GetOrderSchema() map[string]interface{} {
 	if o == nil {
@@ -221,6 +248,7 @@ func (o AccountOrderSchemaResponse) ToMap() (map[string]interface{}, error) {
 		toSerialize["brokerWireSchema"] = o.BrokerWireSchema
 	}
 	toSerialize["eventContract"] = o.EventContract
+	toSerialize["orderFeaturesByAssetClass"] = o.OrderFeaturesByAssetClass
 	toSerialize["orderSchema"] = o.OrderSchema
 	toSerialize["supportedOrderTypesByAssetClass"] = o.SupportedOrderTypesByAssetClass
 
@@ -240,6 +268,7 @@ func (o *AccountOrderSchemaResponse) UnmarshalJSON(data []byte) (err error) {
 		"brokerId",
 		"brokerWireSchema",
 		"eventContract",
+		"orderFeaturesByAssetClass",
 		"orderSchema",
 		"supportedOrderTypesByAssetClass",
 	}
@@ -275,6 +304,7 @@ func (o *AccountOrderSchemaResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "brokerId")
 		delete(additionalProperties, "brokerWireSchema")
 		delete(additionalProperties, "eventContract")
+		delete(additionalProperties, "orderFeaturesByAssetClass")
 		delete(additionalProperties, "orderSchema")
 		delete(additionalProperties, "supportedOrderTypesByAssetClass")
 		o.AdditionalProperties = additionalProperties
