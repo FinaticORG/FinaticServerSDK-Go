@@ -15,7 +15,7 @@ import (
 	"fmt"
 )
 
-// Commission Total commission for this order (aggregated from fills)
+// Commission Commission fee (can be negative for rebates)
 type Commission struct {
 	Float64 *float64
 	String  *string

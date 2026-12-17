@@ -20,18 +20,26 @@ var _ MappedNullable = &RealizedPnlCoverage{}
 
 // RealizedPnlCoverage How much of the trading the estimate covers.
 type RealizedPnlCoverage struct {
-	CoverageRatio NullableFloat64 `json:"coverageRatio"`
+	// Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false.
+	BrokerChecks  []BrokerRealizedCheck `json:"brokerChecks,omitempty"`
+	CoverageRatio NullableFloat64       `json:"coverageRatio"`
 	// First and last fill of the included instruments.
-	DateRange     CoverageDateRange `json:"dateRange"`
-	FillsExcluded int32             `json:"fillsExcluded"`
-	FillsIncluded int32             `json:"fillsIncluded"`
-	// Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.
-	FillsNotComputed    int32 `json:"fillsNotComputed"`
-	InstrumentsExcluded int32 `json:"instrumentsExcluded"`
-	InstrumentsIncluded int32 `json:"instrumentsIncluded"`
+	DateRange CoverageDateRange `json:"dateRange"`
+	// Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.
+	Exclusions    []CoverageExclusion `json:"exclusions,omitempty"`
+	FillsExcluded int32               `json:"fillsExcluded"`
+	// Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.
+	FillsExpiredUnsettled *int32 `json:"fillsExpiredUnsettled,omitempty"`
+	FillsIncluded         int32  `json:"fillsIncluded"`
+	// Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).
+	FillsNotComputed int32 `json:"fillsNotComputed"`
+	// Fills in the totals whose commission we do not hold. Their P&L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).
+	FillsWithoutFee     *int32 `json:"fillsWithoutFee,omitempty"`
+	InstrumentsExcluded int32  `json:"instrumentsExcluded"`
+	InstrumentsIncluded int32  `json:"instrumentsIncluded"`
 	// Ratio below which the headline figure is not shown.
 	MinCoverageRatio float64 `json:"minCoverageRatio"`
-	// True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).
+	// True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).
 	Sufficient bool `json:"sufficient"`
 	// Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker's. Reported here, never netted into totals.
 	UnreconciledInstruments []UnreconciledInstrument `json:"unreconciledInstruments"`
@@ -49,8 +57,12 @@ func NewRealizedPnlCoverage(coverageRatio NullableFloat64, dateRange CoverageDat
 	this.CoverageRatio = coverageRatio
 	this.DateRange = dateRange
 	this.FillsExcluded = fillsExcluded
+	var fillsExpiredUnsettled int32 = 0
+	this.FillsExpiredUnsettled = &fillsExpiredUnsettled
 	this.FillsIncluded = fillsIncluded
 	this.FillsNotComputed = fillsNotComputed
+	var fillsWithoutFee int32 = 0
+	this.FillsWithoutFee = &fillsWithoutFee
 	this.InstrumentsExcluded = instrumentsExcluded
 	this.InstrumentsIncluded = instrumentsIncluded
 	this.MinCoverageRatio = minCoverageRatio
@@ -64,7 +76,43 @@ func NewRealizedPnlCoverage(coverageRatio NullableFloat64, dateRange CoverageDat
 // but it doesn't guarantee that properties required by API are set
 func NewRealizedPnlCoverageWithDefaults() *RealizedPnlCoverage {
 	this := RealizedPnlCoverage{}
+	var fillsExpiredUnsettled int32 = 0
+	this.FillsExpiredUnsettled = &fillsExpiredUnsettled
+	var fillsWithoutFee int32 = 0
+	this.FillsWithoutFee = &fillsWithoutFee
 	return &this
+}
+
+// GetBrokerChecks returns the BrokerChecks field value if set, zero value otherwise.
+func (o *RealizedPnlCoverage) GetBrokerChecks() []BrokerRealizedCheck {
+	if o == nil || IsNil(o.BrokerChecks) {
+		var ret []BrokerRealizedCheck
+		return ret
+	}
+	return o.BrokerChecks
+}
+
+// GetBrokerChecksOk returns a tuple with the BrokerChecks field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RealizedPnlCoverage) GetBrokerChecksOk() ([]BrokerRealizedCheck, bool) {
+	if o == nil || IsNil(o.BrokerChecks) {
+		return nil, false
+	}
+	return o.BrokerChecks, true
+}
+
+// HasBrokerChecks returns a boolean if a field has been set.
+func (o *RealizedPnlCoverage) HasBrokerChecks() bool {
+	if o != nil && !IsNil(o.BrokerChecks) {
+		return true
+	}
+
+	return false
+}
+
+// SetBrokerChecks gets a reference to the given []BrokerRealizedCheck and assigns it to the BrokerChecks field.
+func (o *RealizedPnlCoverage) SetBrokerChecks(v []BrokerRealizedCheck) {
+	o.BrokerChecks = v
 }
 
 // GetCoverageRatio returns the CoverageRatio field value
@@ -117,6 +165,38 @@ func (o *RealizedPnlCoverage) SetDateRange(v CoverageDateRange) {
 	o.DateRange = v
 }
 
+// GetExclusions returns the Exclusions field value if set, zero value otherwise.
+func (o *RealizedPnlCoverage) GetExclusions() []CoverageExclusion {
+	if o == nil || IsNil(o.Exclusions) {
+		var ret []CoverageExclusion
+		return ret
+	}
+	return o.Exclusions
+}
+
+// GetExclusionsOk returns a tuple with the Exclusions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RealizedPnlCoverage) GetExclusionsOk() ([]CoverageExclusion, bool) {
+	if o == nil || IsNil(o.Exclusions) {
+		return nil, false
+	}
+	return o.Exclusions, true
+}
+
+// HasExclusions returns a boolean if a field has been set.
+func (o *RealizedPnlCoverage) HasExclusions() bool {
+	if o != nil && !IsNil(o.Exclusions) {
+		return true
+	}
+
+	return false
+}
+
+// SetExclusions gets a reference to the given []CoverageExclusion and assigns it to the Exclusions field.
+func (o *RealizedPnlCoverage) SetExclusions(v []CoverageExclusion) {
+	o.Exclusions = v
+}
+
 // GetFillsExcluded returns the FillsExcluded field value
 func (o *RealizedPnlCoverage) GetFillsExcluded() int32 {
 	if o == nil {
@@ -139,6 +219,38 @@ func (o *RealizedPnlCoverage) GetFillsExcludedOk() (*int32, bool) {
 // SetFillsExcluded sets field value
 func (o *RealizedPnlCoverage) SetFillsExcluded(v int32) {
 	o.FillsExcluded = v
+}
+
+// GetFillsExpiredUnsettled returns the FillsExpiredUnsettled field value if set, zero value otherwise.
+func (o *RealizedPnlCoverage) GetFillsExpiredUnsettled() int32 {
+	if o == nil || IsNil(o.FillsExpiredUnsettled) {
+		var ret int32
+		return ret
+	}
+	return *o.FillsExpiredUnsettled
+}
+
+// GetFillsExpiredUnsettledOk returns a tuple with the FillsExpiredUnsettled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RealizedPnlCoverage) GetFillsExpiredUnsettledOk() (*int32, bool) {
+	if o == nil || IsNil(o.FillsExpiredUnsettled) {
+		return nil, false
+	}
+	return o.FillsExpiredUnsettled, true
+}
+
+// HasFillsExpiredUnsettled returns a boolean if a field has been set.
+func (o *RealizedPnlCoverage) HasFillsExpiredUnsettled() bool {
+	if o != nil && !IsNil(o.FillsExpiredUnsettled) {
+		return true
+	}
+
+	return false
+}
+
+// SetFillsExpiredUnsettled gets a reference to the given int32 and assigns it to the FillsExpiredUnsettled field.
+func (o *RealizedPnlCoverage) SetFillsExpiredUnsettled(v int32) {
+	o.FillsExpiredUnsettled = &v
 }
 
 // GetFillsIncluded returns the FillsIncluded field value
@@ -187,6 +299,38 @@ func (o *RealizedPnlCoverage) GetFillsNotComputedOk() (*int32, bool) {
 // SetFillsNotComputed sets field value
 func (o *RealizedPnlCoverage) SetFillsNotComputed(v int32) {
 	o.FillsNotComputed = v
+}
+
+// GetFillsWithoutFee returns the FillsWithoutFee field value if set, zero value otherwise.
+func (o *RealizedPnlCoverage) GetFillsWithoutFee() int32 {
+	if o == nil || IsNil(o.FillsWithoutFee) {
+		var ret int32
+		return ret
+	}
+	return *o.FillsWithoutFee
+}
+
+// GetFillsWithoutFeeOk returns a tuple with the FillsWithoutFee field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RealizedPnlCoverage) GetFillsWithoutFeeOk() (*int32, bool) {
+	if o == nil || IsNil(o.FillsWithoutFee) {
+		return nil, false
+	}
+	return o.FillsWithoutFee, true
+}
+
+// HasFillsWithoutFee returns a boolean if a field has been set.
+func (o *RealizedPnlCoverage) HasFillsWithoutFee() bool {
+	if o != nil && !IsNil(o.FillsWithoutFee) {
+		return true
+	}
+
+	return false
+}
+
+// SetFillsWithoutFee gets a reference to the given int32 and assigns it to the FillsWithoutFee field.
+func (o *RealizedPnlCoverage) SetFillsWithoutFee(v int32) {
+	o.FillsWithoutFee = &v
 }
 
 // GetInstrumentsExcluded returns the InstrumentsExcluded field value
@@ -319,11 +463,23 @@ func (o RealizedPnlCoverage) MarshalJSON() ([]byte, error) {
 
 func (o RealizedPnlCoverage) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.BrokerChecks) {
+		toSerialize["brokerChecks"] = o.BrokerChecks
+	}
 	toSerialize["coverageRatio"] = o.CoverageRatio.Get()
 	toSerialize["dateRange"] = o.DateRange
+	if !IsNil(o.Exclusions) {
+		toSerialize["exclusions"] = o.Exclusions
+	}
 	toSerialize["fillsExcluded"] = o.FillsExcluded
+	if !IsNil(o.FillsExpiredUnsettled) {
+		toSerialize["fillsExpiredUnsettled"] = o.FillsExpiredUnsettled
+	}
 	toSerialize["fillsIncluded"] = o.FillsIncluded
 	toSerialize["fillsNotComputed"] = o.FillsNotComputed
+	if !IsNil(o.FillsWithoutFee) {
+		toSerialize["fillsWithoutFee"] = o.FillsWithoutFee
+	}
 	toSerialize["instrumentsExcluded"] = o.InstrumentsExcluded
 	toSerialize["instrumentsIncluded"] = o.InstrumentsIncluded
 	toSerialize["minCoverageRatio"] = o.MinCoverageRatio
@@ -381,11 +537,15 @@ func (o *RealizedPnlCoverage) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "brokerChecks")
 		delete(additionalProperties, "coverageRatio")
 		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "exclusions")
 		delete(additionalProperties, "fillsExcluded")
+		delete(additionalProperties, "fillsExpiredUnsettled")
 		delete(additionalProperties, "fillsIncluded")
 		delete(additionalProperties, "fillsNotComputed")
+		delete(additionalProperties, "fillsWithoutFee")
 		delete(additionalProperties, "instrumentsExcluded")
 		delete(additionalProperties, "instrumentsIncluded")
 		delete(additionalProperties, "minCoverageRatio")

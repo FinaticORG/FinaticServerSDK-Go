@@ -22,12 +22,12 @@ var _ MappedNullable = &FDXBrokerOrder{}
 // FDXBrokerOrder FDX-style broker order schema following FDX patterns.  New broker-specific schema for trading orders.
 type FDXBrokerOrder struct {
 	// Broker account identifier
-	AccountId         string             `json:"accountId"`
-	BrokerOrderId     NullableString     `json:"brokerOrderId,omitempty"`
-	ClientOrderId     NullableString     `json:"clientOrderId,omitempty"`
-	Commission        NullableCommission `json:"commission,omitempty"`
-	ConnectionId      NullableString     `json:"connectionId,omitempty"`
-	InternalAccountId NullableString     `json:"internalAccountId,omitempty"`
+	AccountId         string          `json:"accountId"`
+	BrokerOrderId     NullableString  `json:"brokerOrderId,omitempty"`
+	ClientOrderId     NullableString  `json:"clientOrderId,omitempty"`
+	Commission        NullableFloat64 `json:"commission,omitempty"`
+	ConnectionId      NullableString  `json:"connectionId,omitempty"`
+	InternalAccountId NullableString  `json:"internalAccountId,omitempty"`
 	// Multi-leg orders
 	Legs           []FDXOrderLeg          `json:"legs,omitempty"`
 	Metadata       map[string]interface{} `json:"metadata,omitempty"`
@@ -179,9 +179,9 @@ func (o *FDXBrokerOrder) UnsetClientOrderId() {
 }
 
 // GetCommission returns the Commission field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrder) GetCommission() Commission {
+func (o *FDXBrokerOrder) GetCommission() float64 {
 	if o == nil || IsNil(o.Commission.Get()) {
-		var ret Commission
+		var ret float64
 		return ret
 	}
 	return *o.Commission.Get()
@@ -190,7 +190,7 @@ func (o *FDXBrokerOrder) GetCommission() Commission {
 // GetCommissionOk returns a tuple with the Commission field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrder) GetCommissionOk() (*Commission, bool) {
+func (o *FDXBrokerOrder) GetCommissionOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -206,8 +206,8 @@ func (o *FDXBrokerOrder) HasCommission() bool {
 	return false
 }
 
-// SetCommission gets a reference to the given NullableCommission and assigns it to the Commission field.
-func (o *FDXBrokerOrder) SetCommission(v Commission) {
+// SetCommission gets a reference to the given NullableFloat64 and assigns it to the Commission field.
+func (o *FDXBrokerOrder) SetCommission(v float64) {
 	o.Commission.Set(&v)
 }
 
