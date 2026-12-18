@@ -21,6 +21,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: spec-sync
@@ -99,3 +100,20 @@ jobs:
               -f head="$BRANCH" -f base="$BASE" \
               -f body="Automated: FinaticAPI artifacts/openapi/finaticapi-v1.json changed (FinaticORG/FinaticAPI@${sha}). Regenerated with scripts/generate.sh; vet, unit tests and the Prism smoke test passed in the sync run. Review the generated diff and add a CHANGELOG line if the public surface changed."
           fi
+      - name: Start CI, enable auto-merge, close older regen PRs
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Pushes and PRs made with GITHUB_TOKEN never start other workflows,
+          # so run CI on the bot branch explicitly (its checks attach to the PR
+          # head commit), then let the PR merge itself once they pass.
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh pr merge "$BRANCH" --auto --merge
+          current=$(gh pr view "$BRANCH" --json number --jq .number)
+          # Only one regen PR stays open: close older ones (any branch).
+          gh pr list --state open --base "$BASE" --search "feat(spec): regenerate from FinaticAPI in:title" --json number,title --jq '.[]|select(.title|startswith("feat(spec): regenerate from FinaticAPI"))|.number' | while read -r n; do
+            if [ "$n" -lt "$current" ]; then
+              gh pr close "$n" --delete-branch --comment "Superseded by #$current."
+            fi
+          done
