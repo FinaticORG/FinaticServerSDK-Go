@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Feature (webhooks):** signature v2. `Finatic-Signature-Timestamp` + `Finatic-Signature-V2` sign `<send time>.<body>`; the replay window is measured on the signed send time (not the body `createdAt`), so late deliveries verify. v1-only deliveries still verify (no freshness check). `VerifyWebhookSecrets` accepts several secrets for rotation.
+- **BREAKING (webhooks):** the summary events `account.orders.updated` and `account.transactions.updated` are no longer in the event catalog; use the per-item `order.*` / `account.transaction.created` events. `account.risk.updated` is now in the catalog.
 - **Fix (models):** every number in the generated models (quantities, prices, commissions, balances, P&L) is now `finatic.Decimal`, the exact decimal text, instead of `float64`. It reads a JSON number or a decimal string and writes a plain JSON number; use `Rat()` for exact math. Money unions (`Quantity1`, `Price`, ...) keep their shape, with the value in `.Decimal`. Query parameters such as `riskFreeRate` are no longer formatted at 32-bit precision.
 - **BREAKING (models):** `float64` fields and setters take `Decimal`.
 - **Fix (webhooks):** `VerifyWebhook` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** the API dropped grouped-sync summaries, so `DecodeGroupedSyncWebhook`, `GroupedSyncEventResources` and `WebhookEvent.SyncSummary` are removed. Signature verification is unchanged.
