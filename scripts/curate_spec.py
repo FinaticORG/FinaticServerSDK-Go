@@ -372,6 +372,21 @@ def assert_no_mcp(spec: dict, profile: str) -> None:
         sys.exit("client: company API key surface survived curation")
 
 
+# Product rule: companies / API clients are never offered anything that accepts a
+# user's broker login. Curation fails if such a route or model survives.
+FORBIDDEN_SCHEMA = re.compile(r"Credential|BrokerConnectionRequest|HostedMt(ConnectOffer|OwnerTerminal|Status|OptOut)")
+FORBIDDEN_PROPERTIES = {"password", "credentials", "login", "username", "broker_password", "passphrase"}
+
+
+def assert_no_broker_credentials(spec: dict, profile: str) -> None:
+    bad = [n for n in spec["components"]["schemas"] if FORBIDDEN_SCHEMA.search(n)]
+    for name, schema in spec["components"]["schemas"].items():
+        bad += [f"{name}.{p}" for p in (schema.get("properties") or {}) if p.lower() in FORBIDDEN_PROPERTIES]
+    bad += [p for p in spec["paths"] if "/owner-portal" in p or "/hosted-mt" in p]
+    if bad:
+        sys.exit(f"{profile}: broker-credential surface survived curation: {sorted(set(bad))}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if spec/curated is stale")
@@ -386,6 +401,7 @@ def main() -> int:
         curated = curate(spec, profile)
         rename_schemas(curated)
         assert_no_mcp(curated, profile)
+        assert_no_broker_credentials(curated, profile)
         text = json.dumps(curated, indent=2, sort_keys=True) + "\n"
         target = OUT / f"{profile}.json"
         target30 = OUT / f"{profile}.oas30.json"
