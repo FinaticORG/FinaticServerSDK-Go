@@ -20,7 +20,8 @@ var _ MappedNullable = &AccountValueHistory{}
 
 // AccountValueHistory Account value over time, per currency.
 type AccountValueHistory struct {
-	CoverageStart NullableString `json:"coverageStart"`
+	Converted     NullableConvertedTotal `json:"converted,omitempty"`
+	CoverageStart NullableString         `json:"coverageStart"`
 	// One entry per currency; totals are never converted.
 	Currencies  []CurrencyValueHistory `json:"currencies"`
 	EndDate     NullableString         `json:"endDate"`
@@ -57,6 +58,49 @@ func NewAccountValueHistory(coverageStart NullableString, currencies []CurrencyV
 func NewAccountValueHistoryWithDefaults() *AccountValueHistory {
 	this := AccountValueHistory{}
 	return &this
+}
+
+// GetConverted returns the Converted field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountValueHistory) GetConverted() ConvertedTotal {
+	if o == nil || IsNil(o.Converted.Get()) {
+		var ret ConvertedTotal
+		return ret
+	}
+	return *o.Converted.Get()
+}
+
+// GetConvertedOk returns a tuple with the Converted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountValueHistory) GetConvertedOk() (*ConvertedTotal, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Converted.Get(), o.Converted.IsSet()
+}
+
+// HasConverted returns a boolean if a field has been set.
+func (o *AccountValueHistory) HasConverted() bool {
+	if o != nil && o.Converted.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetConverted gets a reference to the given NullableConvertedTotal and assigns it to the Converted field.
+func (o *AccountValueHistory) SetConverted(v ConvertedTotal) {
+	o.Converted.Set(&v)
+}
+
+// SetConvertedNil sets the value for Converted to be an explicit nil
+func (o *AccountValueHistory) SetConvertedNil() {
+	o.Converted.Set(nil)
+}
+
+// UnsetConverted ensures that no value is present for Converted, not even an explicit nil
+func (o *AccountValueHistory) UnsetConverted() {
+	o.Converted.Unset()
 }
 
 // GetCoverageStart returns the CoverageStart field value
@@ -356,6 +400,9 @@ func (o AccountValueHistory) MarshalJSON() ([]byte, error) {
 
 func (o AccountValueHistory) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.Converted.IsSet() {
+		toSerialize["converted"] = o.Converted.Get()
+	}
 	toSerialize["coverageStart"] = o.CoverageStart.Get()
 	toSerialize["currencies"] = o.Currencies
 	toSerialize["endDate"] = o.EndDate.Get()
@@ -420,6 +467,7 @@ func (o *AccountValueHistory) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "converted")
 		delete(additionalProperties, "coverageStart")
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "endDate")
