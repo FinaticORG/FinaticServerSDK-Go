@@ -20,11 +20,12 @@ type FDXOrderType string
 
 // List of FDXOrderType
 const (
-	FDXORDERTYPE_MARKET        FDXOrderType = "MARKET"
-	FDXORDERTYPE_LIMIT         FDXOrderType = "LIMIT"
-	FDXORDERTYPE_STOP          FDXOrderType = "STOP"
-	FDXORDERTYPE_STOP_LIMIT    FDXOrderType = "STOP_LIMIT"
-	FDXORDERTYPE_TRAILING_STOP FDXOrderType = "TRAILING_STOP"
+	FDXORDERTYPE_MARKET            FDXOrderType = "MARKET"
+	FDXORDERTYPE_LIMIT             FDXOrderType = "LIMIT"
+	FDXORDERTYPE_STOP              FDXOrderType = "STOP"
+	FDXORDERTYPE_STOP_LIMIT        FDXOrderType = "STOP_LIMIT"
+	FDXORDERTYPE_TRAILING_STOP     FDXOrderType = "TRAILING_STOP"
+	FDXORDERTYPE_MARKET_IF_TOUCHED FDXOrderType = "MARKET_IF_TOUCHED"
 )
 
 // All allowed values of FDXOrderType enum
@@ -34,6 +35,7 @@ var AllowedFDXOrderTypeEnumValues = []FDXOrderType{
 	"STOP",
 	"STOP_LIMIT",
 	"TRAILING_STOP",
+	"MARKET_IF_TOUCHED",
 }
 
 func (v *FDXOrderType) UnmarshalJSON(src []byte) error {
