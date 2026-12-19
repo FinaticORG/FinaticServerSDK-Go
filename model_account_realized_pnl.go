@@ -25,6 +25,7 @@ type AccountRealizedPnl struct {
 	BasisNotice *string `json:"basisNotice,omitempty"`
 	// True when every computed instrument reconciled.
 	Complete           bool                        `json:"complete"`
+	Converted          NullableConvertedTotal      `json:"converted,omitempty"`
 	Coverage           NullableRealizedPnlCoverage `json:"coverage,omitempty"`
 	Currencies         []CurrencyRealizedPnl       `json:"currencies"`
 	EndDate            NullableString              `json:"endDate"`
@@ -168,6 +169,49 @@ func (o *AccountRealizedPnl) GetCompleteOk() (*bool, bool) {
 // SetComplete sets field value
 func (o *AccountRealizedPnl) SetComplete(v bool) {
 	o.Complete = v
+}
+
+// GetConverted returns the Converted field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountRealizedPnl) GetConverted() ConvertedTotal {
+	if o == nil || IsNil(o.Converted.Get()) {
+		var ret ConvertedTotal
+		return ret
+	}
+	return *o.Converted.Get()
+}
+
+// GetConvertedOk returns a tuple with the Converted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountRealizedPnl) GetConvertedOk() (*ConvertedTotal, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Converted.Get(), o.Converted.IsSet()
+}
+
+// HasConverted returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasConverted() bool {
+	if o != nil && o.Converted.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetConverted gets a reference to the given NullableConvertedTotal and assigns it to the Converted field.
+func (o *AccountRealizedPnl) SetConverted(v ConvertedTotal) {
+	o.Converted.Set(&v)
+}
+
+// SetConvertedNil sets the value for Converted to be an explicit nil
+func (o *AccountRealizedPnl) SetConvertedNil() {
+	o.Converted.Set(nil)
+}
+
+// UnsetConverted ensures that no value is present for Converted, not even an explicit nil
+func (o *AccountRealizedPnl) UnsetConverted() {
+	o.Converted.Unset()
 }
 
 // GetCoverage returns the Coverage field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -578,6 +622,9 @@ func (o AccountRealizedPnl) ToMap() (map[string]interface{}, error) {
 		toSerialize["basisNotice"] = o.BasisNotice
 	}
 	toSerialize["complete"] = o.Complete
+	if o.Converted.IsSet() {
+		toSerialize["converted"] = o.Converted.Get()
+	}
 	if o.Coverage.IsSet() {
 		toSerialize["coverage"] = o.Coverage.Get()
 	}
@@ -655,6 +702,7 @@ func (o *AccountRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "basis")
 		delete(additionalProperties, "basisNotice")
 		delete(additionalProperties, "complete")
+		delete(additionalProperties, "converted")
 		delete(additionalProperties, "coverage")
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "endDate")

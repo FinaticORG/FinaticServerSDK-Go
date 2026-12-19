@@ -21,9 +21,10 @@ var _ MappedNullable = &AccountAllocation{}
 // AccountAllocation Allocation and concentration, per currency.
 type AccountAllocation struct {
 	// Requested day; each account uses its latest snapshot day.
-	AsOfDate           string               `json:"asOfDate"`
-	Currencies         []CurrencyAllocation `json:"currencies"`
-	OldestSnapshotDate NullableString       `json:"oldestSnapshotDate"`
+	AsOfDate           string                 `json:"asOfDate"`
+	Converted          NullableConvertedTotal `json:"converted,omitempty"`
+	Currencies         []CurrencyAllocation   `json:"currencies"`
+	OldestSnapshotDate NullableString         `json:"oldestSnapshotDate"`
 	// Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.
 	OutOfDateAccounts []OutOfDateAccount `json:"outOfDateAccounts,omitempty"`
 	Scope             string             `json:"scope"`
@@ -79,6 +80,49 @@ func (o *AccountAllocation) GetAsOfDateOk() (*string, bool) {
 // SetAsOfDate sets field value
 func (o *AccountAllocation) SetAsOfDate(v string) {
 	o.AsOfDate = v
+}
+
+// GetConverted returns the Converted field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountAllocation) GetConverted() ConvertedTotal {
+	if o == nil || IsNil(o.Converted.Get()) {
+		var ret ConvertedTotal
+		return ret
+	}
+	return *o.Converted.Get()
+}
+
+// GetConvertedOk returns a tuple with the Converted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountAllocation) GetConvertedOk() (*ConvertedTotal, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Converted.Get(), o.Converted.IsSet()
+}
+
+// HasConverted returns a boolean if a field has been set.
+func (o *AccountAllocation) HasConverted() bool {
+	if o != nil && o.Converted.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetConverted gets a reference to the given NullableConvertedTotal and assigns it to the Converted field.
+func (o *AccountAllocation) SetConverted(v ConvertedTotal) {
+	o.Converted.Set(&v)
+}
+
+// SetConvertedNil sets the value for Converted to be an explicit nil
+func (o *AccountAllocation) SetConvertedNil() {
+	o.Converted.Set(nil)
+}
+
+// UnsetConverted ensures that no value is present for Converted, not even an explicit nil
+func (o *AccountAllocation) UnsetConverted() {
+	o.Converted.Unset()
 }
 
 // GetCurrencies returns the Currencies field value
@@ -316,6 +360,9 @@ func (o AccountAllocation) MarshalJSON() ([]byte, error) {
 func (o AccountAllocation) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["asOfDate"] = o.AsOfDate
+	if o.Converted.IsSet() {
+		toSerialize["converted"] = o.Converted.Get()
+	}
 	toSerialize["currencies"] = o.Currencies
 	toSerialize["oldestSnapshotDate"] = o.OldestSnapshotDate.Get()
 	if !IsNil(o.OutOfDateAccounts) {
@@ -378,6 +425,7 @@ func (o *AccountAllocation) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "asOfDate")
+		delete(additionalProperties, "converted")
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "oldestSnapshotDate")
 		delete(additionalProperties, "outOfDateAccounts")
