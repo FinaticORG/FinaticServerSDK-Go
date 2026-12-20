@@ -80,12 +80,6 @@ func TestVerifyWebhookSenderFixtures(t *testing.T) {
 			if event.EventId == "" || event.EventType == "" {
 				t.Fatalf("event not decoded: %+v", event)
 			}
-			if !event.IsKnownEventType() {
-				t.Fatalf("%s should be a known event type", event.EventType)
-			}
-			if _, grouped := GroupedSyncEventResources[event.EventType]; grouped && event.SyncSummary == nil {
-				t.Fatal("grouped-sync event has no SyncSummary")
-			}
 			if !VerifyWebhookSignature([]byte(fx.Body), fx.Headers["Finatic-Signature"], f.Secret) {
 				t.Fatal("VerifyWebhookSignature rejected the fixture")
 			}
@@ -183,11 +177,14 @@ func TestVerifyWebhookInvalidPayloadAndTimestamp(t *testing.T) {
 	}
 }
 
-func TestDecodeGroupedSyncRequiresFillsForOrders(t *testing.T) {
+func TestVerifyAcceptsValidlySignedEventOfUnknownShape(t *testing.T) {
 	secret := "whsec_test"
-	body := `{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.orders.updated","resource":{"accountId":"a","grantId":"g","resourceId":"r","resourceType":"orders"},"data":{"batchId":"b","origin":"poll","completedAt":"2026-12-12T15:04:05Z","changeCounts":{"created":1,"updated":0,"deleted":0,"unchanged":0},"result":{"resourceUrl":"/api/v1/accounts/a/orders","cursor":"c"}}}`
-	_, err := VerifyWebhook([]byte(body), http.Header{"Finatic-Signature": {sign(secret, body)}}, secret, WithTolerance(0))
-	if reason(err) != ReasonInvalidPayload {
-		t.Fatalf("orders summary without fillsCreated: %v", err)
+	body := `{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.orders.updated","resource":{"accountId":"a","grantId":"g","resourceId":"r","resourceType":"orders"},"data":{"origin":"stream","changeCounts":{"created":1},"accountId":null}}`
+	event, err := VerifyWebhook([]byte(body), http.Header{"Finatic-Signature": {sign(secret, body)}}, secret, WithTolerance(0))
+	if err != nil {
+		t.Fatalf("validly signed event rejected: %v", err)
+	}
+	if event.IsKnownEventType() || event.Data["origin"] != "stream" {
+		t.Fatalf("unexpected event: %+v", event)
 	}
 }

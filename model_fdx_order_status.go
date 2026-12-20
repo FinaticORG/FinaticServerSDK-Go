@@ -32,6 +32,9 @@ const (
 	FDXORDERSTATUS_REPLACED         FDXOrderStatus = "REPLACED"
 	FDXORDERSTATUS_REJECTED         FDXOrderStatus = "REJECTED"
 	FDXORDERSTATUS_EXPIRED          FDXOrderStatus = "EXPIRED"
+	FDXORDERSTATUS_ASSIGNED         FDXOrderStatus = "ASSIGNED"
+	FDXORDERSTATUS_EXERCISED        FDXOrderStatus = "EXERCISED"
+	FDXORDERSTATUS_CORRECTED        FDXOrderStatus = "CORRECTED"
 )
 
 // All allowed values of FDXOrderStatus enum
@@ -48,6 +51,9 @@ var AllowedFDXOrderStatusEnumValues = []FDXOrderStatus{
 	"REPLACED",
 	"REJECTED",
 	"EXPIRED",
+	"ASSIGNED",
+	"EXERCISED",
+	"CORRECTED",
 }
 
 func (v *FDXOrderStatus) UnmarshalJSON(src []byte) error {

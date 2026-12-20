@@ -23,7 +23,7 @@ var _ MappedNullable = &FDXBrokerOrderEvent{}
 type FDXBrokerOrderEvent struct {
 	AffectedInstruments []FDXInstrumentDescriptor `json:"affectedInstruments,omitempty"`
 	AffectedLegs        []int32                   `json:"affectedLegs,omitempty"`
-	Confidence          NullableFloat64           `json:"confidence,omitempty"`
+	Confidence          NullableDecimal           `json:"confidence,omitempty"`
 	EventCategory       NullableString            `json:"eventCategory,omitempty"`
 	// Event identifier (for idempotency)
 	EventId string `json:"eventId"`
@@ -134,9 +134,9 @@ func (o *FDXBrokerOrderEvent) SetAffectedLegs(v []int32) {
 }
 
 // GetConfidence returns the Confidence field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrderEvent) GetConfidence() float64 {
+func (o *FDXBrokerOrderEvent) GetConfidence() Decimal {
 	if o == nil || IsNil(o.Confidence.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.Confidence.Get()
@@ -145,7 +145,7 @@ func (o *FDXBrokerOrderEvent) GetConfidence() float64 {
 // GetConfidenceOk returns a tuple with the Confidence field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrderEvent) GetConfidenceOk() (*float64, bool) {
+func (o *FDXBrokerOrderEvent) GetConfidenceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -161,8 +161,8 @@ func (o *FDXBrokerOrderEvent) HasConfidence() bool {
 	return false
 }
 
-// SetConfidence gets a reference to the given NullableFloat64 and assigns it to the Confidence field.
-func (o *FDXBrokerOrderEvent) SetConfidence(v float64) {
+// SetConfidence gets a reference to the given NullableDecimal and assigns it to the Confidence field.
+func (o *FDXBrokerOrderEvent) SetConfidence(v Decimal) {
 	o.Confidence.Set(&v)
 }
 

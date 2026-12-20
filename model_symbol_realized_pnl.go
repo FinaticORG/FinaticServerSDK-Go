@@ -23,10 +23,10 @@ type SymbolRealizedPnl struct {
 	AssetClass string `json:"assetClass"`
 	// Options priced with the standard 100 multiplier.
 	AssumedMultiplier bool           `json:"assumedMultiplier"`
-	ClosedQuantity    float64        `json:"closedQuantity"`
-	Fees              float64        `json:"fees"`
+	ClosedQuantity    Decimal        `json:"closedQuantity"`
+	Fees              Decimal        `json:"fees"`
 	InstrumentId      NullableString `json:"instrumentId"`
-	RealizedPnl       float64        `json:"realizedPnl"`
+	RealizedPnl       Decimal        `json:"realizedPnl"`
 	// False when, in some account, the quantity the fills leave open differs from the quantity held now: history is incomplete.
 	Reconciled           bool   `json:"reconciled"`
 	Symbol               string `json:"symbol"`
@@ -40,7 +40,7 @@ type _SymbolRealizedPnl SymbolRealizedPnl
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSymbolRealizedPnl(assetClass string, assumedMultiplier bool, closedQuantity float64, fees float64, instrumentId NullableString, realizedPnl float64, reconciled bool, symbol string, trades int32) *SymbolRealizedPnl {
+func NewSymbolRealizedPnl(assetClass string, assumedMultiplier bool, closedQuantity Decimal, fees Decimal, instrumentId NullableString, realizedPnl Decimal, reconciled bool, symbol string, trades int32) *SymbolRealizedPnl {
 	this := SymbolRealizedPnl{}
 	this.AssetClass = assetClass
 	this.AssumedMultiplier = assumedMultiplier
@@ -111,9 +111,9 @@ func (o *SymbolRealizedPnl) SetAssumedMultiplier(v bool) {
 }
 
 // GetClosedQuantity returns the ClosedQuantity field value
-func (o *SymbolRealizedPnl) GetClosedQuantity() float64 {
+func (o *SymbolRealizedPnl) GetClosedQuantity() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -122,7 +122,7 @@ func (o *SymbolRealizedPnl) GetClosedQuantity() float64 {
 
 // GetClosedQuantityOk returns a tuple with the ClosedQuantity field value
 // and a boolean to check if the value has been set.
-func (o *SymbolRealizedPnl) GetClosedQuantityOk() (*float64, bool) {
+func (o *SymbolRealizedPnl) GetClosedQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -130,14 +130,14 @@ func (o *SymbolRealizedPnl) GetClosedQuantityOk() (*float64, bool) {
 }
 
 // SetClosedQuantity sets field value
-func (o *SymbolRealizedPnl) SetClosedQuantity(v float64) {
+func (o *SymbolRealizedPnl) SetClosedQuantity(v Decimal) {
 	o.ClosedQuantity = v
 }
 
 // GetFees returns the Fees field value
-func (o *SymbolRealizedPnl) GetFees() float64 {
+func (o *SymbolRealizedPnl) GetFees() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -146,7 +146,7 @@ func (o *SymbolRealizedPnl) GetFees() float64 {
 
 // GetFeesOk returns a tuple with the Fees field value
 // and a boolean to check if the value has been set.
-func (o *SymbolRealizedPnl) GetFeesOk() (*float64, bool) {
+func (o *SymbolRealizedPnl) GetFeesOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -154,7 +154,7 @@ func (o *SymbolRealizedPnl) GetFeesOk() (*float64, bool) {
 }
 
 // SetFees sets field value
-func (o *SymbolRealizedPnl) SetFees(v float64) {
+func (o *SymbolRealizedPnl) SetFees(v Decimal) {
 	o.Fees = v
 }
 
@@ -185,9 +185,9 @@ func (o *SymbolRealizedPnl) SetInstrumentId(v string) {
 }
 
 // GetRealizedPnl returns the RealizedPnl field value
-func (o *SymbolRealizedPnl) GetRealizedPnl() float64 {
+func (o *SymbolRealizedPnl) GetRealizedPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -196,7 +196,7 @@ func (o *SymbolRealizedPnl) GetRealizedPnl() float64 {
 
 // GetRealizedPnlOk returns a tuple with the RealizedPnl field value
 // and a boolean to check if the value has been set.
-func (o *SymbolRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
+func (o *SymbolRealizedPnl) GetRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -204,7 +204,7 @@ func (o *SymbolRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
 }
 
 // SetRealizedPnl sets field value
-func (o *SymbolRealizedPnl) SetRealizedPnl(v float64) {
+func (o *SymbolRealizedPnl) SetRealizedPnl(v Decimal) {
 	o.RealizedPnl = v
 }
 

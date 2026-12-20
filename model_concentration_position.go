@@ -22,11 +22,11 @@ var _ MappedNullable = &ConcentrationPosition{}
 type ConcentrationPosition struct {
 	AssetClass          NullableString  `json:"assetClass"`
 	Rank                int32           `json:"rank"`
-	ShareOfAccountValue NullableFloat64 `json:"shareOfAccountValue"`
-	ShareOfPositions    NullableFloat64 `json:"shareOfPositions"`
+	ShareOfAccountValue NullableDecimal `json:"shareOfAccountValue"`
+	ShareOfPositions    NullableDecimal `json:"shareOfPositions"`
 	Symbol              string          `json:"symbol"`
 	// Signed value (shorts negative).
-	Value                float64 `json:"value"`
+	Value                Decimal `json:"value"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -36,7 +36,7 @@ type _ConcentrationPosition ConcentrationPosition
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConcentrationPosition(assetClass NullableString, rank int32, shareOfAccountValue NullableFloat64, shareOfPositions NullableFloat64, symbol string, value float64) *ConcentrationPosition {
+func NewConcentrationPosition(assetClass NullableString, rank int32, shareOfAccountValue NullableDecimal, shareOfPositions NullableDecimal, symbol string, value Decimal) *ConcentrationPosition {
 	this := ConcentrationPosition{}
 	this.AssetClass = assetClass
 	this.Rank = rank
@@ -106,10 +106,10 @@ func (o *ConcentrationPosition) SetRank(v int32) {
 }
 
 // GetShareOfAccountValue returns the ShareOfAccountValue field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationPosition) GetShareOfAccountValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationPosition) GetShareOfAccountValue() Decimal {
 	if o == nil || o.ShareOfAccountValue.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -119,7 +119,7 @@ func (o *ConcentrationPosition) GetShareOfAccountValue() float64 {
 // GetShareOfAccountValueOk returns a tuple with the ShareOfAccountValue field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationPosition) GetShareOfAccountValueOk() (*float64, bool) {
+func (o *ConcentrationPosition) GetShareOfAccountValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -127,15 +127,15 @@ func (o *ConcentrationPosition) GetShareOfAccountValueOk() (*float64, bool) {
 }
 
 // SetShareOfAccountValue sets field value
-func (o *ConcentrationPosition) SetShareOfAccountValue(v float64) {
+func (o *ConcentrationPosition) SetShareOfAccountValue(v Decimal) {
 	o.ShareOfAccountValue.Set(&v)
 }
 
 // GetShareOfPositions returns the ShareOfPositions field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationPosition) GetShareOfPositions() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationPosition) GetShareOfPositions() Decimal {
 	if o == nil || o.ShareOfPositions.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -145,7 +145,7 @@ func (o *ConcentrationPosition) GetShareOfPositions() float64 {
 // GetShareOfPositionsOk returns a tuple with the ShareOfPositions field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationPosition) GetShareOfPositionsOk() (*float64, bool) {
+func (o *ConcentrationPosition) GetShareOfPositionsOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -153,7 +153,7 @@ func (o *ConcentrationPosition) GetShareOfPositionsOk() (*float64, bool) {
 }
 
 // SetShareOfPositions sets field value
-func (o *ConcentrationPosition) SetShareOfPositions(v float64) {
+func (o *ConcentrationPosition) SetShareOfPositions(v Decimal) {
 	o.ShareOfPositions.Set(&v)
 }
 
@@ -182,9 +182,9 @@ func (o *ConcentrationPosition) SetSymbol(v string) {
 }
 
 // GetValue returns the Value field value
-func (o *ConcentrationPosition) GetValue() float64 {
+func (o *ConcentrationPosition) GetValue() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -193,7 +193,7 @@ func (o *ConcentrationPosition) GetValue() float64 {
 
 // GetValueOk returns a tuple with the Value field value
 // and a boolean to check if the value has been set.
-func (o *ConcentrationPosition) GetValueOk() (*float64, bool) {
+func (o *ConcentrationPosition) GetValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -201,7 +201,7 @@ func (o *ConcentrationPosition) GetValueOk() (*float64, bool) {
 }
 
 // SetValue sets field value
-func (o *ConcentrationPosition) SetValue(v float64) {
+func (o *ConcentrationPosition) SetValue(v Decimal) {
 	o.Value = v
 }
 

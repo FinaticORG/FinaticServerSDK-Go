@@ -3,7 +3,6 @@
 package finatic
 
 import (
-	"bytes"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
@@ -40,12 +39,6 @@ const (
 // WebhookSignatureHeaders are checked in order.
 var WebhookSignatureHeaders = []string{"Finatic-Signature", "X-Finatic-Signature"}
 
-// GroupedSyncEventResources maps grouped-sync event types to their resource.
-var GroupedSyncEventResources = map[string]string{
-	"account.orders.updated":       "orders",
-	"account.transactions.updated": "transactions",
-}
-
 var hexSHA256 = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
 
 // WebhookVerificationError is returned when a delivery fails verification.
@@ -66,9 +59,6 @@ func verifyErr(reason, format string, args ...interface{}) error {
 // WebhookEvent is a verified delivery.
 type WebhookEvent struct {
 	FDXWebhookPayload
-	// SyncSummary is the decoded data of grouped-sync events
-	// (account.orders.updated / account.transactions.updated), else nil.
-	SyncSummary *FDXSyncSummaryData
 	// Raw is the exact body that was verified.
 	Raw []byte
 }
@@ -168,53 +158,7 @@ func VerifyWebhook(rawBody []byte, header http.Header, secret string, opts ...Ve
 	if err := json.Unmarshal(rawBody, &event.FDXWebhookPayload); err != nil {
 		return nil, verifyErr(ReasonInvalidPayload, "signature is valid but the body does not match FDXWebhookPayload: %v", err)
 	}
-	if _, grouped := GroupedSyncEventResources[event.EventType]; grouped {
-		summary, err := DecodeGroupedSyncWebhook(&event.FDXWebhookPayload)
-		if err != nil {
-			return nil, verifyErr(ReasonInvalidPayload, "invalid grouped-sync event: %v", err)
-		}
-		event.SyncSummary = summary
-	}
 	return event, nil
-}
-
-// DecodeGroupedSyncWebhook returns the typed sync summary of a grouped-sync
-// event. It checks the event type, resource scope and count variant but does
-// not authenticate the delivery; call VerifyWebhook first.
-func DecodeGroupedSyncWebhook(event *FDXWebhookPayload) (*FDXSyncSummaryData, error) {
-	expected, ok := GroupedSyncEventResources[event.EventType]
-	if !ok {
-		return nil, fmt.Errorf("%q is not a grouped-sync event", event.EventType)
-	}
-	if event.Resource.ResourceType != expected {
-		return nil, errors.New("grouped event resourceType does not match eventType")
-	}
-	if event.Resource.GetAccountId() == "" || event.Resource.GetGrantId() == "" {
-		return nil, errors.New("grouped event resource requires accountId and grantId")
-	}
-	if event.Data == nil {
-		return nil, errors.New("grouped-sync event has no data object")
-	}
-	raw, err := json.Marshal(event.Data)
-	if err != nil {
-		return nil, err
-	}
-	var summary FDXSyncSummaryData
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	if err := dec.Decode(&summary); err != nil {
-		return nil, fmt.Errorf("invalid grouped-sync data: %w", err)
-	}
-	var counts map[string]json.RawMessage
-	countsRaw, _ := json.Marshal(event.Data["changeCounts"])
-	_ = json.Unmarshal(countsRaw, &counts)
-	_, hasFills := counts["fillsCreated"]
-	if event.EventType == "account.orders.updated" && !hasFills {
-		return nil, errors.New("account.orders.updated requires changeCounts.fillsCreated")
-	}
-	if event.EventType == "account.transactions.updated" && hasFills {
-		return nil, errors.New("account.transactions.updated must not include changeCounts.fillsCreated")
-	}
-	return &summary, nil
 }
 
 func parseInstant(text string) (time.Time, error) {

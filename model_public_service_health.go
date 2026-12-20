@@ -20,10 +20,10 @@ var _ MappedNullable = &PublicServiceHealth{}
 
 // PublicServiceHealth Finatic service health over the connections Finatic serves.  Sync outcomes, data freshness and broker errors on serviced connections (active, with a non-closed account under an active read grant). Customers who still need to reconnect are not part of it and are never published.
 type PublicServiceHealth struct {
-	FreshConnectionShare   NullableFloat64 `json:"freshConnectionShare,omitempty"`
+	FreshConnectionShare   NullableDecimal `json:"freshConnectionShare,omitempty"`
 	FreshnessLimitSeconds  NullableInt32   `json:"freshnessLimitSeconds,omitempty"`
 	FreshnessWindowSeconds NullableInt32   `json:"freshnessWindowSeconds,omitempty"`
-	HealthyConnectionShare NullableFloat64 `json:"healthyConnectionShare,omitempty"`
+	HealthyConnectionShare NullableDecimal `json:"healthyConnectionShare,omitempty"`
 	MeasuredAt             NullableTime    `json:"measuredAt,omitempty"`
 	// Empty unless degraded: sync_failures, sync_error_rate, stale_data, broker_errors, stream_disconnects.
 	Reasons []ServiceReason `json:"reasons,omitempty"`
@@ -31,8 +31,8 @@ type PublicServiceHealth struct {
 	Status *HealthStatus `json:"status,omitempty"`
 	// Shared human health label.
 	StatusLabel          *string         `json:"statusLabel,omitempty"`
-	SyncSuccessRate1h    NullableFloat64 `json:"syncSuccessRate1h,omitempty"`
-	SyncSuccessRate24h   NullableFloat64 `json:"syncSuccessRate24h,omitempty"`
+	SyncSuccessRate1h    NullableDecimal `json:"syncSuccessRate1h,omitempty"`
+	SyncSuccessRate24h   NullableDecimal `json:"syncSuccessRate24h,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -64,9 +64,9 @@ func NewPublicServiceHealthWithDefaults() *PublicServiceHealth {
 }
 
 // GetFreshConnectionShare returns the FreshConnectionShare field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicServiceHealth) GetFreshConnectionShare() float64 {
+func (o *PublicServiceHealth) GetFreshConnectionShare() Decimal {
 	if o == nil || IsNil(o.FreshConnectionShare.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.FreshConnectionShare.Get()
@@ -75,7 +75,7 @@ func (o *PublicServiceHealth) GetFreshConnectionShare() float64 {
 // GetFreshConnectionShareOk returns a tuple with the FreshConnectionShare field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicServiceHealth) GetFreshConnectionShareOk() (*float64, bool) {
+func (o *PublicServiceHealth) GetFreshConnectionShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -91,8 +91,8 @@ func (o *PublicServiceHealth) HasFreshConnectionShare() bool {
 	return false
 }
 
-// SetFreshConnectionShare gets a reference to the given NullableFloat64 and assigns it to the FreshConnectionShare field.
-func (o *PublicServiceHealth) SetFreshConnectionShare(v float64) {
+// SetFreshConnectionShare gets a reference to the given NullableDecimal and assigns it to the FreshConnectionShare field.
+func (o *PublicServiceHealth) SetFreshConnectionShare(v Decimal) {
 	o.FreshConnectionShare.Set(&v)
 }
 
@@ -193,9 +193,9 @@ func (o *PublicServiceHealth) UnsetFreshnessWindowSeconds() {
 }
 
 // GetHealthyConnectionShare returns the HealthyConnectionShare field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicServiceHealth) GetHealthyConnectionShare() float64 {
+func (o *PublicServiceHealth) GetHealthyConnectionShare() Decimal {
 	if o == nil || IsNil(o.HealthyConnectionShare.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.HealthyConnectionShare.Get()
@@ -204,7 +204,7 @@ func (o *PublicServiceHealth) GetHealthyConnectionShare() float64 {
 // GetHealthyConnectionShareOk returns a tuple with the HealthyConnectionShare field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicServiceHealth) GetHealthyConnectionShareOk() (*float64, bool) {
+func (o *PublicServiceHealth) GetHealthyConnectionShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -220,8 +220,8 @@ func (o *PublicServiceHealth) HasHealthyConnectionShare() bool {
 	return false
 }
 
-// SetHealthyConnectionShare gets a reference to the given NullableFloat64 and assigns it to the HealthyConnectionShare field.
-func (o *PublicServiceHealth) SetHealthyConnectionShare(v float64) {
+// SetHealthyConnectionShare gets a reference to the given NullableDecimal and assigns it to the HealthyConnectionShare field.
+func (o *PublicServiceHealth) SetHealthyConnectionShare(v Decimal) {
 	o.HealthyConnectionShare.Set(&v)
 }
 
@@ -375,9 +375,9 @@ func (o *PublicServiceHealth) SetStatusLabel(v string) {
 }
 
 // GetSyncSuccessRate1h returns the SyncSuccessRate1h field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicServiceHealth) GetSyncSuccessRate1h() float64 {
+func (o *PublicServiceHealth) GetSyncSuccessRate1h() Decimal {
 	if o == nil || IsNil(o.SyncSuccessRate1h.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.SyncSuccessRate1h.Get()
@@ -386,7 +386,7 @@ func (o *PublicServiceHealth) GetSyncSuccessRate1h() float64 {
 // GetSyncSuccessRate1hOk returns a tuple with the SyncSuccessRate1h field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicServiceHealth) GetSyncSuccessRate1hOk() (*float64, bool) {
+func (o *PublicServiceHealth) GetSyncSuccessRate1hOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -402,8 +402,8 @@ func (o *PublicServiceHealth) HasSyncSuccessRate1h() bool {
 	return false
 }
 
-// SetSyncSuccessRate1h gets a reference to the given NullableFloat64 and assigns it to the SyncSuccessRate1h field.
-func (o *PublicServiceHealth) SetSyncSuccessRate1h(v float64) {
+// SetSyncSuccessRate1h gets a reference to the given NullableDecimal and assigns it to the SyncSuccessRate1h field.
+func (o *PublicServiceHealth) SetSyncSuccessRate1h(v Decimal) {
 	o.SyncSuccessRate1h.Set(&v)
 }
 
@@ -418,9 +418,9 @@ func (o *PublicServiceHealth) UnsetSyncSuccessRate1h() {
 }
 
 // GetSyncSuccessRate24h returns the SyncSuccessRate24h field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicServiceHealth) GetSyncSuccessRate24h() float64 {
+func (o *PublicServiceHealth) GetSyncSuccessRate24h() Decimal {
 	if o == nil || IsNil(o.SyncSuccessRate24h.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.SyncSuccessRate24h.Get()
@@ -429,7 +429,7 @@ func (o *PublicServiceHealth) GetSyncSuccessRate24h() float64 {
 // GetSyncSuccessRate24hOk returns a tuple with the SyncSuccessRate24h field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicServiceHealth) GetSyncSuccessRate24hOk() (*float64, bool) {
+func (o *PublicServiceHealth) GetSyncSuccessRate24hOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -445,8 +445,8 @@ func (o *PublicServiceHealth) HasSyncSuccessRate24h() bool {
 	return false
 }
 
-// SetSyncSuccessRate24h gets a reference to the given NullableFloat64 and assigns it to the SyncSuccessRate24h field.
-func (o *PublicServiceHealth) SetSyncSuccessRate24h(v float64) {
+// SetSyncSuccessRate24h gets a reference to the given NullableDecimal and assigns it to the SyncSuccessRate24h field.
+func (o *PublicServiceHealth) SetSyncSuccessRate24h(v Decimal) {
 	o.SyncSuccessRate24h.Set(&v)
 }
 

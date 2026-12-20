@@ -25,12 +25,12 @@ type RealizedTrade struct {
 	AssetClass string    `json:"assetClass"`
 	ClosedAt   time.Time `json:"closedAt"`
 	Direction  string    `json:"direction"`
-	Fees       float64   `json:"fees"`
+	Fees       Decimal   `json:"fees"`
 	// Quantity-weighted time the closed lots were held.
-	HoldingHours float64 `json:"holdingHours"`
-	Quantity     float64 `json:"quantity"`
+	HoldingHours Decimal `json:"holdingHours"`
+	Quantity     Decimal `json:"quantity"`
 	// Gross P&L minus fees.
-	RealizedPnl          float64 `json:"realizedPnl"`
+	RealizedPnl          Decimal `json:"realizedPnl"`
 	Reconciled           bool    `json:"reconciled"`
 	Symbol               string  `json:"symbol"`
 	AdditionalProperties map[string]interface{}
@@ -42,7 +42,7 @@ type _RealizedTrade RealizedTrade
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewRealizedTrade(accountId string, assetClass string, closedAt time.Time, direction string, fees float64, holdingHours float64, quantity float64, realizedPnl float64, reconciled bool, symbol string) *RealizedTrade {
+func NewRealizedTrade(accountId string, assetClass string, closedAt time.Time, direction string, fees Decimal, holdingHours Decimal, quantity Decimal, realizedPnl Decimal, reconciled bool, symbol string) *RealizedTrade {
 	this := RealizedTrade{}
 	this.AccountId = accountId
 	this.AssetClass = assetClass
@@ -162,9 +162,9 @@ func (o *RealizedTrade) SetDirection(v string) {
 }
 
 // GetFees returns the Fees field value
-func (o *RealizedTrade) GetFees() float64 {
+func (o *RealizedTrade) GetFees() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -173,7 +173,7 @@ func (o *RealizedTrade) GetFees() float64 {
 
 // GetFeesOk returns a tuple with the Fees field value
 // and a boolean to check if the value has been set.
-func (o *RealizedTrade) GetFeesOk() (*float64, bool) {
+func (o *RealizedTrade) GetFeesOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -181,14 +181,14 @@ func (o *RealizedTrade) GetFeesOk() (*float64, bool) {
 }
 
 // SetFees sets field value
-func (o *RealizedTrade) SetFees(v float64) {
+func (o *RealizedTrade) SetFees(v Decimal) {
 	o.Fees = v
 }
 
 // GetHoldingHours returns the HoldingHours field value
-func (o *RealizedTrade) GetHoldingHours() float64 {
+func (o *RealizedTrade) GetHoldingHours() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -197,7 +197,7 @@ func (o *RealizedTrade) GetHoldingHours() float64 {
 
 // GetHoldingHoursOk returns a tuple with the HoldingHours field value
 // and a boolean to check if the value has been set.
-func (o *RealizedTrade) GetHoldingHoursOk() (*float64, bool) {
+func (o *RealizedTrade) GetHoldingHoursOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -205,14 +205,14 @@ func (o *RealizedTrade) GetHoldingHoursOk() (*float64, bool) {
 }
 
 // SetHoldingHours sets field value
-func (o *RealizedTrade) SetHoldingHours(v float64) {
+func (o *RealizedTrade) SetHoldingHours(v Decimal) {
 	o.HoldingHours = v
 }
 
 // GetQuantity returns the Quantity field value
-func (o *RealizedTrade) GetQuantity() float64 {
+func (o *RealizedTrade) GetQuantity() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -221,7 +221,7 @@ func (o *RealizedTrade) GetQuantity() float64 {
 
 // GetQuantityOk returns a tuple with the Quantity field value
 // and a boolean to check if the value has been set.
-func (o *RealizedTrade) GetQuantityOk() (*float64, bool) {
+func (o *RealizedTrade) GetQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -229,14 +229,14 @@ func (o *RealizedTrade) GetQuantityOk() (*float64, bool) {
 }
 
 // SetQuantity sets field value
-func (o *RealizedTrade) SetQuantity(v float64) {
+func (o *RealizedTrade) SetQuantity(v Decimal) {
 	o.Quantity = v
 }
 
 // GetRealizedPnl returns the RealizedPnl field value
-func (o *RealizedTrade) GetRealizedPnl() float64 {
+func (o *RealizedTrade) GetRealizedPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -245,7 +245,7 @@ func (o *RealizedTrade) GetRealizedPnl() float64 {
 
 // GetRealizedPnlOk returns a tuple with the RealizedPnl field value
 // and a boolean to check if the value has been set.
-func (o *RealizedTrade) GetRealizedPnlOk() (*float64, bool) {
+func (o *RealizedTrade) GetRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -253,7 +253,7 @@ func (o *RealizedTrade) GetRealizedPnlOk() (*float64, bool) {
 }
 
 // SetRealizedPnl sets field value
-func (o *RealizedTrade) SetRealizedPnl(v float64) {
+func (o *RealizedTrade) SetRealizedPnl(v Decimal) {
 	o.RealizedPnl = v
 }
 

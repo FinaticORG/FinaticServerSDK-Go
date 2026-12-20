@@ -14,44 +14,44 @@ import (
 	"encoding/json"
 )
 
-// checks if the ObjectListEnvelope type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &ObjectListEnvelope{}
+// checks if the FDXWebhookRedeliveryEnvelope type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &FDXWebhookRedeliveryEnvelope{}
 
-// ObjectListEnvelope struct for ObjectListEnvelope
-type ObjectListEnvelope struct {
-	Error   map[string]interface{}    `json:"error,omitempty"`
-	Success NullableObjectListPayload `json:"success,omitempty"`
+// FDXWebhookRedeliveryEnvelope struct for FDXWebhookRedeliveryEnvelope
+type FDXWebhookRedeliveryEnvelope struct {
+	Error   map[string]interface{}              `json:"error,omitempty"`
+	Success NullableFDXWebhookRedeliveryPayload `json:"success,omitempty"`
 	// Request trace identifier for tracking and debugging. Auto-generated if not provided.
 	TraceId              *string                  `json:"trace_id,omitempty"`
 	Warning              []map[string]interface{} `json:"warning,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
-type _ObjectListEnvelope ObjectListEnvelope
+type _FDXWebhookRedeliveryEnvelope FDXWebhookRedeliveryEnvelope
 
-// NewObjectListEnvelope instantiates a new ObjectListEnvelope object
+// NewFDXWebhookRedeliveryEnvelope instantiates a new FDXWebhookRedeliveryEnvelope object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewObjectListEnvelope() *ObjectListEnvelope {
-	this := ObjectListEnvelope{}
+func NewFDXWebhookRedeliveryEnvelope() *FDXWebhookRedeliveryEnvelope {
+	this := FDXWebhookRedeliveryEnvelope{}
 	var traceId string = ""
 	this.TraceId = &traceId
 	return &this
 }
 
-// NewObjectListEnvelopeWithDefaults instantiates a new ObjectListEnvelope object
+// NewFDXWebhookRedeliveryEnvelopeWithDefaults instantiates a new FDXWebhookRedeliveryEnvelope object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewObjectListEnvelopeWithDefaults() *ObjectListEnvelope {
-	this := ObjectListEnvelope{}
+func NewFDXWebhookRedeliveryEnvelopeWithDefaults() *FDXWebhookRedeliveryEnvelope {
+	this := FDXWebhookRedeliveryEnvelope{}
 	var traceId string = ""
 	this.TraceId = &traceId
 	return &this
 }
 
 // GetError returns the Error field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ObjectListEnvelope) GetError() map[string]interface{} {
+func (o *FDXWebhookRedeliveryEnvelope) GetError() map[string]interface{} {
 	if o == nil {
 		var ret map[string]interface{}
 		return ret
@@ -62,7 +62,7 @@ func (o *ObjectListEnvelope) GetError() map[string]interface{} {
 // GetErrorOk returns a tuple with the Error field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ObjectListEnvelope) GetErrorOk() (map[string]interface{}, bool) {
+func (o *FDXWebhookRedeliveryEnvelope) GetErrorOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Error) {
 		return map[string]interface{}{}, false
 	}
@@ -70,7 +70,7 @@ func (o *ObjectListEnvelope) GetErrorOk() (map[string]interface{}, bool) {
 }
 
 // HasError returns a boolean if a field has been set.
-func (o *ObjectListEnvelope) HasError() bool {
+func (o *FDXWebhookRedeliveryEnvelope) HasError() bool {
 	if o != nil && !IsNil(o.Error) {
 		return true
 	}
@@ -79,14 +79,14 @@ func (o *ObjectListEnvelope) HasError() bool {
 }
 
 // SetError gets a reference to the given map[string]interface{} and assigns it to the Error field.
-func (o *ObjectListEnvelope) SetError(v map[string]interface{}) {
+func (o *FDXWebhookRedeliveryEnvelope) SetError(v map[string]interface{}) {
 	o.Error = v
 }
 
 // GetSuccess returns the Success field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ObjectListEnvelope) GetSuccess() ObjectListPayload {
+func (o *FDXWebhookRedeliveryEnvelope) GetSuccess() FDXWebhookRedeliveryPayload {
 	if o == nil || IsNil(o.Success.Get()) {
-		var ret ObjectListPayload
+		var ret FDXWebhookRedeliveryPayload
 		return ret
 	}
 	return *o.Success.Get()
@@ -95,7 +95,7 @@ func (o *ObjectListEnvelope) GetSuccess() ObjectListPayload {
 // GetSuccessOk returns a tuple with the Success field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ObjectListEnvelope) GetSuccessOk() (*ObjectListPayload, bool) {
+func (o *FDXWebhookRedeliveryEnvelope) GetSuccessOk() (*FDXWebhookRedeliveryPayload, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -103,7 +103,7 @@ func (o *ObjectListEnvelope) GetSuccessOk() (*ObjectListPayload, bool) {
 }
 
 // HasSuccess returns a boolean if a field has been set.
-func (o *ObjectListEnvelope) HasSuccess() bool {
+func (o *FDXWebhookRedeliveryEnvelope) HasSuccess() bool {
 	if o != nil && o.Success.IsSet() {
 		return true
 	}
@@ -111,23 +111,23 @@ func (o *ObjectListEnvelope) HasSuccess() bool {
 	return false
 }
 
-// SetSuccess gets a reference to the given NullableObjectListPayload and assigns it to the Success field.
-func (o *ObjectListEnvelope) SetSuccess(v ObjectListPayload) {
+// SetSuccess gets a reference to the given NullableFDXWebhookRedeliveryPayload and assigns it to the Success field.
+func (o *FDXWebhookRedeliveryEnvelope) SetSuccess(v FDXWebhookRedeliveryPayload) {
 	o.Success.Set(&v)
 }
 
 // SetSuccessNil sets the value for Success to be an explicit nil
-func (o *ObjectListEnvelope) SetSuccessNil() {
+func (o *FDXWebhookRedeliveryEnvelope) SetSuccessNil() {
 	o.Success.Set(nil)
 }
 
 // UnsetSuccess ensures that no value is present for Success, not even an explicit nil
-func (o *ObjectListEnvelope) UnsetSuccess() {
+func (o *FDXWebhookRedeliveryEnvelope) UnsetSuccess() {
 	o.Success.Unset()
 }
 
 // GetTraceId returns the TraceId field value if set, zero value otherwise.
-func (o *ObjectListEnvelope) GetTraceId() string {
+func (o *FDXWebhookRedeliveryEnvelope) GetTraceId() string {
 	if o == nil || IsNil(o.TraceId) {
 		var ret string
 		return ret
@@ -137,7 +137,7 @@ func (o *ObjectListEnvelope) GetTraceId() string {
 
 // GetTraceIdOk returns a tuple with the TraceId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ObjectListEnvelope) GetTraceIdOk() (*string, bool) {
+func (o *FDXWebhookRedeliveryEnvelope) GetTraceIdOk() (*string, bool) {
 	if o == nil || IsNil(o.TraceId) {
 		return nil, false
 	}
@@ -145,7 +145,7 @@ func (o *ObjectListEnvelope) GetTraceIdOk() (*string, bool) {
 }
 
 // HasTraceId returns a boolean if a field has been set.
-func (o *ObjectListEnvelope) HasTraceId() bool {
+func (o *FDXWebhookRedeliveryEnvelope) HasTraceId() bool {
 	if o != nil && !IsNil(o.TraceId) {
 		return true
 	}
@@ -154,12 +154,12 @@ func (o *ObjectListEnvelope) HasTraceId() bool {
 }
 
 // SetTraceId gets a reference to the given string and assigns it to the TraceId field.
-func (o *ObjectListEnvelope) SetTraceId(v string) {
+func (o *FDXWebhookRedeliveryEnvelope) SetTraceId(v string) {
 	o.TraceId = &v
 }
 
 // GetWarning returns the Warning field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ObjectListEnvelope) GetWarning() []map[string]interface{} {
+func (o *FDXWebhookRedeliveryEnvelope) GetWarning() []map[string]interface{} {
 	if o == nil {
 		var ret []map[string]interface{}
 		return ret
@@ -170,7 +170,7 @@ func (o *ObjectListEnvelope) GetWarning() []map[string]interface{} {
 // GetWarningOk returns a tuple with the Warning field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ObjectListEnvelope) GetWarningOk() ([]map[string]interface{}, bool) {
+func (o *FDXWebhookRedeliveryEnvelope) GetWarningOk() ([]map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Warning) {
 		return nil, false
 	}
@@ -178,7 +178,7 @@ func (o *ObjectListEnvelope) GetWarningOk() ([]map[string]interface{}, bool) {
 }
 
 // HasWarning returns a boolean if a field has been set.
-func (o *ObjectListEnvelope) HasWarning() bool {
+func (o *FDXWebhookRedeliveryEnvelope) HasWarning() bool {
 	if o != nil && !IsNil(o.Warning) {
 		return true
 	}
@@ -187,11 +187,11 @@ func (o *ObjectListEnvelope) HasWarning() bool {
 }
 
 // SetWarning gets a reference to the given []map[string]interface{} and assigns it to the Warning field.
-func (o *ObjectListEnvelope) SetWarning(v []map[string]interface{}) {
+func (o *FDXWebhookRedeliveryEnvelope) SetWarning(v []map[string]interface{}) {
 	o.Warning = v
 }
 
-func (o ObjectListEnvelope) MarshalJSON() ([]byte, error) {
+func (o FDXWebhookRedeliveryEnvelope) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -199,7 +199,7 @@ func (o ObjectListEnvelope) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o ObjectListEnvelope) ToMap() (map[string]interface{}, error) {
+func (o FDXWebhookRedeliveryEnvelope) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if o.Error != nil {
 		toSerialize["error"] = o.Error
@@ -221,16 +221,16 @@ func (o ObjectListEnvelope) ToMap() (map[string]interface{}, error) {
 	return toSerialize, nil
 }
 
-func (o *ObjectListEnvelope) UnmarshalJSON(data []byte) (err error) {
-	varObjectListEnvelope := _ObjectListEnvelope{}
+func (o *FDXWebhookRedeliveryEnvelope) UnmarshalJSON(data []byte) (err error) {
+	varFDXWebhookRedeliveryEnvelope := _FDXWebhookRedeliveryEnvelope{}
 
-	err = json.Unmarshal(data, &varObjectListEnvelope)
+	err = json.Unmarshal(data, &varFDXWebhookRedeliveryEnvelope)
 
 	if err != nil {
 		return err
 	}
 
-	*o = ObjectListEnvelope(varObjectListEnvelope)
+	*o = FDXWebhookRedeliveryEnvelope(varFDXWebhookRedeliveryEnvelope)
 
 	additionalProperties := make(map[string]interface{})
 
@@ -245,38 +245,38 @@ func (o *ObjectListEnvelope) UnmarshalJSON(data []byte) (err error) {
 	return err
 }
 
-type NullableObjectListEnvelope struct {
-	value *ObjectListEnvelope
+type NullableFDXWebhookRedeliveryEnvelope struct {
+	value *FDXWebhookRedeliveryEnvelope
 	isSet bool
 }
 
-func (v NullableObjectListEnvelope) Get() *ObjectListEnvelope {
+func (v NullableFDXWebhookRedeliveryEnvelope) Get() *FDXWebhookRedeliveryEnvelope {
 	return v.value
 }
 
-func (v *NullableObjectListEnvelope) Set(val *ObjectListEnvelope) {
+func (v *NullableFDXWebhookRedeliveryEnvelope) Set(val *FDXWebhookRedeliveryEnvelope) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableObjectListEnvelope) IsSet() bool {
+func (v NullableFDXWebhookRedeliveryEnvelope) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableObjectListEnvelope) Unset() {
+func (v *NullableFDXWebhookRedeliveryEnvelope) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableObjectListEnvelope(val *ObjectListEnvelope) *NullableObjectListEnvelope {
-	return &NullableObjectListEnvelope{value: val, isSet: true}
+func NewNullableFDXWebhookRedeliveryEnvelope(val *FDXWebhookRedeliveryEnvelope) *NullableFDXWebhookRedeliveryEnvelope {
+	return &NullableFDXWebhookRedeliveryEnvelope{value: val, isSet: true}
 }
 
-func (v NullableObjectListEnvelope) MarshalJSON() ([]byte, error) {
+func (v NullableFDXWebhookRedeliveryEnvelope) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableObjectListEnvelope) UnmarshalJSON(src []byte) error {
+func (v *NullableFDXWebhookRedeliveryEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

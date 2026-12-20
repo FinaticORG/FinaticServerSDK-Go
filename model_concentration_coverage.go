@@ -23,12 +23,12 @@ type ConcentrationCoverage struct {
 	AccountsIncluded int32 `json:"accountsIncluded"`
 	// Accounts with no recent snapshot (stopped syncing).
 	AccountsMissing      int32           `json:"accountsMissing"`
-	MinValuedShare       *float64        `json:"minValuedShare,omitempty"`
+	MinValuedShare       *Decimal        `json:"minValuedShare,omitempty"`
 	MissingAccountIds    []string        `json:"missingAccountIds"`
 	PositionsUnvalued    int32           `json:"positionsUnvalued"`
 	PositionsValued      int32           `json:"positionsValued"`
 	Sufficient           bool            `json:"sufficient"`
-	ValuedShare          NullableFloat64 `json:"valuedShare"`
+	ValuedShare          NullableDecimal `json:"valuedShare"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -38,11 +38,11 @@ type _ConcentrationCoverage ConcentrationCoverage
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConcentrationCoverage(accountsIncluded int32, accountsMissing int32, missingAccountIds []string, positionsUnvalued int32, positionsValued int32, sufficient bool, valuedShare NullableFloat64) *ConcentrationCoverage {
+func NewConcentrationCoverage(accountsIncluded int32, accountsMissing int32, missingAccountIds []string, positionsUnvalued int32, positionsValued int32, sufficient bool, valuedShare NullableDecimal) *ConcentrationCoverage {
 	this := ConcentrationCoverage{}
 	this.AccountsIncluded = accountsIncluded
 	this.AccountsMissing = accountsMissing
-	var minValuedShare float64 = 0.8
+	var minValuedShare Decimal = "0.8"
 	this.MinValuedShare = &minValuedShare
 	this.MissingAccountIds = missingAccountIds
 	this.PositionsUnvalued = positionsUnvalued
@@ -57,7 +57,7 @@ func NewConcentrationCoverage(accountsIncluded int32, accountsMissing int32, mis
 // but it doesn't guarantee that properties required by API are set
 func NewConcentrationCoverageWithDefaults() *ConcentrationCoverage {
 	this := ConcentrationCoverage{}
-	var minValuedShare float64 = 0.8
+	var minValuedShare Decimal = "0.8"
 	this.MinValuedShare = &minValuedShare
 	return &this
 }
@@ -111,9 +111,9 @@ func (o *ConcentrationCoverage) SetAccountsMissing(v int32) {
 }
 
 // GetMinValuedShare returns the MinValuedShare field value if set, zero value otherwise.
-func (o *ConcentrationCoverage) GetMinValuedShare() float64 {
+func (o *ConcentrationCoverage) GetMinValuedShare() Decimal {
 	if o == nil || IsNil(o.MinValuedShare) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.MinValuedShare
@@ -121,7 +121,7 @@ func (o *ConcentrationCoverage) GetMinValuedShare() float64 {
 
 // GetMinValuedShareOk returns a tuple with the MinValuedShare field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ConcentrationCoverage) GetMinValuedShareOk() (*float64, bool) {
+func (o *ConcentrationCoverage) GetMinValuedShareOk() (*Decimal, bool) {
 	if o == nil || IsNil(o.MinValuedShare) {
 		return nil, false
 	}
@@ -137,8 +137,8 @@ func (o *ConcentrationCoverage) HasMinValuedShare() bool {
 	return false
 }
 
-// SetMinValuedShare gets a reference to the given float64 and assigns it to the MinValuedShare field.
-func (o *ConcentrationCoverage) SetMinValuedShare(v float64) {
+// SetMinValuedShare gets a reference to the given Decimal and assigns it to the MinValuedShare field.
+func (o *ConcentrationCoverage) SetMinValuedShare(v Decimal) {
 	o.MinValuedShare = &v
 }
 
@@ -239,10 +239,10 @@ func (o *ConcentrationCoverage) SetSufficient(v bool) {
 }
 
 // GetValuedShare returns the ValuedShare field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationCoverage) GetValuedShare() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationCoverage) GetValuedShare() Decimal {
 	if o == nil || o.ValuedShare.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -252,7 +252,7 @@ func (o *ConcentrationCoverage) GetValuedShare() float64 {
 // GetValuedShareOk returns a tuple with the ValuedShare field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationCoverage) GetValuedShareOk() (*float64, bool) {
+func (o *ConcentrationCoverage) GetValuedShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -260,7 +260,7 @@ func (o *ConcentrationCoverage) GetValuedShareOk() (*float64, bool) {
 }
 
 // SetValuedShare sets field value
-func (o *ConcentrationCoverage) SetValuedShare(v float64) {
+func (o *ConcentrationCoverage) SetValuedShare(v Decimal) {
 	o.ValuedShare.Set(&v)
 }
 

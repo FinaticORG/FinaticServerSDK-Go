@@ -23,9 +23,9 @@ var _ MappedNullable = &RealtimeTicketResponse{}
 type RealtimeTicketResponse struct {
 	// When the ticket stops being accepted (UTC).
 	ExpiresAt time.Time `json:"expires_at"`
-	// Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the `ticket` query parameter of `url`.
+	// Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an `Authorization: Bearer <ticket>` header when opening `url`, or, where headers cannot be set (browsers), as the first message `{\"type\": \"auth\", \"ticket\": \"<ticket>\"}`. The `?ticket=` query parameter still works for one more release and is logged as deprecated.
 	Ticket string `json:"ticket"`
-	// WebSocket URL to open with `?ticket=<ticket>`.
+	// WebSocket URL to open. Do not put the ticket in the URL.
 	Url                  string `json:"url"`
 	AdditionalProperties map[string]interface{}
 }

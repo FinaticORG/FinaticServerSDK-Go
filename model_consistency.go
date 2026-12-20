@@ -26,9 +26,9 @@ type Consistency struct {
 	NegativeDays         int32           `json:"negativeDays"`
 	NegativeWeeks        int32           `json:"negativeWeeks"`
 	PositiveDays         int32           `json:"positiveDays"`
-	PositiveDaysShare    NullableFloat64 `json:"positiveDaysShare"`
+	PositiveDaysShare    NullableDecimal `json:"positiveDaysShare"`
 	PositiveWeeks        int32           `json:"positiveWeeks"`
-	PositiveWeeksShare   NullableFloat64 `json:"positiveWeeksShare"`
+	PositiveWeeksShare   NullableDecimal `json:"positiveWeeksShare"`
 	WeeksObserved        int32           `json:"weeksObserved"`
 	AdditionalProperties map[string]interface{}
 }
@@ -39,7 +39,7 @@ type _Consistency Consistency
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConsistency(daysObserved int32, flatDays int32, flatWeeks int32, negativeDays int32, negativeWeeks int32, positiveDays int32, positiveDaysShare NullableFloat64, positiveWeeks int32, positiveWeeksShare NullableFloat64, weeksObserved int32) *Consistency {
+func NewConsistency(daysObserved int32, flatDays int32, flatWeeks int32, negativeDays int32, negativeWeeks int32, positiveDays int32, positiveDaysShare NullableDecimal, positiveWeeks int32, positiveWeeksShare NullableDecimal, weeksObserved int32) *Consistency {
 	this := Consistency{}
 	this.DaysObserved = daysObserved
 	this.FlatDays = flatDays
@@ -207,10 +207,10 @@ func (o *Consistency) SetPositiveDays(v int32) {
 }
 
 // GetPositiveDaysShare returns the PositiveDaysShare field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *Consistency) GetPositiveDaysShare() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *Consistency) GetPositiveDaysShare() Decimal {
 	if o == nil || o.PositiveDaysShare.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -220,7 +220,7 @@ func (o *Consistency) GetPositiveDaysShare() float64 {
 // GetPositiveDaysShareOk returns a tuple with the PositiveDaysShare field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *Consistency) GetPositiveDaysShareOk() (*float64, bool) {
+func (o *Consistency) GetPositiveDaysShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -228,7 +228,7 @@ func (o *Consistency) GetPositiveDaysShareOk() (*float64, bool) {
 }
 
 // SetPositiveDaysShare sets field value
-func (o *Consistency) SetPositiveDaysShare(v float64) {
+func (o *Consistency) SetPositiveDaysShare(v Decimal) {
 	o.PositiveDaysShare.Set(&v)
 }
 
@@ -257,10 +257,10 @@ func (o *Consistency) SetPositiveWeeks(v int32) {
 }
 
 // GetPositiveWeeksShare returns the PositiveWeeksShare field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *Consistency) GetPositiveWeeksShare() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *Consistency) GetPositiveWeeksShare() Decimal {
 	if o == nil || o.PositiveWeeksShare.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -270,7 +270,7 @@ func (o *Consistency) GetPositiveWeeksShare() float64 {
 // GetPositiveWeeksShareOk returns a tuple with the PositiveWeeksShare field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *Consistency) GetPositiveWeeksShareOk() (*float64, bool) {
+func (o *Consistency) GetPositiveWeeksShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -278,7 +278,7 @@ func (o *Consistency) GetPositiveWeeksShareOk() (*float64, bool) {
 }
 
 // SetPositiveWeeksShare sets field value
-func (o *Consistency) SetPositiveWeeksShare(v float64) {
+func (o *Consistency) SetPositiveWeeksShare(v Decimal) {
 	o.PositiveWeeksShare.Set(&v)
 }
 

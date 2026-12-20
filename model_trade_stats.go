@@ -20,17 +20,17 @@ var _ MappedNullable = &TradeStats{}
 
 // TradeStats Statistics over reconciled closing trades in the period.
 type TradeStats struct {
-	AverageHoldingHours NullableFloat64 `json:"averageHoldingHours"`
-	AverageLoss         NullableFloat64 `json:"averageLoss"`
-	AverageWin          NullableFloat64 `json:"averageWin"`
-	Fees                float64         `json:"fees"`
+	AverageHoldingHours NullableDecimal `json:"averageHoldingHours"`
+	AverageLoss         NullableDecimal `json:"averageLoss"`
+	AverageWin          NullableDecimal `json:"averageWin"`
+	Fees                Decimal         `json:"fees"`
 	FeesComplete        bool            `json:"feesComplete"`
 	Losses              int32           `json:"losses"`
-	ProfitFactor        NullableFloat64 `json:"profitFactor"`
+	ProfitFactor        NullableDecimal `json:"profitFactor"`
 	Trades              int32           `json:"trades"`
 	// Notional of all computed fills (buys and sells) in the period.
-	Turnover             float64         `json:"turnover"`
-	WinRate              NullableFloat64 `json:"winRate"`
+	Turnover             Decimal         `json:"turnover"`
+	WinRate              NullableDecimal `json:"winRate"`
 	Wins                 int32           `json:"wins"`
 	AdditionalProperties map[string]interface{}
 }
@@ -41,7 +41,7 @@ type _TradeStats TradeStats
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTradeStats(averageHoldingHours NullableFloat64, averageLoss NullableFloat64, averageWin NullableFloat64, fees float64, feesComplete bool, losses int32, profitFactor NullableFloat64, trades int32, turnover float64, winRate NullableFloat64, wins int32) *TradeStats {
+func NewTradeStats(averageHoldingHours NullableDecimal, averageLoss NullableDecimal, averageWin NullableDecimal, fees Decimal, feesComplete bool, losses int32, profitFactor NullableDecimal, trades int32, turnover Decimal, winRate NullableDecimal, wins int32) *TradeStats {
 	this := TradeStats{}
 	this.AverageHoldingHours = averageHoldingHours
 	this.AverageLoss = averageLoss
@@ -66,10 +66,10 @@ func NewTradeStatsWithDefaults() *TradeStats {
 }
 
 // GetAverageHoldingHours returns the AverageHoldingHours field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *TradeStats) GetAverageHoldingHours() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *TradeStats) GetAverageHoldingHours() Decimal {
 	if o == nil || o.AverageHoldingHours.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -79,7 +79,7 @@ func (o *TradeStats) GetAverageHoldingHours() float64 {
 // GetAverageHoldingHoursOk returns a tuple with the AverageHoldingHours field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *TradeStats) GetAverageHoldingHoursOk() (*float64, bool) {
+func (o *TradeStats) GetAverageHoldingHoursOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -87,15 +87,15 @@ func (o *TradeStats) GetAverageHoldingHoursOk() (*float64, bool) {
 }
 
 // SetAverageHoldingHours sets field value
-func (o *TradeStats) SetAverageHoldingHours(v float64) {
+func (o *TradeStats) SetAverageHoldingHours(v Decimal) {
 	o.AverageHoldingHours.Set(&v)
 }
 
 // GetAverageLoss returns the AverageLoss field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *TradeStats) GetAverageLoss() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *TradeStats) GetAverageLoss() Decimal {
 	if o == nil || o.AverageLoss.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -105,7 +105,7 @@ func (o *TradeStats) GetAverageLoss() float64 {
 // GetAverageLossOk returns a tuple with the AverageLoss field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *TradeStats) GetAverageLossOk() (*float64, bool) {
+func (o *TradeStats) GetAverageLossOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -113,15 +113,15 @@ func (o *TradeStats) GetAverageLossOk() (*float64, bool) {
 }
 
 // SetAverageLoss sets field value
-func (o *TradeStats) SetAverageLoss(v float64) {
+func (o *TradeStats) SetAverageLoss(v Decimal) {
 	o.AverageLoss.Set(&v)
 }
 
 // GetAverageWin returns the AverageWin field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *TradeStats) GetAverageWin() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *TradeStats) GetAverageWin() Decimal {
 	if o == nil || o.AverageWin.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -131,7 +131,7 @@ func (o *TradeStats) GetAverageWin() float64 {
 // GetAverageWinOk returns a tuple with the AverageWin field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *TradeStats) GetAverageWinOk() (*float64, bool) {
+func (o *TradeStats) GetAverageWinOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -139,14 +139,14 @@ func (o *TradeStats) GetAverageWinOk() (*float64, bool) {
 }
 
 // SetAverageWin sets field value
-func (o *TradeStats) SetAverageWin(v float64) {
+func (o *TradeStats) SetAverageWin(v Decimal) {
 	o.AverageWin.Set(&v)
 }
 
 // GetFees returns the Fees field value
-func (o *TradeStats) GetFees() float64 {
+func (o *TradeStats) GetFees() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -155,7 +155,7 @@ func (o *TradeStats) GetFees() float64 {
 
 // GetFeesOk returns a tuple with the Fees field value
 // and a boolean to check if the value has been set.
-func (o *TradeStats) GetFeesOk() (*float64, bool) {
+func (o *TradeStats) GetFeesOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -163,7 +163,7 @@ func (o *TradeStats) GetFeesOk() (*float64, bool) {
 }
 
 // SetFees sets field value
-func (o *TradeStats) SetFees(v float64) {
+func (o *TradeStats) SetFees(v Decimal) {
 	o.Fees = v
 }
 
@@ -216,10 +216,10 @@ func (o *TradeStats) SetLosses(v int32) {
 }
 
 // GetProfitFactor returns the ProfitFactor field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *TradeStats) GetProfitFactor() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *TradeStats) GetProfitFactor() Decimal {
 	if o == nil || o.ProfitFactor.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -229,7 +229,7 @@ func (o *TradeStats) GetProfitFactor() float64 {
 // GetProfitFactorOk returns a tuple with the ProfitFactor field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *TradeStats) GetProfitFactorOk() (*float64, bool) {
+func (o *TradeStats) GetProfitFactorOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -237,7 +237,7 @@ func (o *TradeStats) GetProfitFactorOk() (*float64, bool) {
 }
 
 // SetProfitFactor sets field value
-func (o *TradeStats) SetProfitFactor(v float64) {
+func (o *TradeStats) SetProfitFactor(v Decimal) {
 	o.ProfitFactor.Set(&v)
 }
 
@@ -266,9 +266,9 @@ func (o *TradeStats) SetTrades(v int32) {
 }
 
 // GetTurnover returns the Turnover field value
-func (o *TradeStats) GetTurnover() float64 {
+func (o *TradeStats) GetTurnover() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -277,7 +277,7 @@ func (o *TradeStats) GetTurnover() float64 {
 
 // GetTurnoverOk returns a tuple with the Turnover field value
 // and a boolean to check if the value has been set.
-func (o *TradeStats) GetTurnoverOk() (*float64, bool) {
+func (o *TradeStats) GetTurnoverOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -285,15 +285,15 @@ func (o *TradeStats) GetTurnoverOk() (*float64, bool) {
 }
 
 // SetTurnover sets field value
-func (o *TradeStats) SetTurnover(v float64) {
+func (o *TradeStats) SetTurnover(v Decimal) {
 	o.Turnover = v
 }
 
 // GetWinRate returns the WinRate field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *TradeStats) GetWinRate() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *TradeStats) GetWinRate() Decimal {
 	if o == nil || o.WinRate.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -303,7 +303,7 @@ func (o *TradeStats) GetWinRate() float64 {
 // GetWinRateOk returns a tuple with the WinRate field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *TradeStats) GetWinRateOk() (*float64, bool) {
+func (o *TradeStats) GetWinRateOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -311,7 +311,7 @@ func (o *TradeStats) GetWinRateOk() (*float64, bool) {
 }
 
 // SetWinRate sets field value
-func (o *TradeStats) SetWinRate(v float64) {
+func (o *TradeStats) SetWinRate(v Decimal) {
 	o.WinRate.Set(&v)
 }
 

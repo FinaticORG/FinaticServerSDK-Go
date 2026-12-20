@@ -23,28 +23,28 @@ var _ MappedNullable = &ValueHistoryPoint{}
 type ValueHistoryPoint struct {
 	// Accounts observed that day.
 	Accounts    int32           `json:"accounts"`
-	BuyingPower NullableFloat64 `json:"buyingPower"`
+	BuyingPower NullableDecimal `json:"buyingPower"`
 	// Accounts not observed that day whose last value (at most 7 days old) is included in the totals, so a missed sync does not read as a drop. Days with no observed account stay gaps.
 	CarriedAccounts *int32          `json:"carriedAccounts,omitempty"`
-	Cash            NullableFloat64 `json:"cash"`
+	Cash            NullableDecimal `json:"cash"`
 	// Day (America/New_York).
 	Date string `json:"date"`
 	// Ids of the missing accounts (all are in the caller's scope).
 	MissingAccountIds []string `json:"missingAccountIds,omitempty"`
 	// Expected accounts without a value that day.
 	MissingAccounts    *int32          `json:"missingAccounts,omitempty"`
-	NetExternalFlows   NullableFloat64 `json:"netExternalFlows"`
-	ObservedTotalValue NullableFloat64 `json:"observedTotalValue,omitempty"`
+	NetExternalFlows   NullableDecimal `json:"netExternalFlows"`
+	ObservedTotalValue NullableDecimal `json:"observedTotalValue,omitempty"`
 	// True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop.
 	Partial *bool `json:"partial,omitempty"`
 	// True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.
 	Reconstructed *bool `json:"reconstructed,omitempty"`
 	// Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set.
 	RemovedAccounts      *int32          `json:"removedAccounts,omitempty"`
-	RemovedValue         NullableFloat64 `json:"removedValue,omitempty"`
+	RemovedValue         NullableDecimal `json:"removedValue,omitempty"`
 	Source               NullableString  `json:"source"`
 	SourceSyncedAt       NullableTime    `json:"sourceSyncedAt"`
-	TotalValue           NullableFloat64 `json:"totalValue"`
+	TotalValue           NullableDecimal `json:"totalValue"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -54,7 +54,7 @@ type _ValueHistoryPoint ValueHistoryPoint
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewValueHistoryPoint(accounts int32, buyingPower NullableFloat64, cash NullableFloat64, date string, netExternalFlows NullableFloat64, source NullableString, sourceSyncedAt NullableTime, totalValue NullableFloat64) *ValueHistoryPoint {
+func NewValueHistoryPoint(accounts int32, buyingPower NullableDecimal, cash NullableDecimal, date string, netExternalFlows NullableDecimal, source NullableString, sourceSyncedAt NullableTime, totalValue NullableDecimal) *ValueHistoryPoint {
 	this := ValueHistoryPoint{}
 	this.Accounts = accounts
 	this.BuyingPower = buyingPower
@@ -120,10 +120,10 @@ func (o *ValueHistoryPoint) SetAccounts(v int32) {
 }
 
 // GetBuyingPower returns the BuyingPower field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryPoint) GetBuyingPower() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryPoint) GetBuyingPower() Decimal {
 	if o == nil || o.BuyingPower.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -133,7 +133,7 @@ func (o *ValueHistoryPoint) GetBuyingPower() float64 {
 // GetBuyingPowerOk returns a tuple with the BuyingPower field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryPoint) GetBuyingPowerOk() (*float64, bool) {
+func (o *ValueHistoryPoint) GetBuyingPowerOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -141,7 +141,7 @@ func (o *ValueHistoryPoint) GetBuyingPowerOk() (*float64, bool) {
 }
 
 // SetBuyingPower sets field value
-func (o *ValueHistoryPoint) SetBuyingPower(v float64) {
+func (o *ValueHistoryPoint) SetBuyingPower(v Decimal) {
 	o.BuyingPower.Set(&v)
 }
 
@@ -178,10 +178,10 @@ func (o *ValueHistoryPoint) SetCarriedAccounts(v int32) {
 }
 
 // GetCash returns the Cash field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryPoint) GetCash() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryPoint) GetCash() Decimal {
 	if o == nil || o.Cash.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -191,7 +191,7 @@ func (o *ValueHistoryPoint) GetCash() float64 {
 // GetCashOk returns a tuple with the Cash field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryPoint) GetCashOk() (*float64, bool) {
+func (o *ValueHistoryPoint) GetCashOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -199,7 +199,7 @@ func (o *ValueHistoryPoint) GetCashOk() (*float64, bool) {
 }
 
 // SetCash sets field value
-func (o *ValueHistoryPoint) SetCash(v float64) {
+func (o *ValueHistoryPoint) SetCash(v Decimal) {
 	o.Cash.Set(&v)
 }
 
@@ -292,10 +292,10 @@ func (o *ValueHistoryPoint) SetMissingAccounts(v int32) {
 }
 
 // GetNetExternalFlows returns the NetExternalFlows field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryPoint) GetNetExternalFlows() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryPoint) GetNetExternalFlows() Decimal {
 	if o == nil || o.NetExternalFlows.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -305,7 +305,7 @@ func (o *ValueHistoryPoint) GetNetExternalFlows() float64 {
 // GetNetExternalFlowsOk returns a tuple with the NetExternalFlows field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryPoint) GetNetExternalFlowsOk() (*float64, bool) {
+func (o *ValueHistoryPoint) GetNetExternalFlowsOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -313,14 +313,14 @@ func (o *ValueHistoryPoint) GetNetExternalFlowsOk() (*float64, bool) {
 }
 
 // SetNetExternalFlows sets field value
-func (o *ValueHistoryPoint) SetNetExternalFlows(v float64) {
+func (o *ValueHistoryPoint) SetNetExternalFlows(v Decimal) {
 	o.NetExternalFlows.Set(&v)
 }
 
 // GetObservedTotalValue returns the ObservedTotalValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ValueHistoryPoint) GetObservedTotalValue() float64 {
+func (o *ValueHistoryPoint) GetObservedTotalValue() Decimal {
 	if o == nil || IsNil(o.ObservedTotalValue.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.ObservedTotalValue.Get()
@@ -329,7 +329,7 @@ func (o *ValueHistoryPoint) GetObservedTotalValue() float64 {
 // GetObservedTotalValueOk returns a tuple with the ObservedTotalValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryPoint) GetObservedTotalValueOk() (*float64, bool) {
+func (o *ValueHistoryPoint) GetObservedTotalValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -345,8 +345,8 @@ func (o *ValueHistoryPoint) HasObservedTotalValue() bool {
 	return false
 }
 
-// SetObservedTotalValue gets a reference to the given NullableFloat64 and assigns it to the ObservedTotalValue field.
-func (o *ValueHistoryPoint) SetObservedTotalValue(v float64) {
+// SetObservedTotalValue gets a reference to the given NullableDecimal and assigns it to the ObservedTotalValue field.
+func (o *ValueHistoryPoint) SetObservedTotalValue(v Decimal) {
 	o.ObservedTotalValue.Set(&v)
 }
 
@@ -457,9 +457,9 @@ func (o *ValueHistoryPoint) SetRemovedAccounts(v int32) {
 }
 
 // GetRemovedValue returns the RemovedValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ValueHistoryPoint) GetRemovedValue() float64 {
+func (o *ValueHistoryPoint) GetRemovedValue() Decimal {
 	if o == nil || IsNil(o.RemovedValue.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.RemovedValue.Get()
@@ -468,7 +468,7 @@ func (o *ValueHistoryPoint) GetRemovedValue() float64 {
 // GetRemovedValueOk returns a tuple with the RemovedValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryPoint) GetRemovedValueOk() (*float64, bool) {
+func (o *ValueHistoryPoint) GetRemovedValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -484,8 +484,8 @@ func (o *ValueHistoryPoint) HasRemovedValue() bool {
 	return false
 }
 
-// SetRemovedValue gets a reference to the given NullableFloat64 and assigns it to the RemovedValue field.
-func (o *ValueHistoryPoint) SetRemovedValue(v float64) {
+// SetRemovedValue gets a reference to the given NullableDecimal and assigns it to the RemovedValue field.
+func (o *ValueHistoryPoint) SetRemovedValue(v Decimal) {
 	o.RemovedValue.Set(&v)
 }
 
@@ -552,10 +552,10 @@ func (o *ValueHistoryPoint) SetSourceSyncedAt(v time.Time) {
 }
 
 // GetTotalValue returns the TotalValue field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryPoint) GetTotalValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryPoint) GetTotalValue() Decimal {
 	if o == nil || o.TotalValue.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -565,7 +565,7 @@ func (o *ValueHistoryPoint) GetTotalValue() float64 {
 // GetTotalValueOk returns a tuple with the TotalValue field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryPoint) GetTotalValueOk() (*float64, bool) {
+func (o *ValueHistoryPoint) GetTotalValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -573,7 +573,7 @@ func (o *ValueHistoryPoint) GetTotalValueOk() (*float64, bool) {
 }
 
 // SetTotalValue sets field value
-func (o *ValueHistoryPoint) SetTotalValue(v float64) {
+func (o *ValueHistoryPoint) SetTotalValue(v Decimal) {
 	o.TotalValue.Set(&v)
 }
 

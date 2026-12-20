@@ -20,19 +20,19 @@ var _ MappedNullable = &PnlSummary{}
 
 // PnlSummary struct for PnlSummary
 type PnlSummary struct {
-	AverageLoss          NullableFloat64 `json:"averageLoss"`
-	AverageWin           NullableFloat64 `json:"averageWin"`
+	AverageLoss          NullableDecimal `json:"averageLoss"`
+	AverageWin           NullableDecimal `json:"averageWin"`
 	Breakeven            int32           `json:"breakeven"`
-	Expectancy           NullableFloat64 `json:"expectancy"`
-	GrossPnl             NullableFloat64 `json:"grossPnl"`
-	LargestLoss          NullableFloat64 `json:"largestLoss"`
-	LargestWin           NullableFloat64 `json:"largestWin"`
+	Expectancy           NullableDecimal `json:"expectancy"`
+	GrossPnl             NullableDecimal `json:"grossPnl"`
+	LargestLoss          NullableDecimal `json:"largestLoss"`
+	LargestWin           NullableDecimal `json:"largestWin"`
 	Losses               int32           `json:"losses"`
-	NetPnl               NullableFloat64 `json:"netPnl"`
-	PayoffRatio          NullableFloat64 `json:"payoffRatio"`
-	ProfitFactor         NullableFloat64 `json:"profitFactor"`
+	NetPnl               NullableDecimal `json:"netPnl"`
+	PayoffRatio          NullableDecimal `json:"payoffRatio"`
+	ProfitFactor         NullableDecimal `json:"profitFactor"`
 	Trades               int32           `json:"trades"`
-	WinRate              NullableFloat64 `json:"winRate"`
+	WinRate              NullableDecimal `json:"winRate"`
 	Wins                 int32           `json:"wins"`
 	AdditionalProperties map[string]interface{}
 }
@@ -43,7 +43,7 @@ type _PnlSummary PnlSummary
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPnlSummary(averageLoss NullableFloat64, averageWin NullableFloat64, breakeven int32, expectancy NullableFloat64, grossPnl NullableFloat64, largestLoss NullableFloat64, largestWin NullableFloat64, losses int32, netPnl NullableFloat64, payoffRatio NullableFloat64, profitFactor NullableFloat64, trades int32, winRate NullableFloat64, wins int32) *PnlSummary {
+func NewPnlSummary(averageLoss NullableDecimal, averageWin NullableDecimal, breakeven int32, expectancy NullableDecimal, grossPnl NullableDecimal, largestLoss NullableDecimal, largestWin NullableDecimal, losses int32, netPnl NullableDecimal, payoffRatio NullableDecimal, profitFactor NullableDecimal, trades int32, winRate NullableDecimal, wins int32) *PnlSummary {
 	this := PnlSummary{}
 	this.AverageLoss = averageLoss
 	this.AverageWin = averageWin
@@ -71,10 +71,10 @@ func NewPnlSummaryWithDefaults() *PnlSummary {
 }
 
 // GetAverageLoss returns the AverageLoss field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetAverageLoss() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetAverageLoss() Decimal {
 	if o == nil || o.AverageLoss.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -84,7 +84,7 @@ func (o *PnlSummary) GetAverageLoss() float64 {
 // GetAverageLossOk returns a tuple with the AverageLoss field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetAverageLossOk() (*float64, bool) {
+func (o *PnlSummary) GetAverageLossOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -92,15 +92,15 @@ func (o *PnlSummary) GetAverageLossOk() (*float64, bool) {
 }
 
 // SetAverageLoss sets field value
-func (o *PnlSummary) SetAverageLoss(v float64) {
+func (o *PnlSummary) SetAverageLoss(v Decimal) {
 	o.AverageLoss.Set(&v)
 }
 
 // GetAverageWin returns the AverageWin field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetAverageWin() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetAverageWin() Decimal {
 	if o == nil || o.AverageWin.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -110,7 +110,7 @@ func (o *PnlSummary) GetAverageWin() float64 {
 // GetAverageWinOk returns a tuple with the AverageWin field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetAverageWinOk() (*float64, bool) {
+func (o *PnlSummary) GetAverageWinOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -118,7 +118,7 @@ func (o *PnlSummary) GetAverageWinOk() (*float64, bool) {
 }
 
 // SetAverageWin sets field value
-func (o *PnlSummary) SetAverageWin(v float64) {
+func (o *PnlSummary) SetAverageWin(v Decimal) {
 	o.AverageWin.Set(&v)
 }
 
@@ -147,10 +147,10 @@ func (o *PnlSummary) SetBreakeven(v int32) {
 }
 
 // GetExpectancy returns the Expectancy field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetExpectancy() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetExpectancy() Decimal {
 	if o == nil || o.Expectancy.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -160,7 +160,7 @@ func (o *PnlSummary) GetExpectancy() float64 {
 // GetExpectancyOk returns a tuple with the Expectancy field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetExpectancyOk() (*float64, bool) {
+func (o *PnlSummary) GetExpectancyOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -168,15 +168,15 @@ func (o *PnlSummary) GetExpectancyOk() (*float64, bool) {
 }
 
 // SetExpectancy sets field value
-func (o *PnlSummary) SetExpectancy(v float64) {
+func (o *PnlSummary) SetExpectancy(v Decimal) {
 	o.Expectancy.Set(&v)
 }
 
 // GetGrossPnl returns the GrossPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetGrossPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetGrossPnl() Decimal {
 	if o == nil || o.GrossPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -186,7 +186,7 @@ func (o *PnlSummary) GetGrossPnl() float64 {
 // GetGrossPnlOk returns a tuple with the GrossPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetGrossPnlOk() (*float64, bool) {
+func (o *PnlSummary) GetGrossPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -194,15 +194,15 @@ func (o *PnlSummary) GetGrossPnlOk() (*float64, bool) {
 }
 
 // SetGrossPnl sets field value
-func (o *PnlSummary) SetGrossPnl(v float64) {
+func (o *PnlSummary) SetGrossPnl(v Decimal) {
 	o.GrossPnl.Set(&v)
 }
 
 // GetLargestLoss returns the LargestLoss field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetLargestLoss() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetLargestLoss() Decimal {
 	if o == nil || o.LargestLoss.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -212,7 +212,7 @@ func (o *PnlSummary) GetLargestLoss() float64 {
 // GetLargestLossOk returns a tuple with the LargestLoss field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetLargestLossOk() (*float64, bool) {
+func (o *PnlSummary) GetLargestLossOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -220,15 +220,15 @@ func (o *PnlSummary) GetLargestLossOk() (*float64, bool) {
 }
 
 // SetLargestLoss sets field value
-func (o *PnlSummary) SetLargestLoss(v float64) {
+func (o *PnlSummary) SetLargestLoss(v Decimal) {
 	o.LargestLoss.Set(&v)
 }
 
 // GetLargestWin returns the LargestWin field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetLargestWin() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetLargestWin() Decimal {
 	if o == nil || o.LargestWin.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -238,7 +238,7 @@ func (o *PnlSummary) GetLargestWin() float64 {
 // GetLargestWinOk returns a tuple with the LargestWin field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetLargestWinOk() (*float64, bool) {
+func (o *PnlSummary) GetLargestWinOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -246,7 +246,7 @@ func (o *PnlSummary) GetLargestWinOk() (*float64, bool) {
 }
 
 // SetLargestWin sets field value
-func (o *PnlSummary) SetLargestWin(v float64) {
+func (o *PnlSummary) SetLargestWin(v Decimal) {
 	o.LargestWin.Set(&v)
 }
 
@@ -275,10 +275,10 @@ func (o *PnlSummary) SetLosses(v int32) {
 }
 
 // GetNetPnl returns the NetPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetNetPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetNetPnl() Decimal {
 	if o == nil || o.NetPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -288,7 +288,7 @@ func (o *PnlSummary) GetNetPnl() float64 {
 // GetNetPnlOk returns a tuple with the NetPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetNetPnlOk() (*float64, bool) {
+func (o *PnlSummary) GetNetPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -296,15 +296,15 @@ func (o *PnlSummary) GetNetPnlOk() (*float64, bool) {
 }
 
 // SetNetPnl sets field value
-func (o *PnlSummary) SetNetPnl(v float64) {
+func (o *PnlSummary) SetNetPnl(v Decimal) {
 	o.NetPnl.Set(&v)
 }
 
 // GetPayoffRatio returns the PayoffRatio field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetPayoffRatio() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetPayoffRatio() Decimal {
 	if o == nil || o.PayoffRatio.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -314,7 +314,7 @@ func (o *PnlSummary) GetPayoffRatio() float64 {
 // GetPayoffRatioOk returns a tuple with the PayoffRatio field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetPayoffRatioOk() (*float64, bool) {
+func (o *PnlSummary) GetPayoffRatioOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -322,15 +322,15 @@ func (o *PnlSummary) GetPayoffRatioOk() (*float64, bool) {
 }
 
 // SetPayoffRatio sets field value
-func (o *PnlSummary) SetPayoffRatio(v float64) {
+func (o *PnlSummary) SetPayoffRatio(v Decimal) {
 	o.PayoffRatio.Set(&v)
 }
 
 // GetProfitFactor returns the ProfitFactor field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetProfitFactor() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetProfitFactor() Decimal {
 	if o == nil || o.ProfitFactor.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -340,7 +340,7 @@ func (o *PnlSummary) GetProfitFactor() float64 {
 // GetProfitFactorOk returns a tuple with the ProfitFactor field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetProfitFactorOk() (*float64, bool) {
+func (o *PnlSummary) GetProfitFactorOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -348,7 +348,7 @@ func (o *PnlSummary) GetProfitFactorOk() (*float64, bool) {
 }
 
 // SetProfitFactor sets field value
-func (o *PnlSummary) SetProfitFactor(v float64) {
+func (o *PnlSummary) SetProfitFactor(v Decimal) {
 	o.ProfitFactor.Set(&v)
 }
 
@@ -377,10 +377,10 @@ func (o *PnlSummary) SetTrades(v int32) {
 }
 
 // GetWinRate returns the WinRate field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *PnlSummary) GetWinRate() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *PnlSummary) GetWinRate() Decimal {
 	if o == nil || o.WinRate.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -390,7 +390,7 @@ func (o *PnlSummary) GetWinRate() float64 {
 // GetWinRateOk returns a tuple with the WinRate field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PnlSummary) GetWinRateOk() (*float64, bool) {
+func (o *PnlSummary) GetWinRateOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -398,7 +398,7 @@ func (o *PnlSummary) GetWinRateOk() (*float64, bool) {
 }
 
 // SetWinRate sets field value
-func (o *PnlSummary) SetWinRate(v float64) {
+func (o *PnlSummary) SetWinRate(v Decimal) {
 	o.WinRate.Set(&v)
 }
 

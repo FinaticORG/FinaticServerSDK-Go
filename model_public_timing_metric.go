@@ -20,8 +20,8 @@ var _ MappedNullable = &PublicTimingMetric{}
 // PublicTimingMetric One measured speed metric; p50/p95 only when status is measured.
 type PublicTimingMetric struct {
 	MinSamples NullableInt32   `json:"minSamples,omitempty"`
-	P50        NullableFloat64 `json:"p50,omitempty"`
-	P95        NullableFloat64 `json:"p95,omitempty"`
+	P50        NullableDecimal `json:"p50,omitempty"`
+	P95        NullableDecimal `json:"p95,omitempty"`
 	// Samples in the window, across all companies.
 	SampleCount *int32 `json:"sampleCount,omitempty"`
 	// measured (enough recent samples), insufficient_samples, stale, or unknown when not published.
@@ -98,9 +98,9 @@ func (o *PublicTimingMetric) UnsetMinSamples() {
 }
 
 // GetP50 returns the P50 field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicTimingMetric) GetP50() float64 {
+func (o *PublicTimingMetric) GetP50() Decimal {
 	if o == nil || IsNil(o.P50.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.P50.Get()
@@ -109,7 +109,7 @@ func (o *PublicTimingMetric) GetP50() float64 {
 // GetP50Ok returns a tuple with the P50 field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicTimingMetric) GetP50Ok() (*float64, bool) {
+func (o *PublicTimingMetric) GetP50Ok() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -125,8 +125,8 @@ func (o *PublicTimingMetric) HasP50() bool {
 	return false
 }
 
-// SetP50 gets a reference to the given NullableFloat64 and assigns it to the P50 field.
-func (o *PublicTimingMetric) SetP50(v float64) {
+// SetP50 gets a reference to the given NullableDecimal and assigns it to the P50 field.
+func (o *PublicTimingMetric) SetP50(v Decimal) {
 	o.P50.Set(&v)
 }
 
@@ -141,9 +141,9 @@ func (o *PublicTimingMetric) UnsetP50() {
 }
 
 // GetP95 returns the P95 field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicTimingMetric) GetP95() float64 {
+func (o *PublicTimingMetric) GetP95() Decimal {
 	if o == nil || IsNil(o.P95.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.P95.Get()
@@ -152,7 +152,7 @@ func (o *PublicTimingMetric) GetP95() float64 {
 // GetP95Ok returns a tuple with the P95 field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicTimingMetric) GetP95Ok() (*float64, bool) {
+func (o *PublicTimingMetric) GetP95Ok() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -168,8 +168,8 @@ func (o *PublicTimingMetric) HasP95() bool {
 	return false
 }
 
-// SetP95 gets a reference to the given NullableFloat64 and assigns it to the P95 field.
-func (o *PublicTimingMetric) SetP95(v float64) {
+// SetP95 gets a reference to the given NullableDecimal and assigns it to the P95 field.
+func (o *PublicTimingMetric) SetP95(v Decimal) {
 	o.P95.Set(&v)
 }
 

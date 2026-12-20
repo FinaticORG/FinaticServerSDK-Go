@@ -20,14 +20,14 @@ var _ MappedNullable = &BehaviorBucket{}
 
 // BehaviorBucket Trades closed in one hour of day or on one weekday (New York).
 type BehaviorBucket struct {
-	AveragePnl NullableFloat64 `json:"averagePnl"`
+	AveragePnl NullableDecimal `json:"averagePnl"`
 	Breakeven  int32           `json:"breakeven"`
 	// Hour '00'..'23', or the weekday name.
 	Key                  string          `json:"key"`
 	Losses               int32           `json:"losses"`
-	NetPnl               NullableFloat64 `json:"netPnl"`
+	NetPnl               NullableDecimal `json:"netPnl"`
 	Trades               int32           `json:"trades"`
-	WinRate              NullableFloat64 `json:"winRate"`
+	WinRate              NullableDecimal `json:"winRate"`
 	Wins                 int32           `json:"wins"`
 	AdditionalProperties map[string]interface{}
 }
@@ -38,7 +38,7 @@ type _BehaviorBucket BehaviorBucket
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewBehaviorBucket(averagePnl NullableFloat64, breakeven int32, key string, losses int32, netPnl NullableFloat64, trades int32, winRate NullableFloat64, wins int32) *BehaviorBucket {
+func NewBehaviorBucket(averagePnl NullableDecimal, breakeven int32, key string, losses int32, netPnl NullableDecimal, trades int32, winRate NullableDecimal, wins int32) *BehaviorBucket {
 	this := BehaviorBucket{}
 	this.AveragePnl = averagePnl
 	this.Breakeven = breakeven
@@ -60,10 +60,10 @@ func NewBehaviorBucketWithDefaults() *BehaviorBucket {
 }
 
 // GetAveragePnl returns the AveragePnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *BehaviorBucket) GetAveragePnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *BehaviorBucket) GetAveragePnl() Decimal {
 	if o == nil || o.AveragePnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -73,7 +73,7 @@ func (o *BehaviorBucket) GetAveragePnl() float64 {
 // GetAveragePnlOk returns a tuple with the AveragePnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *BehaviorBucket) GetAveragePnlOk() (*float64, bool) {
+func (o *BehaviorBucket) GetAveragePnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -81,7 +81,7 @@ func (o *BehaviorBucket) GetAveragePnlOk() (*float64, bool) {
 }
 
 // SetAveragePnl sets field value
-func (o *BehaviorBucket) SetAveragePnl(v float64) {
+func (o *BehaviorBucket) SetAveragePnl(v Decimal) {
 	o.AveragePnl.Set(&v)
 }
 
@@ -158,10 +158,10 @@ func (o *BehaviorBucket) SetLosses(v int32) {
 }
 
 // GetNetPnl returns the NetPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *BehaviorBucket) GetNetPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *BehaviorBucket) GetNetPnl() Decimal {
 	if o == nil || o.NetPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -171,7 +171,7 @@ func (o *BehaviorBucket) GetNetPnl() float64 {
 // GetNetPnlOk returns a tuple with the NetPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *BehaviorBucket) GetNetPnlOk() (*float64, bool) {
+func (o *BehaviorBucket) GetNetPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -179,7 +179,7 @@ func (o *BehaviorBucket) GetNetPnlOk() (*float64, bool) {
 }
 
 // SetNetPnl sets field value
-func (o *BehaviorBucket) SetNetPnl(v float64) {
+func (o *BehaviorBucket) SetNetPnl(v Decimal) {
 	o.NetPnl.Set(&v)
 }
 
@@ -208,10 +208,10 @@ func (o *BehaviorBucket) SetTrades(v int32) {
 }
 
 // GetWinRate returns the WinRate field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *BehaviorBucket) GetWinRate() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *BehaviorBucket) GetWinRate() Decimal {
 	if o == nil || o.WinRate.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -221,7 +221,7 @@ func (o *BehaviorBucket) GetWinRate() float64 {
 // GetWinRateOk returns a tuple with the WinRate field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *BehaviorBucket) GetWinRateOk() (*float64, bool) {
+func (o *BehaviorBucket) GetWinRateOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -229,7 +229,7 @@ func (o *BehaviorBucket) GetWinRateOk() (*float64, bool) {
 }
 
 // SetWinRate sets field value
-func (o *BehaviorBucket) SetWinRate(v float64) {
+func (o *BehaviorBucket) SetWinRate(v Decimal) {
 	o.WinRate.Set(&v)
 }
 

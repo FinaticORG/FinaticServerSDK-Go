@@ -28,13 +28,13 @@ type PublicResourceHealth struct {
 	MeasuredAt             NullableTime     `json:"measuredAt,omitempty"`
 	ObservationWindowEnd   NullableTime     `json:"observationWindowEnd,omitempty"`
 	ObservationWindowStart NullableTime     `json:"observationWindowStart,omitempty"`
-	P50LatencyMs           NullableFloat64  `json:"p50LatencyMs,omitempty"`
+	P50LatencyMs           NullableDecimal  `json:"p50LatencyMs,omitempty"`
 	// healthy, degraded, or unknown derived health.
 	Status *HealthStatus `json:"status,omitempty"`
 	// Shared human health label; unknown is No recent signal.
 	StatusLabel    *string         `json:"statusLabel,omitempty"`
-	SuccessRate    NullableFloat64 `json:"successRate,omitempty"`
-	SuccessRate24h NullableFloat64 `json:"successRate24h,omitempty"`
+	SuccessRate    NullableDecimal `json:"successRate,omitempty"`
+	SuccessRate24h NullableDecimal `json:"successRate24h,omitempty"`
 }
 
 // NewPublicResourceHealth instantiates a new PublicResourceHealth object
@@ -357,9 +357,9 @@ func (o *PublicResourceHealth) UnsetObservationWindowStart() {
 }
 
 // GetP50LatencyMs returns the P50LatencyMs field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicResourceHealth) GetP50LatencyMs() float64 {
+func (o *PublicResourceHealth) GetP50LatencyMs() Decimal {
 	if o == nil || IsNil(o.P50LatencyMs.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.P50LatencyMs.Get()
@@ -368,7 +368,7 @@ func (o *PublicResourceHealth) GetP50LatencyMs() float64 {
 // GetP50LatencyMsOk returns a tuple with the P50LatencyMs field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicResourceHealth) GetP50LatencyMsOk() (*float64, bool) {
+func (o *PublicResourceHealth) GetP50LatencyMsOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -384,8 +384,8 @@ func (o *PublicResourceHealth) HasP50LatencyMs() bool {
 	return false
 }
 
-// SetP50LatencyMs gets a reference to the given NullableFloat64 and assigns it to the P50LatencyMs field.
-func (o *PublicResourceHealth) SetP50LatencyMs(v float64) {
+// SetP50LatencyMs gets a reference to the given NullableDecimal and assigns it to the P50LatencyMs field.
+func (o *PublicResourceHealth) SetP50LatencyMs(v Decimal) {
 	o.P50LatencyMs.Set(&v)
 }
 
@@ -464,9 +464,9 @@ func (o *PublicResourceHealth) SetStatusLabel(v string) {
 }
 
 // GetSuccessRate returns the SuccessRate field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicResourceHealth) GetSuccessRate() float64 {
+func (o *PublicResourceHealth) GetSuccessRate() Decimal {
 	if o == nil || IsNil(o.SuccessRate.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.SuccessRate.Get()
@@ -475,7 +475,7 @@ func (o *PublicResourceHealth) GetSuccessRate() float64 {
 // GetSuccessRateOk returns a tuple with the SuccessRate field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicResourceHealth) GetSuccessRateOk() (*float64, bool) {
+func (o *PublicResourceHealth) GetSuccessRateOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -491,8 +491,8 @@ func (o *PublicResourceHealth) HasSuccessRate() bool {
 	return false
 }
 
-// SetSuccessRate gets a reference to the given NullableFloat64 and assigns it to the SuccessRate field.
-func (o *PublicResourceHealth) SetSuccessRate(v float64) {
+// SetSuccessRate gets a reference to the given NullableDecimal and assigns it to the SuccessRate field.
+func (o *PublicResourceHealth) SetSuccessRate(v Decimal) {
 	o.SuccessRate.Set(&v)
 }
 
@@ -507,9 +507,9 @@ func (o *PublicResourceHealth) UnsetSuccessRate() {
 }
 
 // GetSuccessRate24h returns the SuccessRate24h field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PublicResourceHealth) GetSuccessRate24h() float64 {
+func (o *PublicResourceHealth) GetSuccessRate24h() Decimal {
 	if o == nil || IsNil(o.SuccessRate24h.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.SuccessRate24h.Get()
@@ -518,7 +518,7 @@ func (o *PublicResourceHealth) GetSuccessRate24h() float64 {
 // GetSuccessRate24hOk returns a tuple with the SuccessRate24h field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PublicResourceHealth) GetSuccessRate24hOk() (*float64, bool) {
+func (o *PublicResourceHealth) GetSuccessRate24hOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -534,8 +534,8 @@ func (o *PublicResourceHealth) HasSuccessRate24h() bool {
 	return false
 }
 
-// SetSuccessRate24h gets a reference to the given NullableFloat64 and assigns it to the SuccessRate24h field.
-func (o *PublicResourceHealth) SetSuccessRate24h(v float64) {
+// SetSuccessRate24h gets a reference to the given NullableDecimal and assigns it to the SuccessRate24h field.
+func (o *PublicResourceHealth) SetSuccessRate24h(v Decimal) {
 	o.SuccessRate24h.Set(&v)
 }
 

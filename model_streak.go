@@ -24,7 +24,7 @@ type Streak struct {
 	End                  time.Time `json:"end"`
 	Kind                 string    `json:"kind"`
 	Length               int32     `json:"length"`
-	NetPnl               float64   `json:"netPnl"`
+	NetPnl               Decimal   `json:"netPnl"`
 	Start                time.Time `json:"start"`
 	AdditionalProperties map[string]interface{}
 }
@@ -35,7 +35,7 @@ type _Streak Streak
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewStreak(end time.Time, kind string, length int32, netPnl float64, start time.Time) *Streak {
+func NewStreak(end time.Time, kind string, length int32, netPnl Decimal, start time.Time) *Streak {
 	this := Streak{}
 	this.End = end
 	this.Kind = kind
@@ -126,9 +126,9 @@ func (o *Streak) SetLength(v int32) {
 }
 
 // GetNetPnl returns the NetPnl field value
-func (o *Streak) GetNetPnl() float64 {
+func (o *Streak) GetNetPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -137,7 +137,7 @@ func (o *Streak) GetNetPnl() float64 {
 
 // GetNetPnlOk returns a tuple with the NetPnl field value
 // and a boolean to check if the value has been set.
-func (o *Streak) GetNetPnlOk() (*float64, bool) {
+func (o *Streak) GetNetPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -145,7 +145,7 @@ func (o *Streak) GetNetPnlOk() (*float64, bool) {
 }
 
 // SetNetPnl sets field value
-func (o *Streak) SetNetPnl(v float64) {
+func (o *Streak) SetNetPnl(v Decimal) {
 	o.NetPnl = v
 }
 

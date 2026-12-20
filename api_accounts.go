@@ -1493,278 +1493,13 @@ func (a *AccountsAPIService) GetAccountRealizedPnlExecute(r ApiGetAccountRealize
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiGetAccountResourceRequest struct {
-	ctx                 context.Context
-	ApiService          *AccountsAPIService
-	accountId           string
-	resource            string
-	limit               *int32
-	offset              *int32
-	pageToken           *string
-	xFinaticEnvironment *string
-}
-
-func (r ApiGetAccountResourceRequest) Limit(limit int32) ApiGetAccountResourceRequest {
-	r.limit = &limit
-	return r
-}
-
-func (r ApiGetAccountResourceRequest) Offset(offset int32) ApiGetAccountResourceRequest {
-	r.offset = &offset
-	return r
-}
-
-// Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
-func (r ApiGetAccountResourceRequest) PageToken(pageToken string) ApiGetAccountResourceRequest {
-	r.pageToken = &pageToken
-	return r
-}
-
-func (r ApiGetAccountResourceRequest) XFinaticEnvironment(xFinaticEnvironment string) ApiGetAccountResourceRequest {
-	r.xFinaticEnvironment = &xFinaticEnvironment
-	return r
-}
-
-func (r ApiGetAccountResourceRequest) Execute() (*ObjectListEnvelope, *http.Response, error) {
-	return r.ApiService.GetAccountResourceExecute(r)
-}
-
-/*
-GetAccountResource List Account Resource
-
-List account-scoped balances, positions, transactions, or orders.
-
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-	@param resource
-	@return ApiGetAccountResourceRequest
-*/
-func (a *AccountsAPIService) GetAccountResource(ctx context.Context, accountId string, resource string) ApiGetAccountResourceRequest {
-	return ApiGetAccountResourceRequest{
-		ApiService: a,
-		ctx:        ctx,
-		accountId:  accountId,
-		resource:   resource,
-	}
-}
-
-// Execute executes the request
-//
-//	@return ObjectListEnvelope
-func (a *AccountsAPIService) GetAccountResourceExecute(r ApiGetAccountResourceRequest) (*ObjectListEnvelope, *http.Response, error) {
-	var (
-		localVarHTTPMethod  = http.MethodGet
-		localVarPostBody    interface{}
-		formFiles           []formFile
-		localVarReturnValue *ObjectListEnvelope
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountsAPIService.GetAccountResource")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/api/v1/accounts/{accountId}/{resource}"
-	localVarPath = strings.Replace(localVarPath, "{"+"accountId"+"}", url.PathEscape(parameterValueToString(r.accountId, "accountId")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"resource"+"}", url.PathEscape(parameterValueToString(r.resource, "resource")), -1)
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-
-	if r.limit != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
-	} else {
-		var defaultValue int32 = 100
-		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
-		r.limit = &defaultValue
-	}
-	if r.offset != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "offset", r.offset, "form", "")
-	} else {
-		var defaultValue int32 = 0
-		parameterAddToHeaderOrQuery(localVarQueryParams, "offset", defaultValue, "form", "")
-		r.offset = &defaultValue
-	}
-	if r.pageToken != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "pageToken", r.pageToken, "form", "")
-	}
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.xFinaticEnvironment != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Finatic-Environment", r.xFinaticEnvironment, "simple", "")
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["FinaticSession"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["x-session-id"] = key
-			}
-		}
-	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 400 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 401 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 403 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 404 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 409 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 422 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 429 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 500 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 502 {
-			var v FinaticAPIErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
 type ApiGetAccountRiskAdjustedAnalyticsRequest struct {
 	ctx                 context.Context
 	ApiService          *AccountsAPIService
 	accountId           string
 	startDate           *string
 	endDate             *string
-	riskFreeRate        *float64
+	riskFreeRate        *Decimal
 	xFinaticEnvironment *string
 }
 
@@ -1781,7 +1516,7 @@ func (r ApiGetAccountRiskAdjustedAnalyticsRequest) EndDate(endDate string) ApiGe
 }
 
 // Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response).
-func (r ApiGetAccountRiskAdjustedAnalyticsRequest) RiskFreeRate(riskFreeRate float64) ApiGetAccountRiskAdjustedAnalyticsRequest {
+func (r ApiGetAccountRiskAdjustedAnalyticsRequest) RiskFreeRate(riskFreeRate Decimal) ApiGetAccountRiskAdjustedAnalyticsRequest {
 	r.riskFreeRate = &riskFreeRate
 	return r
 }
@@ -3783,7 +3518,7 @@ type ApiGetRiskAdjustedAnalyticsRequest struct {
 	ApiService          *AccountsAPIService
 	startDate           *string
 	endDate             *string
-	riskFreeRate        *float64
+	riskFreeRate        *Decimal
 	accountMode         *string
 	xFinaticEnvironment *string
 }
@@ -3801,7 +3536,7 @@ func (r ApiGetRiskAdjustedAnalyticsRequest) EndDate(endDate string) ApiGetRiskAd
 }
 
 // Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response).
-func (r ApiGetRiskAdjustedAnalyticsRequest) RiskFreeRate(riskFreeRate float64) ApiGetRiskAdjustedAnalyticsRequest {
+func (r ApiGetRiskAdjustedAnalyticsRequest) RiskFreeRate(riskFreeRate Decimal) ApiGetRiskAdjustedAnalyticsRequest {
 	r.riskFreeRate = &riskFreeRate
 	return r
 }
@@ -5290,6 +5025,8 @@ func (r ApiListBalancesRequest) Limit(limit int32) ApiListBalancesRequest {
 	return r
 }
 
+// Deprecated: use pageToken (meta.next_page_token). Still accepted.
+// Deprecated
 func (r ApiListBalancesRequest) Offset(offset int32) ApiListBalancesRequest {
 	r.offset = &offset
 	return r
@@ -6051,6 +5788,8 @@ func (r ApiListOrderFillsRequest) Limit(limit int32) ApiListOrderFillsRequest {
 	return r
 }
 
+// Deprecated: use pageToken (meta.next_page_token). Still accepted.
+// Deprecated
 func (r ApiListOrderFillsRequest) Offset(offset int32) ApiListOrderFillsRequest {
 	r.offset = &offset
 	return r
@@ -6309,6 +6048,8 @@ func (r ApiListOrdersRequest) Limit(limit int32) ApiListOrdersRequest {
 	return r
 }
 
+// Deprecated: use pageToken (meta.next_page_token). Still accepted.
+// Deprecated
 func (r ApiListOrdersRequest) Offset(offset int32) ApiListOrdersRequest {
 	r.offset = &offset
 	return r
@@ -6319,6 +6060,8 @@ func (r ApiListOrdersRequest) SyncBatchId(syncBatchId string) ApiListOrdersReque
 	return r
 }
 
+// Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
+// Deprecated
 func (r ApiListOrdersRequest) Cursor(cursor string) ApiListOrdersRequest {
 	r.cursor = &cursor
 	return r
@@ -6595,6 +6338,8 @@ func (r ApiListPositionsRequest) Limit(limit int32) ApiListPositionsRequest {
 	return r
 }
 
+// Deprecated: use pageToken (meta.next_page_token). Still accepted.
+// Deprecated
 func (r ApiListPositionsRequest) Offset(offset int32) ApiListPositionsRequest {
 	r.offset = &offset
 	return r
@@ -6858,6 +6603,8 @@ func (r ApiListTransactionsRequest) Limit(limit int32) ApiListTransactionsReques
 	return r
 }
 
+// Deprecated: use pageToken (meta.next_page_token). Still accepted.
+// Deprecated
 func (r ApiListTransactionsRequest) Offset(offset int32) ApiListTransactionsRequest {
 	r.offset = &offset
 	return r
@@ -6868,6 +6615,8 @@ func (r ApiListTransactionsRequest) SyncBatchId(syncBatchId string) ApiListTrans
 	return r
 }
 
+// Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
+// Deprecated
 func (r ApiListTransactionsRequest) Cursor(cursor string) ApiListTransactionsRequest {
 	r.cursor = &cursor
 	return r

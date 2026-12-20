@@ -24,11 +24,11 @@ type CurrencyRealizedPnl struct {
 	BySymbol         []SymbolRealizedPnl         `json:"bySymbol"`
 	Coverage         NullableRealizedPnlCoverage `json:"coverage,omitempty"`
 	Currency         NullableString              `json:"currency"`
-	Fees             NullableFloat64             `json:"fees"`
-	GrossRealizedPnl NullableFloat64             `json:"grossRealizedPnl"`
+	Fees             NullableDecimal             `json:"fees"`
+	GrossRealizedPnl NullableDecimal             `json:"grossRealizedPnl"`
 	// Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.
-	PartialRealizedPnl float64         `json:"partialRealizedPnl"`
-	RealizedPnl        NullableFloat64 `json:"realizedPnl"`
+	PartialRealizedPnl Decimal         `json:"partialRealizedPnl"`
+	RealizedPnl        NullableDecimal `json:"realizedPnl"`
 	Stats              TradeStats      `json:"stats"`
 	// Most recent closing trades in the period (at most 500).
 	Trades               []RealizedTrade `json:"trades"`
@@ -41,7 +41,7 @@ type _CurrencyRealizedPnl CurrencyRealizedPnl
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCurrencyRealizedPnl(byPeriod []PeriodRealizedPnl, bySymbol []SymbolRealizedPnl, currency NullableString, fees NullableFloat64, grossRealizedPnl NullableFloat64, partialRealizedPnl float64, realizedPnl NullableFloat64, stats TradeStats, trades []RealizedTrade) *CurrencyRealizedPnl {
+func NewCurrencyRealizedPnl(byPeriod []PeriodRealizedPnl, bySymbol []SymbolRealizedPnl, currency NullableString, fees NullableDecimal, grossRealizedPnl NullableDecimal, partialRealizedPnl Decimal, realizedPnl NullableDecimal, stats TradeStats, trades []RealizedTrade) *CurrencyRealizedPnl {
 	this := CurrencyRealizedPnl{}
 	this.ByPeriod = byPeriod
 	this.BySymbol = bySymbol
@@ -181,10 +181,10 @@ func (o *CurrencyRealizedPnl) SetCurrency(v string) {
 }
 
 // GetFees returns the Fees field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRealizedPnl) GetFees() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRealizedPnl) GetFees() Decimal {
 	if o == nil || o.Fees.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -194,7 +194,7 @@ func (o *CurrencyRealizedPnl) GetFees() float64 {
 // GetFeesOk returns a tuple with the Fees field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRealizedPnl) GetFeesOk() (*float64, bool) {
+func (o *CurrencyRealizedPnl) GetFeesOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -202,15 +202,15 @@ func (o *CurrencyRealizedPnl) GetFeesOk() (*float64, bool) {
 }
 
 // SetFees sets field value
-func (o *CurrencyRealizedPnl) SetFees(v float64) {
+func (o *CurrencyRealizedPnl) SetFees(v Decimal) {
 	o.Fees.Set(&v)
 }
 
 // GetGrossRealizedPnl returns the GrossRealizedPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRealizedPnl) GetGrossRealizedPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRealizedPnl) GetGrossRealizedPnl() Decimal {
 	if o == nil || o.GrossRealizedPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -220,7 +220,7 @@ func (o *CurrencyRealizedPnl) GetGrossRealizedPnl() float64 {
 // GetGrossRealizedPnlOk returns a tuple with the GrossRealizedPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRealizedPnl) GetGrossRealizedPnlOk() (*float64, bool) {
+func (o *CurrencyRealizedPnl) GetGrossRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -228,14 +228,14 @@ func (o *CurrencyRealizedPnl) GetGrossRealizedPnlOk() (*float64, bool) {
 }
 
 // SetGrossRealizedPnl sets field value
-func (o *CurrencyRealizedPnl) SetGrossRealizedPnl(v float64) {
+func (o *CurrencyRealizedPnl) SetGrossRealizedPnl(v Decimal) {
 	o.GrossRealizedPnl.Set(&v)
 }
 
 // GetPartialRealizedPnl returns the PartialRealizedPnl field value
-func (o *CurrencyRealizedPnl) GetPartialRealizedPnl() float64 {
+func (o *CurrencyRealizedPnl) GetPartialRealizedPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -244,7 +244,7 @@ func (o *CurrencyRealizedPnl) GetPartialRealizedPnl() float64 {
 
 // GetPartialRealizedPnlOk returns a tuple with the PartialRealizedPnl field value
 // and a boolean to check if the value has been set.
-func (o *CurrencyRealizedPnl) GetPartialRealizedPnlOk() (*float64, bool) {
+func (o *CurrencyRealizedPnl) GetPartialRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -252,15 +252,15 @@ func (o *CurrencyRealizedPnl) GetPartialRealizedPnlOk() (*float64, bool) {
 }
 
 // SetPartialRealizedPnl sets field value
-func (o *CurrencyRealizedPnl) SetPartialRealizedPnl(v float64) {
+func (o *CurrencyRealizedPnl) SetPartialRealizedPnl(v Decimal) {
 	o.PartialRealizedPnl = v
 }
 
 // GetRealizedPnl returns the RealizedPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRealizedPnl) GetRealizedPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRealizedPnl) GetRealizedPnl() Decimal {
 	if o == nil || o.RealizedPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -270,7 +270,7 @@ func (o *CurrencyRealizedPnl) GetRealizedPnl() float64 {
 // GetRealizedPnlOk returns a tuple with the RealizedPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
+func (o *CurrencyRealizedPnl) GetRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -278,7 +278,7 @@ func (o *CurrencyRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
 }
 
 // SetRealizedPnl sets field value
-func (o *CurrencyRealizedPnl) SetRealizedPnl(v float64) {
+func (o *CurrencyRealizedPnl) SetRealizedPnl(v Decimal) {
 	o.RealizedPnl.Set(&v)
 }
 

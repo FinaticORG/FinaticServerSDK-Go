@@ -29,10 +29,10 @@ type FDXV1Transaction struct {
 	Memo       NullableString `json:"memo,omitempty"`
 	PostedDate NullableTime   `json:"postedDate,omitempty"`
 	// POSTED, PENDING, CANCELLED, REVERSED or FAILED.
-	Status            string            `json:"status"`
-	TransactionAmount Transactionamount `json:"transactionAmount"`
-	TransactionDate   time.Time         `json:"transactionDate"`
-	TransactionId     NullableString    `json:"transactionId,omitempty"`
+	Status            string                    `json:"status"`
+	TransactionAmount NullableTransactionamount `json:"transactionAmount,omitempty"`
+	TransactionDate   time.Time                 `json:"transactionDate"`
+	TransactionId     NullableString            `json:"transactionId,omitempty"`
 	// For example DEPOSIT, WITHDRAWAL, FEE, DIVIDEND, INTEREST, TRADE.
 	TransactionType      string `json:"transactionType"`
 	UnitCode             string `json:"unitCode"`
@@ -45,12 +45,11 @@ type _FDXV1Transaction FDXV1Transaction
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFDXV1Transaction(accountId string, id string, status string, transactionAmount Transactionamount, transactionDate time.Time, transactionType string, unitCode string) *FDXV1Transaction {
+func NewFDXV1Transaction(accountId string, id string, status string, transactionDate time.Time, transactionType string, unitCode string) *FDXV1Transaction {
 	this := FDXV1Transaction{}
 	this.AccountId = accountId
 	this.Id = id
 	this.Status = status
-	this.TransactionAmount = transactionAmount
 	this.TransactionDate = transactionDate
 	this.TransactionType = transactionType
 	this.UnitCode = unitCode
@@ -309,28 +308,47 @@ func (o *FDXV1Transaction) SetStatus(v string) {
 	o.Status = v
 }
 
-// GetTransactionAmount returns the TransactionAmount field value
+// GetTransactionAmount returns the TransactionAmount field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *FDXV1Transaction) GetTransactionAmount() Transactionamount {
-	if o == nil {
+	if o == nil || IsNil(o.TransactionAmount.Get()) {
 		var ret Transactionamount
 		return ret
 	}
-
-	return o.TransactionAmount
+	return *o.TransactionAmount.Get()
 }
 
-// GetTransactionAmountOk returns a tuple with the TransactionAmount field value
+// GetTransactionAmountOk returns a tuple with the TransactionAmount field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *FDXV1Transaction) GetTransactionAmountOk() (*Transactionamount, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.TransactionAmount, true
+	return o.TransactionAmount.Get(), o.TransactionAmount.IsSet()
 }
 
-// SetTransactionAmount sets field value
+// HasTransactionAmount returns a boolean if a field has been set.
+func (o *FDXV1Transaction) HasTransactionAmount() bool {
+	if o != nil && o.TransactionAmount.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTransactionAmount gets a reference to the given NullableTransactionamount and assigns it to the TransactionAmount field.
 func (o *FDXV1Transaction) SetTransactionAmount(v Transactionamount) {
-	o.TransactionAmount = v
+	o.TransactionAmount.Set(&v)
+}
+
+// SetTransactionAmountNil sets the value for TransactionAmount to be an explicit nil
+func (o *FDXV1Transaction) SetTransactionAmountNil() {
+	o.TransactionAmount.Set(nil)
+}
+
+// UnsetTransactionAmount ensures that no value is present for TransactionAmount, not even an explicit nil
+func (o *FDXV1Transaction) UnsetTransactionAmount() {
+	o.TransactionAmount.Unset()
 }
 
 // GetTransactionDate returns the TransactionDate field value
@@ -473,7 +491,9 @@ func (o FDXV1Transaction) ToMap() (map[string]interface{}, error) {
 		toSerialize["postedDate"] = o.PostedDate.Get()
 	}
 	toSerialize["status"] = o.Status
-	toSerialize["transactionAmount"] = o.TransactionAmount
+	if o.TransactionAmount.IsSet() {
+		toSerialize["transactionAmount"] = o.TransactionAmount.Get()
+	}
 	toSerialize["transactionDate"] = o.TransactionDate
 	if o.TransactionId.IsSet() {
 		toSerialize["transactionId"] = o.TransactionId.Get()
@@ -496,7 +516,6 @@ func (o *FDXV1Transaction) UnmarshalJSON(data []byte) (err error) {
 		"accountId",
 		"id",
 		"status",
-		"transactionAmount",
 		"transactionDate",
 		"transactionType",
 		"unitCode",

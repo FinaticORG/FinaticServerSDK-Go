@@ -20,12 +20,12 @@ var _ MappedNullable = &Concentration{}
 
 // Concentration How concentrated the positions are (by symbol, gross values).
 type Concentration struct {
-	Herfindahl            NullableFloat64 `json:"herfindahl"`
+	Herfindahl            NullableDecimal `json:"herfindahl"`
 	LargestPositionSymbol NullableString  `json:"largestPositionSymbol"`
-	LargestPositionWeight NullableFloat64 `json:"largestPositionWeight"`
+	LargestPositionWeight NullableDecimal `json:"largestPositionWeight"`
 	// Valued positions (by symbol).
 	Positions  int32           `json:"positions"`
-	Top5Weight NullableFloat64 `json:"top5Weight"`
+	Top5Weight NullableDecimal `json:"top5Weight"`
 	// Positions without a broker value or price; excluded.
 	UnvaluedPositions    int32 `json:"unvaluedPositions"`
 	AdditionalProperties map[string]interface{}
@@ -37,7 +37,7 @@ type _Concentration Concentration
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConcentration(herfindahl NullableFloat64, largestPositionSymbol NullableString, largestPositionWeight NullableFloat64, positions int32, top5Weight NullableFloat64, unvaluedPositions int32) *Concentration {
+func NewConcentration(herfindahl NullableDecimal, largestPositionSymbol NullableString, largestPositionWeight NullableDecimal, positions int32, top5Weight NullableDecimal, unvaluedPositions int32) *Concentration {
 	this := Concentration{}
 	this.Herfindahl = herfindahl
 	this.LargestPositionSymbol = largestPositionSymbol
@@ -57,10 +57,10 @@ func NewConcentrationWithDefaults() *Concentration {
 }
 
 // GetHerfindahl returns the Herfindahl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *Concentration) GetHerfindahl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *Concentration) GetHerfindahl() Decimal {
 	if o == nil || o.Herfindahl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -70,7 +70,7 @@ func (o *Concentration) GetHerfindahl() float64 {
 // GetHerfindahlOk returns a tuple with the Herfindahl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *Concentration) GetHerfindahlOk() (*float64, bool) {
+func (o *Concentration) GetHerfindahlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -78,7 +78,7 @@ func (o *Concentration) GetHerfindahlOk() (*float64, bool) {
 }
 
 // SetHerfindahl sets field value
-func (o *Concentration) SetHerfindahl(v float64) {
+func (o *Concentration) SetHerfindahl(v Decimal) {
 	o.Herfindahl.Set(&v)
 }
 
@@ -109,10 +109,10 @@ func (o *Concentration) SetLargestPositionSymbol(v string) {
 }
 
 // GetLargestPositionWeight returns the LargestPositionWeight field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *Concentration) GetLargestPositionWeight() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *Concentration) GetLargestPositionWeight() Decimal {
 	if o == nil || o.LargestPositionWeight.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -122,7 +122,7 @@ func (o *Concentration) GetLargestPositionWeight() float64 {
 // GetLargestPositionWeightOk returns a tuple with the LargestPositionWeight field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *Concentration) GetLargestPositionWeightOk() (*float64, bool) {
+func (o *Concentration) GetLargestPositionWeightOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -130,7 +130,7 @@ func (o *Concentration) GetLargestPositionWeightOk() (*float64, bool) {
 }
 
 // SetLargestPositionWeight sets field value
-func (o *Concentration) SetLargestPositionWeight(v float64) {
+func (o *Concentration) SetLargestPositionWeight(v Decimal) {
 	o.LargestPositionWeight.Set(&v)
 }
 
@@ -159,10 +159,10 @@ func (o *Concentration) SetPositions(v int32) {
 }
 
 // GetTop5Weight returns the Top5Weight field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *Concentration) GetTop5Weight() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *Concentration) GetTop5Weight() Decimal {
 	if o == nil || o.Top5Weight.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -172,7 +172,7 @@ func (o *Concentration) GetTop5Weight() float64 {
 // GetTop5WeightOk returns a tuple with the Top5Weight field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *Concentration) GetTop5WeightOk() (*float64, bool) {
+func (o *Concentration) GetTop5WeightOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -180,7 +180,7 @@ func (o *Concentration) GetTop5WeightOk() (*float64, bool) {
 }
 
 // SetTop5Weight sets field value
-func (o *Concentration) SetTop5Weight(v float64) {
+func (o *Concentration) SetTop5Weight(v Decimal) {
 	o.Top5Weight.Set(&v)
 }
 

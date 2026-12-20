@@ -130,10 +130,7 @@ fmt.Println(event.EventType, event.EventId)
   `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
   `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`event.IsKnownEventType()`
-  is then false). Grouped-sync events (`account.orders.updated`,
-  `account.transactions.updated`) carry the decoded `FDXSyncSummaryData` in
-  `event.SyncSummary`; `DecodeGroupedSyncWebhook` decodes an already-parsed
-  payload.
+  is then false); `event.Data` holds the body data whatever its shape.
 
 The tests verify deliveries signed by the Finatic webhook sender
 (`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
@@ -179,13 +176,13 @@ rows := finatic.Paginate(func(c finatic.Cursor) (finatic.Page[finatic.FDXBrokerO
 		return finatic.Page[finatic.FDXBrokerOrder]{}, finatic.AsAPIError(err, httpResp)
 	}
 	s := resp.GetSuccess()
-	return finatic.Page[finatic.FDXBrokerOrder]{Rows: s.Data, Meta: s.Meta}, nil
+	return finatic.Page[finatic.FDXBrokerOrder]{Rows: s.Data, Meta: finatic.MetaOf(s.Meta)}, nil
 })
 for order, err := range rows { /* ... */ }
 ```
 
-The ready-made `IterateOrders`, `IteratePositions`, `IterateBalances`, `IterateTransactions`
-and `IterateAccountResource` follow `meta.next_page_token`;
+The ready-made `IterateOrders`, `IteratePositions`, `IterateBalances` and `IterateTransactions`
+follow `meta.next_page_token`;
 `IterateOrderFills` follows `meta.next_offset`. Iteration stops on a repeated
 token or a non-advancing offset.
 

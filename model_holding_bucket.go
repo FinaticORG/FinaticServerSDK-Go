@@ -22,8 +22,8 @@ var _ MappedNullable = &HoldingBucket{}
 type HoldingBucket struct {
 	Key                  string          `json:"key"`
 	Label                string          `json:"label"`
-	NetPnl               NullableFloat64 `json:"netPnl"`
-	Share                NullableFloat64 `json:"share"`
+	NetPnl               NullableDecimal `json:"netPnl"`
+	Share                NullableDecimal `json:"share"`
 	Trades               int32           `json:"trades"`
 	Wins                 int32           `json:"wins"`
 	AdditionalProperties map[string]interface{}
@@ -35,7 +35,7 @@ type _HoldingBucket HoldingBucket
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewHoldingBucket(key string, label string, netPnl NullableFloat64, share NullableFloat64, trades int32, wins int32) *HoldingBucket {
+func NewHoldingBucket(key string, label string, netPnl NullableDecimal, share NullableDecimal, trades int32, wins int32) *HoldingBucket {
 	this := HoldingBucket{}
 	this.Key = key
 	this.Label = label
@@ -103,10 +103,10 @@ func (o *HoldingBucket) SetLabel(v string) {
 }
 
 // GetNetPnl returns the NetPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *HoldingBucket) GetNetPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *HoldingBucket) GetNetPnl() Decimal {
 	if o == nil || o.NetPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -116,7 +116,7 @@ func (o *HoldingBucket) GetNetPnl() float64 {
 // GetNetPnlOk returns a tuple with the NetPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *HoldingBucket) GetNetPnlOk() (*float64, bool) {
+func (o *HoldingBucket) GetNetPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -124,15 +124,15 @@ func (o *HoldingBucket) GetNetPnlOk() (*float64, bool) {
 }
 
 // SetNetPnl sets field value
-func (o *HoldingBucket) SetNetPnl(v float64) {
+func (o *HoldingBucket) SetNetPnl(v Decimal) {
 	o.NetPnl.Set(&v)
 }
 
 // GetShare returns the Share field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *HoldingBucket) GetShare() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *HoldingBucket) GetShare() Decimal {
 	if o == nil || o.Share.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -142,7 +142,7 @@ func (o *HoldingBucket) GetShare() float64 {
 // GetShareOk returns a tuple with the Share field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *HoldingBucket) GetShareOk() (*float64, bool) {
+func (o *HoldingBucket) GetShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -150,7 +150,7 @@ func (o *HoldingBucket) GetShareOk() (*float64, bool) {
 }
 
 // SetShare sets field value
-func (o *HoldingBucket) SetShare(v float64) {
+func (o *HoldingBucket) SetShare(v Decimal) {
 	o.Share.Set(&v)
 }
 

@@ -20,10 +20,10 @@ var _ MappedNullable = &ConvertedLine{}
 
 // ConvertedLine One per-currency amount and how it was converted.
 type ConvertedLine struct {
-	Amount          NullableFloat64 `json:"amount"`
-	ConvertedAmount NullableFloat64 `json:"convertedAmount,omitempty"`
+	Amount          NullableDecimal `json:"amount"`
+	ConvertedAmount NullableDecimal `json:"convertedAmount,omitempty"`
 	Currency        string          `json:"currency"`
-	Rate            NullableFloat64 `json:"rate,omitempty"`
+	Rate            NullableDecimal `json:"rate,omitempty"`
 	RateDate        NullableString  `json:"rateDate,omitempty"`
 	// same_currency: already in the base currency; converted: rate applied; no_rate: no ECB rate for this currency on or before the day (not converted); no_amount: the per-currency amount is null.
 	Status               string `json:"status"`
@@ -36,7 +36,7 @@ type _ConvertedLine ConvertedLine
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConvertedLine(amount NullableFloat64, currency string, status string) *ConvertedLine {
+func NewConvertedLine(amount NullableDecimal, currency string, status string) *ConvertedLine {
 	this := ConvertedLine{}
 	this.Amount = amount
 	this.Currency = currency
@@ -53,10 +53,10 @@ func NewConvertedLineWithDefaults() *ConvertedLine {
 }
 
 // GetAmount returns the Amount field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConvertedLine) GetAmount() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConvertedLine) GetAmount() Decimal {
 	if o == nil || o.Amount.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -66,7 +66,7 @@ func (o *ConvertedLine) GetAmount() float64 {
 // GetAmountOk returns a tuple with the Amount field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConvertedLine) GetAmountOk() (*float64, bool) {
+func (o *ConvertedLine) GetAmountOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -74,14 +74,14 @@ func (o *ConvertedLine) GetAmountOk() (*float64, bool) {
 }
 
 // SetAmount sets field value
-func (o *ConvertedLine) SetAmount(v float64) {
+func (o *ConvertedLine) SetAmount(v Decimal) {
 	o.Amount.Set(&v)
 }
 
 // GetConvertedAmount returns the ConvertedAmount field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ConvertedLine) GetConvertedAmount() float64 {
+func (o *ConvertedLine) GetConvertedAmount() Decimal {
 	if o == nil || IsNil(o.ConvertedAmount.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.ConvertedAmount.Get()
@@ -90,7 +90,7 @@ func (o *ConvertedLine) GetConvertedAmount() float64 {
 // GetConvertedAmountOk returns a tuple with the ConvertedAmount field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConvertedLine) GetConvertedAmountOk() (*float64, bool) {
+func (o *ConvertedLine) GetConvertedAmountOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -106,8 +106,8 @@ func (o *ConvertedLine) HasConvertedAmount() bool {
 	return false
 }
 
-// SetConvertedAmount gets a reference to the given NullableFloat64 and assigns it to the ConvertedAmount field.
-func (o *ConvertedLine) SetConvertedAmount(v float64) {
+// SetConvertedAmount gets a reference to the given NullableDecimal and assigns it to the ConvertedAmount field.
+func (o *ConvertedLine) SetConvertedAmount(v Decimal) {
 	o.ConvertedAmount.Set(&v)
 }
 
@@ -146,9 +146,9 @@ func (o *ConvertedLine) SetCurrency(v string) {
 }
 
 // GetRate returns the Rate field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ConvertedLine) GetRate() float64 {
+func (o *ConvertedLine) GetRate() Decimal {
 	if o == nil || IsNil(o.Rate.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.Rate.Get()
@@ -157,7 +157,7 @@ func (o *ConvertedLine) GetRate() float64 {
 // GetRateOk returns a tuple with the Rate field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConvertedLine) GetRateOk() (*float64, bool) {
+func (o *ConvertedLine) GetRateOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -173,8 +173,8 @@ func (o *ConvertedLine) HasRate() bool {
 	return false
 }
 
-// SetRate gets a reference to the given NullableFloat64 and assigns it to the Rate field.
-func (o *ConvertedLine) SetRate(v float64) {
+// SetRate gets a reference to the given NullableDecimal and assigns it to the Rate field.
+func (o *ConvertedLine) SetRate(v Decimal) {
 	o.Rate.Set(&v)
 }
 

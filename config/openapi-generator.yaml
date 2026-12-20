@@ -13,4 +13,4 @@ additionalProperties:
   disallowAdditionalPropertiesIfNotPresent: false
   hideGenerationTimestamp: true
 typeMappings:
-  number: float64
+  number: Decimal

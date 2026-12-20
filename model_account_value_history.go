@@ -26,7 +26,7 @@ type AccountValueHistory struct {
 	Currencies  []CurrencyValueHistory `json:"currencies"`
 	EndDate     NullableString         `json:"endDate"`
 	GroupBy     NullableString         `json:"groupBy,omitempty"`
-	LatestValue NullableFloat64        `json:"latestValue,omitempty"`
+	LatestValue NullableDecimal        `json:"latestValue,omitempty"`
 	// Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
 	LatestValueByCurrency map[string]TotalvaluebycurrencyValue `json:"latestValueByCurrency,omitempty"`
 	// account: one account; accounts: every account the session can read; user/company: dashboard scopes.
@@ -223,9 +223,9 @@ func (o *AccountValueHistory) UnsetGroupBy() {
 }
 
 // GetLatestValue returns the LatestValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *AccountValueHistory) GetLatestValue() float64 {
+func (o *AccountValueHistory) GetLatestValue() Decimal {
 	if o == nil || IsNil(o.LatestValue.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.LatestValue.Get()
@@ -234,7 +234,7 @@ func (o *AccountValueHistory) GetLatestValue() float64 {
 // GetLatestValueOk returns a tuple with the LatestValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *AccountValueHistory) GetLatestValueOk() (*float64, bool) {
+func (o *AccountValueHistory) GetLatestValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -250,8 +250,8 @@ func (o *AccountValueHistory) HasLatestValue() bool {
 	return false
 }
 
-// SetLatestValue gets a reference to the given NullableFloat64 and assigns it to the LatestValue field.
-func (o *AccountValueHistory) SetLatestValue(v float64) {
+// SetLatestValue gets a reference to the given NullableDecimal and assigns it to the LatestValue field.
+func (o *AccountValueHistory) SetLatestValue(v Decimal) {
 	o.LatestValue.Set(&v)
 }
 
