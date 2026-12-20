@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Fix (models):** every number in the generated models (quantities, prices, commissions, balances, P&L) is now `finatic.Decimal`, the exact decimal text, instead of `float64`. It reads a JSON number or a decimal string and writes a plain JSON number; use `Rat()` for exact math. Money unions (`Quantity1`, `Price`, ...) keep their shape, with the value in `.Decimal`. Query parameters such as `riskFreeRate` are no longer formatted at 32-bit precision.
+- **BREAKING (models):** `float64` fields and setters take `Decimal`.
+- **Fix (webhooks):** `VerifyWebhook` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** the API dropped grouped-sync summaries, so `DecodeGroupedSyncWebhook`, `GroupedSyncEventResources` and `WebhookEvent.SyncSummary` are removed. Signature verification is unchanged.
+- **Spec:** regenerated from FinaticAPI develop: adds `CreateConnectLink`, `RotateWebhookSecret`, `ResumeWebhookSubscription`, `ListWebhookRedeliveries`, `CreateWebhookRedelivery`, `GetWebhookRedelivery`. **BREAKING:** removes `CompanyAPI` (mt-ingest-host) and `IterateAccountResource`, both removed from the API. List `meta` is the typed `PageMeta`; `finatic.MetaOf(s.Meta)` gives the map a `Page` carries.
+
 ## 0.4.1
 
 ### Fixes

@@ -21,13 +21,13 @@ var _ MappedNullable = &ConcentrationBlock{}
 // ConcentrationBlock struct for ConcentrationBlock
 type ConcentrationBlock struct {
 	AccountId                  NullableString  `json:"accountId"`
-	AccountValue               NullableFloat64 `json:"accountValue"`
+	AccountValue               NullableDecimal `json:"accountValue"`
 	Broker                     NullableString  `json:"broker"`
-	EffectiveNumberOfPositions NullableFloat64 `json:"effectiveNumberOfPositions"`
-	GrossPositionValue         NullableFloat64 `json:"grossPositionValue"`
-	Herfindahl                 NullableFloat64 `json:"herfindahl"`
-	HerfindahlNormalized       NullableFloat64 `json:"herfindahlNormalized"`
-	LargestPositionShare       NullableFloat64 `json:"largestPositionShare"`
+	EffectiveNumberOfPositions NullableDecimal `json:"effectiveNumberOfPositions"`
+	GrossPositionValue         NullableDecimal `json:"grossPositionValue"`
+	Herfindahl                 NullableDecimal `json:"herfindahl"`
+	HerfindahlNormalized       NullableDecimal `json:"herfindahlNormalized"`
+	LargestPositionShare       NullableDecimal `json:"largestPositionShare"`
 	// Futures, forex and CFD positions; excluded (notional).
 	NotionalPositionsExcluded int32 `json:"notionalPositionsExcluded"`
 	// Position rows without a broker value or price; excluded.
@@ -35,7 +35,7 @@ type ConcentrationBlock struct {
 	// Symbols with a value.
 	PositionsValued      int32                   `json:"positionsValued"`
 	TopN                 int32                   `json:"topN"`
-	TopNShare            NullableFloat64         `json:"topNShare"`
+	TopNShare            NullableDecimal         `json:"topNShare"`
 	TopPositions         []ConcentrationPosition `json:"topPositions"`
 	AdditionalProperties map[string]interface{}
 }
@@ -46,7 +46,7 @@ type _ConcentrationBlock ConcentrationBlock
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConcentrationBlock(accountId NullableString, accountValue NullableFloat64, broker NullableString, effectiveNumberOfPositions NullableFloat64, grossPositionValue NullableFloat64, herfindahl NullableFloat64, herfindahlNormalized NullableFloat64, largestPositionShare NullableFloat64, notionalPositionsExcluded int32, positionsUnvalued int32, positionsValued int32, topN int32, topNShare NullableFloat64, topPositions []ConcentrationPosition) *ConcentrationBlock {
+func NewConcentrationBlock(accountId NullableString, accountValue NullableDecimal, broker NullableString, effectiveNumberOfPositions NullableDecimal, grossPositionValue NullableDecimal, herfindahl NullableDecimal, herfindahlNormalized NullableDecimal, largestPositionShare NullableDecimal, notionalPositionsExcluded int32, positionsUnvalued int32, positionsValued int32, topN int32, topNShare NullableDecimal, topPositions []ConcentrationPosition) *ConcentrationBlock {
 	this := ConcentrationBlock{}
 	this.AccountId = accountId
 	this.AccountValue = accountValue
@@ -100,10 +100,10 @@ func (o *ConcentrationBlock) SetAccountId(v string) {
 }
 
 // GetAccountValue returns the AccountValue field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationBlock) GetAccountValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationBlock) GetAccountValue() Decimal {
 	if o == nil || o.AccountValue.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -113,7 +113,7 @@ func (o *ConcentrationBlock) GetAccountValue() float64 {
 // GetAccountValueOk returns a tuple with the AccountValue field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationBlock) GetAccountValueOk() (*float64, bool) {
+func (o *ConcentrationBlock) GetAccountValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -121,7 +121,7 @@ func (o *ConcentrationBlock) GetAccountValueOk() (*float64, bool) {
 }
 
 // SetAccountValue sets field value
-func (o *ConcentrationBlock) SetAccountValue(v float64) {
+func (o *ConcentrationBlock) SetAccountValue(v Decimal) {
 	o.AccountValue.Set(&v)
 }
 
@@ -152,10 +152,10 @@ func (o *ConcentrationBlock) SetBroker(v string) {
 }
 
 // GetEffectiveNumberOfPositions returns the EffectiveNumberOfPositions field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationBlock) GetEffectiveNumberOfPositions() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationBlock) GetEffectiveNumberOfPositions() Decimal {
 	if o == nil || o.EffectiveNumberOfPositions.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -165,7 +165,7 @@ func (o *ConcentrationBlock) GetEffectiveNumberOfPositions() float64 {
 // GetEffectiveNumberOfPositionsOk returns a tuple with the EffectiveNumberOfPositions field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationBlock) GetEffectiveNumberOfPositionsOk() (*float64, bool) {
+func (o *ConcentrationBlock) GetEffectiveNumberOfPositionsOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -173,15 +173,15 @@ func (o *ConcentrationBlock) GetEffectiveNumberOfPositionsOk() (*float64, bool) 
 }
 
 // SetEffectiveNumberOfPositions sets field value
-func (o *ConcentrationBlock) SetEffectiveNumberOfPositions(v float64) {
+func (o *ConcentrationBlock) SetEffectiveNumberOfPositions(v Decimal) {
 	o.EffectiveNumberOfPositions.Set(&v)
 }
 
 // GetGrossPositionValue returns the GrossPositionValue field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationBlock) GetGrossPositionValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationBlock) GetGrossPositionValue() Decimal {
 	if o == nil || o.GrossPositionValue.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -191,7 +191,7 @@ func (o *ConcentrationBlock) GetGrossPositionValue() float64 {
 // GetGrossPositionValueOk returns a tuple with the GrossPositionValue field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationBlock) GetGrossPositionValueOk() (*float64, bool) {
+func (o *ConcentrationBlock) GetGrossPositionValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -199,15 +199,15 @@ func (o *ConcentrationBlock) GetGrossPositionValueOk() (*float64, bool) {
 }
 
 // SetGrossPositionValue sets field value
-func (o *ConcentrationBlock) SetGrossPositionValue(v float64) {
+func (o *ConcentrationBlock) SetGrossPositionValue(v Decimal) {
 	o.GrossPositionValue.Set(&v)
 }
 
 // GetHerfindahl returns the Herfindahl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationBlock) GetHerfindahl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationBlock) GetHerfindahl() Decimal {
 	if o == nil || o.Herfindahl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -217,7 +217,7 @@ func (o *ConcentrationBlock) GetHerfindahl() float64 {
 // GetHerfindahlOk returns a tuple with the Herfindahl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationBlock) GetHerfindahlOk() (*float64, bool) {
+func (o *ConcentrationBlock) GetHerfindahlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -225,15 +225,15 @@ func (o *ConcentrationBlock) GetHerfindahlOk() (*float64, bool) {
 }
 
 // SetHerfindahl sets field value
-func (o *ConcentrationBlock) SetHerfindahl(v float64) {
+func (o *ConcentrationBlock) SetHerfindahl(v Decimal) {
 	o.Herfindahl.Set(&v)
 }
 
 // GetHerfindahlNormalized returns the HerfindahlNormalized field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationBlock) GetHerfindahlNormalized() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationBlock) GetHerfindahlNormalized() Decimal {
 	if o == nil || o.HerfindahlNormalized.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -243,7 +243,7 @@ func (o *ConcentrationBlock) GetHerfindahlNormalized() float64 {
 // GetHerfindahlNormalizedOk returns a tuple with the HerfindahlNormalized field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationBlock) GetHerfindahlNormalizedOk() (*float64, bool) {
+func (o *ConcentrationBlock) GetHerfindahlNormalizedOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -251,15 +251,15 @@ func (o *ConcentrationBlock) GetHerfindahlNormalizedOk() (*float64, bool) {
 }
 
 // SetHerfindahlNormalized sets field value
-func (o *ConcentrationBlock) SetHerfindahlNormalized(v float64) {
+func (o *ConcentrationBlock) SetHerfindahlNormalized(v Decimal) {
 	o.HerfindahlNormalized.Set(&v)
 }
 
 // GetLargestPositionShare returns the LargestPositionShare field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationBlock) GetLargestPositionShare() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationBlock) GetLargestPositionShare() Decimal {
 	if o == nil || o.LargestPositionShare.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -269,7 +269,7 @@ func (o *ConcentrationBlock) GetLargestPositionShare() float64 {
 // GetLargestPositionShareOk returns a tuple with the LargestPositionShare field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationBlock) GetLargestPositionShareOk() (*float64, bool) {
+func (o *ConcentrationBlock) GetLargestPositionShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -277,7 +277,7 @@ func (o *ConcentrationBlock) GetLargestPositionShareOk() (*float64, bool) {
 }
 
 // SetLargestPositionShare sets field value
-func (o *ConcentrationBlock) SetLargestPositionShare(v float64) {
+func (o *ConcentrationBlock) SetLargestPositionShare(v Decimal) {
 	o.LargestPositionShare.Set(&v)
 }
 
@@ -378,10 +378,10 @@ func (o *ConcentrationBlock) SetTopN(v int32) {
 }
 
 // GetTopNShare returns the TopNShare field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConcentrationBlock) GetTopNShare() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConcentrationBlock) GetTopNShare() Decimal {
 	if o == nil || o.TopNShare.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -391,7 +391,7 @@ func (o *ConcentrationBlock) GetTopNShare() float64 {
 // GetTopNShareOk returns a tuple with the TopNShare field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConcentrationBlock) GetTopNShareOk() (*float64, bool) {
+func (o *ConcentrationBlock) GetTopNShareOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -399,7 +399,7 @@ func (o *ConcentrationBlock) GetTopNShareOk() (*float64, bool) {
 }
 
 // SetTopNShare sets field value
-func (o *ConcentrationBlock) SetTopNShare(v float64) {
+func (o *ConcentrationBlock) SetTopNShare(v Decimal) {
 	o.TopNShare.Set(&v)
 }
 

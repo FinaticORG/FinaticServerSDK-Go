@@ -17,7 +17,7 @@ import (
 
 // Contractmultiplier Units of the instrument per 1.0 of quantity, as stated by the broker (e.g. TradeLocker lotSize: 100 for an index CFD, 100000 for an FX lot). quantity stays in the broker's unit (lots); P&L in quoteCurrency = quantity * contractMultiplier * price change. Null when the broker did not state it. Taken from the fill's order leg.
 type Contractmultiplier struct {
-	Float64 *float64
+	Decimal *Decimal
 	String  *string
 }
 
@@ -29,17 +29,17 @@ func (dst *Contractmultiplier) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 
-	// try to unmarshal JSON data into Float64
-	err = json.Unmarshal(data, &dst.Float64)
+	// try to unmarshal JSON data into Decimal
+	err = json.Unmarshal(data, &dst.Decimal)
 	if err == nil {
-		jsonFloat64, _ := json.Marshal(dst.Float64)
-		if string(jsonFloat64) == "{}" { // empty struct
-			dst.Float64 = nil
+		jsonDecimal, _ := json.Marshal(dst.Decimal)
+		if string(jsonDecimal) == "{}" { // empty struct
+			dst.Decimal = nil
 		} else {
-			return nil // data stored in dst.Float64, return on the first match
+			return nil // data stored in dst.Decimal, return on the first match
 		}
 	} else {
-		dst.Float64 = nil
+		dst.Decimal = nil
 	}
 
 	// try to unmarshal JSON data into String
@@ -60,8 +60,8 @@ func (dst *Contractmultiplier) UnmarshalJSON(data []byte) error {
 
 // Marshal data from the first non-nil pointers in the struct to JSON
 func (src Contractmultiplier) MarshalJSON() ([]byte, error) {
-	if src.Float64 != nil {
-		return json.Marshal(&src.Float64)
+	if src.Decimal != nil {
+		return json.Marshal(&src.Decimal)
 	}
 
 	if src.String != nil {

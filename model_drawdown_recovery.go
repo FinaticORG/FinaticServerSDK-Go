@@ -20,13 +20,13 @@ var _ MappedNullable = &DrawdownRecovery{}
 
 // DrawdownRecovery struct for DrawdownRecovery
 type DrawdownRecovery struct {
-	CurrentDrawdown       NullableFloat64 `json:"currentDrawdown"`
+	CurrentDrawdown       NullableDecimal `json:"currentDrawdown"`
 	DaysInCurrentDrawdown NullableInt32   `json:"daysInCurrentDrawdown"`
 	DaysPeakToTrough      NullableInt32   `json:"daysPeakToTrough"`
 	DaysTroughToRecovery  NullableInt32   `json:"daysTroughToRecovery"`
 	DaysUnderwater        NullableInt32   `json:"daysUnderwater"`
 	IsRecovered           NullableBool    `json:"isRecovered"`
-	MaxDrawdown           NullableFloat64 `json:"maxDrawdown"`
+	MaxDrawdown           NullableDecimal `json:"maxDrawdown"`
 	Peak                  NullableString  `json:"peak"`
 	Recovered             NullableString  `json:"recovered"`
 	Trough                NullableString  `json:"trough"`
@@ -39,7 +39,7 @@ type _DrawdownRecovery DrawdownRecovery
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDrawdownRecovery(currentDrawdown NullableFloat64, daysInCurrentDrawdown NullableInt32, daysPeakToTrough NullableInt32, daysTroughToRecovery NullableInt32, daysUnderwater NullableInt32, isRecovered NullableBool, maxDrawdown NullableFloat64, peak NullableString, recovered NullableString, trough NullableString) *DrawdownRecovery {
+func NewDrawdownRecovery(currentDrawdown NullableDecimal, daysInCurrentDrawdown NullableInt32, daysPeakToTrough NullableInt32, daysTroughToRecovery NullableInt32, daysUnderwater NullableInt32, isRecovered NullableBool, maxDrawdown NullableDecimal, peak NullableString, recovered NullableString, trough NullableString) *DrawdownRecovery {
 	this := DrawdownRecovery{}
 	this.CurrentDrawdown = currentDrawdown
 	this.DaysInCurrentDrawdown = daysInCurrentDrawdown
@@ -63,10 +63,10 @@ func NewDrawdownRecoveryWithDefaults() *DrawdownRecovery {
 }
 
 // GetCurrentDrawdown returns the CurrentDrawdown field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *DrawdownRecovery) GetCurrentDrawdown() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *DrawdownRecovery) GetCurrentDrawdown() Decimal {
 	if o == nil || o.CurrentDrawdown.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -76,7 +76,7 @@ func (o *DrawdownRecovery) GetCurrentDrawdown() float64 {
 // GetCurrentDrawdownOk returns a tuple with the CurrentDrawdown field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *DrawdownRecovery) GetCurrentDrawdownOk() (*float64, bool) {
+func (o *DrawdownRecovery) GetCurrentDrawdownOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -84,7 +84,7 @@ func (o *DrawdownRecovery) GetCurrentDrawdownOk() (*float64, bool) {
 }
 
 // SetCurrentDrawdown sets field value
-func (o *DrawdownRecovery) SetCurrentDrawdown(v float64) {
+func (o *DrawdownRecovery) SetCurrentDrawdown(v Decimal) {
 	o.CurrentDrawdown.Set(&v)
 }
 
@@ -219,10 +219,10 @@ func (o *DrawdownRecovery) SetIsRecovered(v bool) {
 }
 
 // GetMaxDrawdown returns the MaxDrawdown field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *DrawdownRecovery) GetMaxDrawdown() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *DrawdownRecovery) GetMaxDrawdown() Decimal {
 	if o == nil || o.MaxDrawdown.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -232,7 +232,7 @@ func (o *DrawdownRecovery) GetMaxDrawdown() float64 {
 // GetMaxDrawdownOk returns a tuple with the MaxDrawdown field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *DrawdownRecovery) GetMaxDrawdownOk() (*float64, bool) {
+func (o *DrawdownRecovery) GetMaxDrawdownOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -240,7 +240,7 @@ func (o *DrawdownRecovery) GetMaxDrawdownOk() (*float64, bool) {
 }
 
 // SetMaxDrawdown sets field value
-func (o *DrawdownRecovery) SetMaxDrawdown(v float64) {
+func (o *DrawdownRecovery) SetMaxDrawdown(v Decimal) {
 	o.MaxDrawdown.Set(&v)
 }
 

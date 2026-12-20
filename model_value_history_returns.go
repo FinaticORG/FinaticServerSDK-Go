@@ -20,11 +20,11 @@ var _ MappedNullable = &ValueHistoryReturns{}
 
 // ValueHistoryReturns Time-weighted returns as fractions (0.0125 = 1.25%), flows excluded.
 type ValueHistoryReturns struct {
-	Var1D                NullableFloat64 `json:"1D"`
-	Var1M                NullableFloat64 `json:"1M"`
-	Var1W                NullableFloat64 `json:"1W"`
-	ALL                  NullableFloat64 `json:"ALL"`
-	YTD                  NullableFloat64 `json:"YTD"`
+	Var1D                NullableDecimal `json:"1D"`
+	Var1M                NullableDecimal `json:"1M"`
+	Var1W                NullableDecimal `json:"1W"`
+	ALL                  NullableDecimal `json:"ALL"`
+	YTD                  NullableDecimal `json:"YTD"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -34,7 +34,7 @@ type _ValueHistoryReturns ValueHistoryReturns
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewValueHistoryReturns(var1D NullableFloat64, var1M NullableFloat64, var1W NullableFloat64, aLL NullableFloat64, yTD NullableFloat64) *ValueHistoryReturns {
+func NewValueHistoryReturns(var1D NullableDecimal, var1M NullableDecimal, var1W NullableDecimal, aLL NullableDecimal, yTD NullableDecimal) *ValueHistoryReturns {
 	this := ValueHistoryReturns{}
 	this.Var1D = var1D
 	this.Var1M = var1M
@@ -53,10 +53,10 @@ func NewValueHistoryReturnsWithDefaults() *ValueHistoryReturns {
 }
 
 // GetVar1D returns the Var1D field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryReturns) GetVar1D() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryReturns) GetVar1D() Decimal {
 	if o == nil || o.Var1D.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -66,7 +66,7 @@ func (o *ValueHistoryReturns) GetVar1D() float64 {
 // GetVar1DOk returns a tuple with the Var1D field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryReturns) GetVar1DOk() (*float64, bool) {
+func (o *ValueHistoryReturns) GetVar1DOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -74,15 +74,15 @@ func (o *ValueHistoryReturns) GetVar1DOk() (*float64, bool) {
 }
 
 // SetVar1D sets field value
-func (o *ValueHistoryReturns) SetVar1D(v float64) {
+func (o *ValueHistoryReturns) SetVar1D(v Decimal) {
 	o.Var1D.Set(&v)
 }
 
 // GetVar1M returns the Var1M field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryReturns) GetVar1M() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryReturns) GetVar1M() Decimal {
 	if o == nil || o.Var1M.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -92,7 +92,7 @@ func (o *ValueHistoryReturns) GetVar1M() float64 {
 // GetVar1MOk returns a tuple with the Var1M field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryReturns) GetVar1MOk() (*float64, bool) {
+func (o *ValueHistoryReturns) GetVar1MOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -100,15 +100,15 @@ func (o *ValueHistoryReturns) GetVar1MOk() (*float64, bool) {
 }
 
 // SetVar1M sets field value
-func (o *ValueHistoryReturns) SetVar1M(v float64) {
+func (o *ValueHistoryReturns) SetVar1M(v Decimal) {
 	o.Var1M.Set(&v)
 }
 
 // GetVar1W returns the Var1W field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryReturns) GetVar1W() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryReturns) GetVar1W() Decimal {
 	if o == nil || o.Var1W.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -118,7 +118,7 @@ func (o *ValueHistoryReturns) GetVar1W() float64 {
 // GetVar1WOk returns a tuple with the Var1W field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryReturns) GetVar1WOk() (*float64, bool) {
+func (o *ValueHistoryReturns) GetVar1WOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -126,15 +126,15 @@ func (o *ValueHistoryReturns) GetVar1WOk() (*float64, bool) {
 }
 
 // SetVar1W sets field value
-func (o *ValueHistoryReturns) SetVar1W(v float64) {
+func (o *ValueHistoryReturns) SetVar1W(v Decimal) {
 	o.Var1W.Set(&v)
 }
 
 // GetALL returns the ALL field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryReturns) GetALL() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryReturns) GetALL() Decimal {
 	if o == nil || o.ALL.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -144,7 +144,7 @@ func (o *ValueHistoryReturns) GetALL() float64 {
 // GetALLOk returns a tuple with the ALL field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryReturns) GetALLOk() (*float64, bool) {
+func (o *ValueHistoryReturns) GetALLOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -152,15 +152,15 @@ func (o *ValueHistoryReturns) GetALLOk() (*float64, bool) {
 }
 
 // SetALL sets field value
-func (o *ValueHistoryReturns) SetALL(v float64) {
+func (o *ValueHistoryReturns) SetALL(v Decimal) {
 	o.ALL.Set(&v)
 }
 
 // GetYTD returns the YTD field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryReturns) GetYTD() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryReturns) GetYTD() Decimal {
 	if o == nil || o.YTD.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -170,7 +170,7 @@ func (o *ValueHistoryReturns) GetYTD() float64 {
 // GetYTDOk returns a tuple with the YTD field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryReturns) GetYTDOk() (*float64, bool) {
+func (o *ValueHistoryReturns) GetYTDOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -178,7 +178,7 @@ func (o *ValueHistoryReturns) GetYTDOk() (*float64, bool) {
 }
 
 // SetYTD sets field value
-func (o *ValueHistoryReturns) SetYTD(v float64) {
+func (o *ValueHistoryReturns) SetYTD(v Decimal) {
 	o.YTD.Set(&v)
 }
 

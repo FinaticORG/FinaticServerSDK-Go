@@ -19,8 +19,8 @@ var _ MappedNullable = &FDXBrokerPositionListPayload{}
 
 // FDXBrokerPositionListPayload struct for FDXBrokerPositionListPayload
 type FDXBrokerPositionListPayload struct {
-	Data                 []FDXBrokerPosition    `json:"data,omitempty"`
-	Meta                 map[string]interface{} `json:"meta,omitempty"`
+	Data                 []FDXBrokerPosition `json:"data,omitempty"`
+	Meta                 NullablePageMeta    `json:"meta,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -77,36 +77,46 @@ func (o *FDXBrokerPositionListPayload) SetData(v []FDXBrokerPosition) {
 }
 
 // GetMeta returns the Meta field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPositionListPayload) GetMeta() map[string]interface{} {
-	if o == nil {
-		var ret map[string]interface{}
+func (o *FDXBrokerPositionListPayload) GetMeta() PageMeta {
+	if o == nil || IsNil(o.Meta.Get()) {
+		var ret PageMeta
 		return ret
 	}
-	return o.Meta
+	return *o.Meta.Get()
 }
 
 // GetMetaOk returns a tuple with the Meta field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPositionListPayload) GetMetaOk() (map[string]interface{}, bool) {
-	if o == nil || IsNil(o.Meta) {
-		return map[string]interface{}{}, false
+func (o *FDXBrokerPositionListPayload) GetMetaOk() (*PageMeta, bool) {
+	if o == nil {
+		return nil, false
 	}
-	return o.Meta, true
+	return o.Meta.Get(), o.Meta.IsSet()
 }
 
 // HasMeta returns a boolean if a field has been set.
 func (o *FDXBrokerPositionListPayload) HasMeta() bool {
-	if o != nil && !IsNil(o.Meta) {
+	if o != nil && o.Meta.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetMeta gets a reference to the given map[string]interface{} and assigns it to the Meta field.
-func (o *FDXBrokerPositionListPayload) SetMeta(v map[string]interface{}) {
-	o.Meta = v
+// SetMeta gets a reference to the given NullablePageMeta and assigns it to the Meta field.
+func (o *FDXBrokerPositionListPayload) SetMeta(v PageMeta) {
+	o.Meta.Set(&v)
+}
+
+// SetMetaNil sets the value for Meta to be an explicit nil
+func (o *FDXBrokerPositionListPayload) SetMetaNil() {
+	o.Meta.Set(nil)
+}
+
+// UnsetMeta ensures that no value is present for Meta, not even an explicit nil
+func (o *FDXBrokerPositionListPayload) UnsetMeta() {
+	o.Meta.Unset()
 }
 
 func (o FDXBrokerPositionListPayload) MarshalJSON() ([]byte, error) {
@@ -122,8 +132,8 @@ func (o FDXBrokerPositionListPayload) ToMap() (map[string]interface{}, error) {
 	if o.Data != nil {
 		toSerialize["data"] = o.Data
 	}
-	if o.Meta != nil {
-		toSerialize["meta"] = o.Meta
+	if o.Meta.IsSet() {
+		toSerialize["meta"] = o.Meta.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {

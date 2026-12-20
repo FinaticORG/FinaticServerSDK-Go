@@ -22,7 +22,7 @@ var _ MappedNullable = &RealizedPnlCoverage{}
 type RealizedPnlCoverage struct {
 	// Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false.
 	BrokerChecks  []BrokerRealizedCheck `json:"brokerChecks,omitempty"`
-	CoverageRatio NullableFloat64       `json:"coverageRatio"`
+	CoverageRatio NullableDecimal       `json:"coverageRatio"`
 	// First and last fill of the included instruments.
 	DateRange CoverageDateRange `json:"dateRange"`
 	// Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.
@@ -38,7 +38,7 @@ type RealizedPnlCoverage struct {
 	InstrumentsExcluded int32  `json:"instrumentsExcluded"`
 	InstrumentsIncluded int32  `json:"instrumentsIncluded"`
 	// Ratio below which the headline figure is not shown.
-	MinCoverageRatio float64 `json:"minCoverageRatio"`
+	MinCoverageRatio Decimal `json:"minCoverageRatio"`
 	// True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).
 	Sufficient bool `json:"sufficient"`
 	// Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker's. Reported here, never netted into totals.
@@ -52,7 +52,7 @@ type _RealizedPnlCoverage RealizedPnlCoverage
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewRealizedPnlCoverage(coverageRatio NullableFloat64, dateRange CoverageDateRange, fillsExcluded int32, fillsIncluded int32, fillsNotComputed int32, instrumentsExcluded int32, instrumentsIncluded int32, minCoverageRatio float64, sufficient bool, unreconciledInstruments []UnreconciledInstrument) *RealizedPnlCoverage {
+func NewRealizedPnlCoverage(coverageRatio NullableDecimal, dateRange CoverageDateRange, fillsExcluded int32, fillsIncluded int32, fillsNotComputed int32, instrumentsExcluded int32, instrumentsIncluded int32, minCoverageRatio Decimal, sufficient bool, unreconciledInstruments []UnreconciledInstrument) *RealizedPnlCoverage {
 	this := RealizedPnlCoverage{}
 	this.CoverageRatio = coverageRatio
 	this.DateRange = dateRange
@@ -116,10 +116,10 @@ func (o *RealizedPnlCoverage) SetBrokerChecks(v []BrokerRealizedCheck) {
 }
 
 // GetCoverageRatio returns the CoverageRatio field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *RealizedPnlCoverage) GetCoverageRatio() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *RealizedPnlCoverage) GetCoverageRatio() Decimal {
 	if o == nil || o.CoverageRatio.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -129,7 +129,7 @@ func (o *RealizedPnlCoverage) GetCoverageRatio() float64 {
 // GetCoverageRatioOk returns a tuple with the CoverageRatio field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *RealizedPnlCoverage) GetCoverageRatioOk() (*float64, bool) {
+func (o *RealizedPnlCoverage) GetCoverageRatioOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -137,7 +137,7 @@ func (o *RealizedPnlCoverage) GetCoverageRatioOk() (*float64, bool) {
 }
 
 // SetCoverageRatio sets field value
-func (o *RealizedPnlCoverage) SetCoverageRatio(v float64) {
+func (o *RealizedPnlCoverage) SetCoverageRatio(v Decimal) {
 	o.CoverageRatio.Set(&v)
 }
 
@@ -382,9 +382,9 @@ func (o *RealizedPnlCoverage) SetInstrumentsIncluded(v int32) {
 }
 
 // GetMinCoverageRatio returns the MinCoverageRatio field value
-func (o *RealizedPnlCoverage) GetMinCoverageRatio() float64 {
+func (o *RealizedPnlCoverage) GetMinCoverageRatio() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -393,7 +393,7 @@ func (o *RealizedPnlCoverage) GetMinCoverageRatio() float64 {
 
 // GetMinCoverageRatioOk returns a tuple with the MinCoverageRatio field value
 // and a boolean to check if the value has been set.
-func (o *RealizedPnlCoverage) GetMinCoverageRatioOk() (*float64, bool) {
+func (o *RealizedPnlCoverage) GetMinCoverageRatioOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -401,7 +401,7 @@ func (o *RealizedPnlCoverage) GetMinCoverageRatioOk() (*float64, bool) {
 }
 
 // SetMinCoverageRatio sets field value
-func (o *RealizedPnlCoverage) SetMinCoverageRatio(v float64) {
+func (o *RealizedPnlCoverage) SetMinCoverageRatio(v Decimal) {
 	o.MinCoverageRatio = v
 }
 

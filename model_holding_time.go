@@ -20,11 +20,11 @@ var _ MappedNullable = &HoldingTime{}
 
 // HoldingTime Distribution of how long the closed lots were held (per trade).
 type HoldingTime struct {
-	AverageHours         NullableFloat64 `json:"averageHours"`
-	AverageLossHours     NullableFloat64 `json:"averageLossHours"`
-	AverageWinHours      NullableFloat64 `json:"averageWinHours"`
+	AverageHours         NullableDecimal `json:"averageHours"`
+	AverageLossHours     NullableDecimal `json:"averageLossHours"`
+	AverageWinHours      NullableDecimal `json:"averageWinHours"`
 	Buckets              []HoldingBucket `json:"buckets"`
-	MedianHours          NullableFloat64 `json:"medianHours"`
+	MedianHours          NullableDecimal `json:"medianHours"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -34,7 +34,7 @@ type _HoldingTime HoldingTime
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewHoldingTime(averageHours NullableFloat64, averageLossHours NullableFloat64, averageWinHours NullableFloat64, buckets []HoldingBucket, medianHours NullableFloat64) *HoldingTime {
+func NewHoldingTime(averageHours NullableDecimal, averageLossHours NullableDecimal, averageWinHours NullableDecimal, buckets []HoldingBucket, medianHours NullableDecimal) *HoldingTime {
 	this := HoldingTime{}
 	this.AverageHours = averageHours
 	this.AverageLossHours = averageLossHours
@@ -53,10 +53,10 @@ func NewHoldingTimeWithDefaults() *HoldingTime {
 }
 
 // GetAverageHours returns the AverageHours field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *HoldingTime) GetAverageHours() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *HoldingTime) GetAverageHours() Decimal {
 	if o == nil || o.AverageHours.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -66,7 +66,7 @@ func (o *HoldingTime) GetAverageHours() float64 {
 // GetAverageHoursOk returns a tuple with the AverageHours field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *HoldingTime) GetAverageHoursOk() (*float64, bool) {
+func (o *HoldingTime) GetAverageHoursOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -74,15 +74,15 @@ func (o *HoldingTime) GetAverageHoursOk() (*float64, bool) {
 }
 
 // SetAverageHours sets field value
-func (o *HoldingTime) SetAverageHours(v float64) {
+func (o *HoldingTime) SetAverageHours(v Decimal) {
 	o.AverageHours.Set(&v)
 }
 
 // GetAverageLossHours returns the AverageLossHours field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *HoldingTime) GetAverageLossHours() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *HoldingTime) GetAverageLossHours() Decimal {
 	if o == nil || o.AverageLossHours.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -92,7 +92,7 @@ func (o *HoldingTime) GetAverageLossHours() float64 {
 // GetAverageLossHoursOk returns a tuple with the AverageLossHours field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *HoldingTime) GetAverageLossHoursOk() (*float64, bool) {
+func (o *HoldingTime) GetAverageLossHoursOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -100,15 +100,15 @@ func (o *HoldingTime) GetAverageLossHoursOk() (*float64, bool) {
 }
 
 // SetAverageLossHours sets field value
-func (o *HoldingTime) SetAverageLossHours(v float64) {
+func (o *HoldingTime) SetAverageLossHours(v Decimal) {
 	o.AverageLossHours.Set(&v)
 }
 
 // GetAverageWinHours returns the AverageWinHours field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *HoldingTime) GetAverageWinHours() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *HoldingTime) GetAverageWinHours() Decimal {
 	if o == nil || o.AverageWinHours.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -118,7 +118,7 @@ func (o *HoldingTime) GetAverageWinHours() float64 {
 // GetAverageWinHoursOk returns a tuple with the AverageWinHours field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *HoldingTime) GetAverageWinHoursOk() (*float64, bool) {
+func (o *HoldingTime) GetAverageWinHoursOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -126,7 +126,7 @@ func (o *HoldingTime) GetAverageWinHoursOk() (*float64, bool) {
 }
 
 // SetAverageWinHours sets field value
-func (o *HoldingTime) SetAverageWinHours(v float64) {
+func (o *HoldingTime) SetAverageWinHours(v Decimal) {
 	o.AverageWinHours.Set(&v)
 }
 
@@ -155,10 +155,10 @@ func (o *HoldingTime) SetBuckets(v []HoldingBucket) {
 }
 
 // GetMedianHours returns the MedianHours field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *HoldingTime) GetMedianHours() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *HoldingTime) GetMedianHours() Decimal {
 	if o == nil || o.MedianHours.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -168,7 +168,7 @@ func (o *HoldingTime) GetMedianHours() float64 {
 // GetMedianHoursOk returns a tuple with the MedianHours field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *HoldingTime) GetMedianHoursOk() (*float64, bool) {
+func (o *HoldingTime) GetMedianHoursOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -176,7 +176,7 @@ func (o *HoldingTime) GetMedianHoursOk() (*float64, bool) {
 }
 
 // SetMedianHours sets field value
-func (o *HoldingTime) SetMedianHours(v float64) {
+func (o *HoldingTime) SetMedianHours(v Decimal) {
 	o.MedianHours.Set(&v)
 }
 

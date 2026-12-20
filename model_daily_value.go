@@ -24,7 +24,7 @@ type DailyValue struct {
 	Basis string `json:"basis"`
 	Date  string `json:"date"`
 	// Account value in the currency.
-	Value                float64 `json:"value"`
+	Value                Decimal `json:"value"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -34,7 +34,7 @@ type _DailyValue DailyValue
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDailyValue(basis string, date string, value float64) *DailyValue {
+func NewDailyValue(basis string, date string, value Decimal) *DailyValue {
 	this := DailyValue{}
 	this.Basis = basis
 	this.Date = date
@@ -99,9 +99,9 @@ func (o *DailyValue) SetDate(v string) {
 }
 
 // GetValue returns the Value field value
-func (o *DailyValue) GetValue() float64 {
+func (o *DailyValue) GetValue() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -110,7 +110,7 @@ func (o *DailyValue) GetValue() float64 {
 
 // GetValueOk returns a tuple with the Value field value
 // and a boolean to check if the value has been set.
-func (o *DailyValue) GetValueOk() (*float64, bool) {
+func (o *DailyValue) GetValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -118,7 +118,7 @@ func (o *DailyValue) GetValueOk() (*float64, bool) {
 }
 
 // SetValue sets field value
-func (o *DailyValue) SetValue(v float64) {
+func (o *DailyValue) SetValue(v Decimal) {
 	o.Value = v
 }
 

@@ -32,7 +32,7 @@ type AccountRealizedPnl struct {
 	FillsCoverageStart NullableString              `json:"fillsCoverageStart"`
 	Method             *string                     `json:"method,omitempty"`
 	NotComputed        []NotComputed               `json:"notComputed"`
-	RealizedPnl        NullableFloat64             `json:"realizedPnl,omitempty"`
+	RealizedPnl        NullableDecimal             `json:"realizedPnl,omitempty"`
 	// Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies.
 	RealizedPnlByCurrency   map[string]TotalvaluebycurrencyValue `json:"realizedPnlByCurrency,omitempty"`
 	ReconciledInstruments   int32                                `json:"reconciledInstruments"`
@@ -390,9 +390,9 @@ func (o *AccountRealizedPnl) SetNotComputed(v []NotComputed) {
 }
 
 // GetRealizedPnl returns the RealizedPnl field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *AccountRealizedPnl) GetRealizedPnl() float64 {
+func (o *AccountRealizedPnl) GetRealizedPnl() Decimal {
 	if o == nil || IsNil(o.RealizedPnl.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.RealizedPnl.Get()
@@ -401,7 +401,7 @@ func (o *AccountRealizedPnl) GetRealizedPnl() float64 {
 // GetRealizedPnlOk returns a tuple with the RealizedPnl field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *AccountRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
+func (o *AccountRealizedPnl) GetRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -417,8 +417,8 @@ func (o *AccountRealizedPnl) HasRealizedPnl() bool {
 	return false
 }
 
-// SetRealizedPnl gets a reference to the given NullableFloat64 and assigns it to the RealizedPnl field.
-func (o *AccountRealizedPnl) SetRealizedPnl(v float64) {
+// SetRealizedPnl gets a reference to the given NullableDecimal and assigns it to the RealizedPnl field.
+func (o *AccountRealizedPnl) SetRealizedPnl(v Decimal) {
 	o.RealizedPnl.Set(&v)
 }
 

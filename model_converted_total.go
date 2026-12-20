@@ -31,7 +31,7 @@ type ConvertedTotal struct {
 	RateDate             NullableString  `json:"rateDate"`
 	RateType             *string         `json:"rateType,omitempty"`
 	Source               *string         `json:"source,omitempty"`
-	Total                NullableFloat64 `json:"total"`
+	Total                NullableDecimal `json:"total"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -41,7 +41,7 @@ type _ConvertedTotal ConvertedTotal
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConvertedTotal(asOfDate NullableString, baseCurrency string, complete bool, lines []ConvertedLine, rateDate NullableString, total NullableFloat64) *ConvertedTotal {
+func NewConvertedTotal(asOfDate NullableString, baseCurrency string, complete bool, lines []ConvertedLine, rateDate NullableString, total NullableDecimal) *ConvertedTotal {
 	this := ConvertedTotal{}
 	this.AsOfDate = asOfDate
 	var attribution string = "Source: European Central Bank (euro foreign exchange reference rates)."
@@ -368,10 +368,10 @@ func (o *ConvertedTotal) SetSource(v string) {
 }
 
 // GetTotal returns the Total field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ConvertedTotal) GetTotal() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ConvertedTotal) GetTotal() Decimal {
 	if o == nil || o.Total.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -381,7 +381,7 @@ func (o *ConvertedTotal) GetTotal() float64 {
 // GetTotalOk returns a tuple with the Total field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ConvertedTotal) GetTotalOk() (*float64, bool) {
+func (o *ConvertedTotal) GetTotalOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -389,7 +389,7 @@ func (o *ConvertedTotal) GetTotalOk() (*float64, bool) {
 }
 
 // SetTotal sets field value
-func (o *ConvertedTotal) SetTotal(v float64) {
+func (o *ConvertedTotal) SetTotal(v Decimal) {
 	o.Total.Set(&v)
 }
 

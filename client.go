@@ -52,8 +52,6 @@ type APIClient struct {
 
 	AccountsAPI *AccountsAPIService
 
-	CompanyAPI *CompanyAPIService
-
 	IntegrationsAPI *IntegrationsAPIService
 
 	RealtimeAPI *RealtimeAPIService
@@ -85,7 +83,6 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	// API Services
 	c.AccountGrantsAPI = (*AccountGrantsAPIService)(&c.common)
 	c.AccountsAPI = (*AccountsAPIService)(&c.common)
-	c.CompanyAPI = (*CompanyAPIService)(&c.common)
 	c.IntegrationsAPI = (*IntegrationsAPIService)(&c.common)
 	c.RealtimeAPI = (*RealtimeAPIService)(&c.common)
 	c.SessionAPI = (*SessionAPIService)(&c.common)

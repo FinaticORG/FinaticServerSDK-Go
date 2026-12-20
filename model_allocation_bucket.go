@@ -28,9 +28,9 @@ type AllocationBucket struct {
 	// Positions in the slice.
 	Positions int32 `json:"positions"`
 	// Broker-reported value of the slice.
-	Value                float64         `json:"value"`
+	Value                Decimal         `json:"value"`
 	ValueSource          NullableString  `json:"valueSource,omitempty"`
-	Weight               NullableFloat64 `json:"weight"`
+	Weight               NullableDecimal `json:"weight"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -40,7 +40,7 @@ type _AllocationBucket AllocationBucket
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAllocationBucket(key string, positions int32, value float64, weight NullableFloat64) *AllocationBucket {
+func NewAllocationBucket(key string, positions int32, value Decimal, weight NullableDecimal) *AllocationBucket {
 	this := AllocationBucket{}
 	this.Key = key
 	this.Positions = positions
@@ -235,9 +235,9 @@ func (o *AllocationBucket) SetPositions(v int32) {
 }
 
 // GetValue returns the Value field value
-func (o *AllocationBucket) GetValue() float64 {
+func (o *AllocationBucket) GetValue() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -246,7 +246,7 @@ func (o *AllocationBucket) GetValue() float64 {
 
 // GetValueOk returns a tuple with the Value field value
 // and a boolean to check if the value has been set.
-func (o *AllocationBucket) GetValueOk() (*float64, bool) {
+func (o *AllocationBucket) GetValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -254,7 +254,7 @@ func (o *AllocationBucket) GetValueOk() (*float64, bool) {
 }
 
 // SetValue sets field value
-func (o *AllocationBucket) SetValue(v float64) {
+func (o *AllocationBucket) SetValue(v Decimal) {
 	o.Value = v
 }
 
@@ -302,10 +302,10 @@ func (o *AllocationBucket) UnsetValueSource() {
 }
 
 // GetWeight returns the Weight field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *AllocationBucket) GetWeight() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *AllocationBucket) GetWeight() Decimal {
 	if o == nil || o.Weight.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -315,7 +315,7 @@ func (o *AllocationBucket) GetWeight() float64 {
 // GetWeightOk returns a tuple with the Weight field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *AllocationBucket) GetWeightOk() (*float64, bool) {
+func (o *AllocationBucket) GetWeightOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -323,7 +323,7 @@ func (o *AllocationBucket) GetWeightOk() (*float64, bool) {
 }
 
 // SetWeight sets field value
-func (o *AllocationBucket) SetWeight(v float64) {
+func (o *AllocationBucket) SetWeight(v Decimal) {
 	o.Weight.Set(&v)
 }
 

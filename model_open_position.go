@@ -26,13 +26,13 @@ type OpenPosition struct {
 	AssetClass  NullableString `json:"assetClass"`
 	// Futures, forex and CFDs: value is exposure, not invested money.
 	Notional             bool            `json:"notional"`
-	Price                NullableFloat64 `json:"price"`
-	Quantity             NullableFloat64 `json:"quantity"`
+	Price                NullableDecimal `json:"price"`
+	Quantity             NullableDecimal `json:"quantity"`
 	Side                 NullableString  `json:"side"`
 	Symbol               string          `json:"symbol"`
-	UnrealizedPl         NullableFloat64 `json:"unrealizedPl"`
+	UnrealizedPl         NullableDecimal `json:"unrealizedPl"`
 	UnrealizedPlSource   NullableString  `json:"unrealizedPlSource"`
-	Value                NullableFloat64 `json:"value"`
+	Value                NullableDecimal `json:"value"`
 	ValueSource          NullableString  `json:"valueSource"`
 	AdditionalProperties map[string]interface{}
 }
@@ -43,7 +43,7 @@ type _OpenPosition OpenPosition
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewOpenPosition(accountId string, accountMode string, assetClass NullableString, notional bool, price NullableFloat64, quantity NullableFloat64, side NullableString, symbol string, unrealizedPl NullableFloat64, unrealizedPlSource NullableString, value NullableFloat64, valueSource NullableString) *OpenPosition {
+func NewOpenPosition(accountId string, accountMode string, assetClass NullableString, notional bool, price NullableDecimal, quantity NullableDecimal, side NullableString, symbol string, unrealizedPl NullableDecimal, unrealizedPlSource NullableString, value NullableDecimal, valueSource NullableString) *OpenPosition {
 	this := OpenPosition{}
 	this.AccountId = accountId
 	this.AccountMode = accountMode
@@ -167,10 +167,10 @@ func (o *OpenPosition) SetNotional(v bool) {
 }
 
 // GetPrice returns the Price field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *OpenPosition) GetPrice() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *OpenPosition) GetPrice() Decimal {
 	if o == nil || o.Price.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -180,7 +180,7 @@ func (o *OpenPosition) GetPrice() float64 {
 // GetPriceOk returns a tuple with the Price field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *OpenPosition) GetPriceOk() (*float64, bool) {
+func (o *OpenPosition) GetPriceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -188,15 +188,15 @@ func (o *OpenPosition) GetPriceOk() (*float64, bool) {
 }
 
 // SetPrice sets field value
-func (o *OpenPosition) SetPrice(v float64) {
+func (o *OpenPosition) SetPrice(v Decimal) {
 	o.Price.Set(&v)
 }
 
 // GetQuantity returns the Quantity field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *OpenPosition) GetQuantity() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *OpenPosition) GetQuantity() Decimal {
 	if o == nil || o.Quantity.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -206,7 +206,7 @@ func (o *OpenPosition) GetQuantity() float64 {
 // GetQuantityOk returns a tuple with the Quantity field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *OpenPosition) GetQuantityOk() (*float64, bool) {
+func (o *OpenPosition) GetQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -214,7 +214,7 @@ func (o *OpenPosition) GetQuantityOk() (*float64, bool) {
 }
 
 // SetQuantity sets field value
-func (o *OpenPosition) SetQuantity(v float64) {
+func (o *OpenPosition) SetQuantity(v Decimal) {
 	o.Quantity.Set(&v)
 }
 
@@ -269,10 +269,10 @@ func (o *OpenPosition) SetSymbol(v string) {
 }
 
 // GetUnrealizedPl returns the UnrealizedPl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *OpenPosition) GetUnrealizedPl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *OpenPosition) GetUnrealizedPl() Decimal {
 	if o == nil || o.UnrealizedPl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -282,7 +282,7 @@ func (o *OpenPosition) GetUnrealizedPl() float64 {
 // GetUnrealizedPlOk returns a tuple with the UnrealizedPl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *OpenPosition) GetUnrealizedPlOk() (*float64, bool) {
+func (o *OpenPosition) GetUnrealizedPlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -290,7 +290,7 @@ func (o *OpenPosition) GetUnrealizedPlOk() (*float64, bool) {
 }
 
 // SetUnrealizedPl sets field value
-func (o *OpenPosition) SetUnrealizedPl(v float64) {
+func (o *OpenPosition) SetUnrealizedPl(v Decimal) {
 	o.UnrealizedPl.Set(&v)
 }
 
@@ -321,10 +321,10 @@ func (o *OpenPosition) SetUnrealizedPlSource(v string) {
 }
 
 // GetValue returns the Value field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *OpenPosition) GetValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *OpenPosition) GetValue() Decimal {
 	if o == nil || o.Value.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -334,7 +334,7 @@ func (o *OpenPosition) GetValue() float64 {
 // GetValueOk returns a tuple with the Value field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *OpenPosition) GetValueOk() (*float64, bool) {
+func (o *OpenPosition) GetValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -342,7 +342,7 @@ func (o *OpenPosition) GetValueOk() (*float64, bool) {
 }
 
 // SetValue sets field value
-func (o *OpenPosition) SetValue(v float64) {
+func (o *OpenPosition) SetValue(v Decimal) {
 	o.Value.Set(&v)
 }
 

@@ -21,14 +21,14 @@ var _ MappedNullable = &SymbolBehavior{}
 // SymbolBehavior struct for SymbolBehavior
 type SymbolBehavior struct {
 	AssetClass           string          `json:"assetClass"`
-	AverageHoldingHours  NullableFloat64 `json:"averageHoldingHours"`
-	Fees                 float64         `json:"fees"`
-	GrossPnl             float64         `json:"grossPnl"`
+	AverageHoldingHours  NullableDecimal `json:"averageHoldingHours"`
+	Fees                 Decimal         `json:"fees"`
+	GrossPnl             Decimal         `json:"grossPnl"`
 	Losses               int32           `json:"losses"`
-	NetPnl               float64         `json:"netPnl"`
+	NetPnl               Decimal         `json:"netPnl"`
 	Symbol               string          `json:"symbol"`
 	Trades               int32           `json:"trades"`
-	WinRate              NullableFloat64 `json:"winRate"`
+	WinRate              NullableDecimal `json:"winRate"`
 	Wins                 int32           `json:"wins"`
 	AdditionalProperties map[string]interface{}
 }
@@ -39,7 +39,7 @@ type _SymbolBehavior SymbolBehavior
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSymbolBehavior(assetClass string, averageHoldingHours NullableFloat64, fees float64, grossPnl float64, losses int32, netPnl float64, symbol string, trades int32, winRate NullableFloat64, wins int32) *SymbolBehavior {
+func NewSymbolBehavior(assetClass string, averageHoldingHours NullableDecimal, fees Decimal, grossPnl Decimal, losses int32, netPnl Decimal, symbol string, trades int32, winRate NullableDecimal, wins int32) *SymbolBehavior {
 	this := SymbolBehavior{}
 	this.AssetClass = assetClass
 	this.AverageHoldingHours = averageHoldingHours
@@ -87,10 +87,10 @@ func (o *SymbolBehavior) SetAssetClass(v string) {
 }
 
 // GetAverageHoldingHours returns the AverageHoldingHours field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *SymbolBehavior) GetAverageHoldingHours() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *SymbolBehavior) GetAverageHoldingHours() Decimal {
 	if o == nil || o.AverageHoldingHours.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -100,7 +100,7 @@ func (o *SymbolBehavior) GetAverageHoldingHours() float64 {
 // GetAverageHoldingHoursOk returns a tuple with the AverageHoldingHours field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *SymbolBehavior) GetAverageHoldingHoursOk() (*float64, bool) {
+func (o *SymbolBehavior) GetAverageHoldingHoursOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -108,14 +108,14 @@ func (o *SymbolBehavior) GetAverageHoldingHoursOk() (*float64, bool) {
 }
 
 // SetAverageHoldingHours sets field value
-func (o *SymbolBehavior) SetAverageHoldingHours(v float64) {
+func (o *SymbolBehavior) SetAverageHoldingHours(v Decimal) {
 	o.AverageHoldingHours.Set(&v)
 }
 
 // GetFees returns the Fees field value
-func (o *SymbolBehavior) GetFees() float64 {
+func (o *SymbolBehavior) GetFees() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -124,7 +124,7 @@ func (o *SymbolBehavior) GetFees() float64 {
 
 // GetFeesOk returns a tuple with the Fees field value
 // and a boolean to check if the value has been set.
-func (o *SymbolBehavior) GetFeesOk() (*float64, bool) {
+func (o *SymbolBehavior) GetFeesOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -132,14 +132,14 @@ func (o *SymbolBehavior) GetFeesOk() (*float64, bool) {
 }
 
 // SetFees sets field value
-func (o *SymbolBehavior) SetFees(v float64) {
+func (o *SymbolBehavior) SetFees(v Decimal) {
 	o.Fees = v
 }
 
 // GetGrossPnl returns the GrossPnl field value
-func (o *SymbolBehavior) GetGrossPnl() float64 {
+func (o *SymbolBehavior) GetGrossPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -148,7 +148,7 @@ func (o *SymbolBehavior) GetGrossPnl() float64 {
 
 // GetGrossPnlOk returns a tuple with the GrossPnl field value
 // and a boolean to check if the value has been set.
-func (o *SymbolBehavior) GetGrossPnlOk() (*float64, bool) {
+func (o *SymbolBehavior) GetGrossPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -156,7 +156,7 @@ func (o *SymbolBehavior) GetGrossPnlOk() (*float64, bool) {
 }
 
 // SetGrossPnl sets field value
-func (o *SymbolBehavior) SetGrossPnl(v float64) {
+func (o *SymbolBehavior) SetGrossPnl(v Decimal) {
 	o.GrossPnl = v
 }
 
@@ -185,9 +185,9 @@ func (o *SymbolBehavior) SetLosses(v int32) {
 }
 
 // GetNetPnl returns the NetPnl field value
-func (o *SymbolBehavior) GetNetPnl() float64 {
+func (o *SymbolBehavior) GetNetPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -196,7 +196,7 @@ func (o *SymbolBehavior) GetNetPnl() float64 {
 
 // GetNetPnlOk returns a tuple with the NetPnl field value
 // and a boolean to check if the value has been set.
-func (o *SymbolBehavior) GetNetPnlOk() (*float64, bool) {
+func (o *SymbolBehavior) GetNetPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -204,7 +204,7 @@ func (o *SymbolBehavior) GetNetPnlOk() (*float64, bool) {
 }
 
 // SetNetPnl sets field value
-func (o *SymbolBehavior) SetNetPnl(v float64) {
+func (o *SymbolBehavior) SetNetPnl(v Decimal) {
 	o.NetPnl = v
 }
 
@@ -257,10 +257,10 @@ func (o *SymbolBehavior) SetTrades(v int32) {
 }
 
 // GetWinRate returns the WinRate field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *SymbolBehavior) GetWinRate() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *SymbolBehavior) GetWinRate() Decimal {
 	if o == nil || o.WinRate.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -270,7 +270,7 @@ func (o *SymbolBehavior) GetWinRate() float64 {
 // GetWinRateOk returns a tuple with the WinRate field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *SymbolBehavior) GetWinRateOk() (*float64, bool) {
+func (o *SymbolBehavior) GetWinRateOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -278,7 +278,7 @@ func (o *SymbolBehavior) GetWinRateOk() (*float64, bool) {
 }
 
 // SetWinRate sets field value
-func (o *SymbolBehavior) SetWinRate(v float64) {
+func (o *SymbolBehavior) SetWinRate(v Decimal) {
 	o.WinRate.Set(&v)
 }
 

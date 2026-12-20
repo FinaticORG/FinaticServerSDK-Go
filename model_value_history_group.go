@@ -26,7 +26,7 @@ type ValueHistoryGroup struct {
 	CoverageStart string   `json:"coverageStart"`
 	// Account id or user id, by groupBy.
 	Key                  string              `json:"key"`
-	LatestValue          NullableFloat64     `json:"latestValue"`
+	LatestValue          NullableDecimal     `json:"latestValue"`
 	Metrics              ValueHistoryMetrics `json:"metrics"`
 	AdditionalProperties map[string]interface{}
 }
@@ -37,7 +37,7 @@ type _ValueHistoryGroup ValueHistoryGroup
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewValueHistoryGroup(accountIds []string, coverageEnd string, coverageStart string, key string, latestValue NullableFloat64, metrics ValueHistoryMetrics) *ValueHistoryGroup {
+func NewValueHistoryGroup(accountIds []string, coverageEnd string, coverageStart string, key string, latestValue NullableDecimal, metrics ValueHistoryMetrics) *ValueHistoryGroup {
 	this := ValueHistoryGroup{}
 	this.AccountIds = accountIds
 	this.CoverageEnd = coverageEnd
@@ -153,10 +153,10 @@ func (o *ValueHistoryGroup) SetKey(v string) {
 }
 
 // GetLatestValue returns the LatestValue field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryGroup) GetLatestValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryGroup) GetLatestValue() Decimal {
 	if o == nil || o.LatestValue.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -166,7 +166,7 @@ func (o *ValueHistoryGroup) GetLatestValue() float64 {
 // GetLatestValueOk returns a tuple with the LatestValue field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryGroup) GetLatestValueOk() (*float64, bool) {
+func (o *ValueHistoryGroup) GetLatestValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -174,7 +174,7 @@ func (o *ValueHistoryGroup) GetLatestValueOk() (*float64, bool) {
 }
 
 // SetLatestValue sets field value
-func (o *ValueHistoryGroup) SetLatestValue(v float64) {
+func (o *ValueHistoryGroup) SetLatestValue(v Decimal) {
 	o.LatestValue.Set(&v)
 }
 

@@ -20,11 +20,11 @@ var _ MappedNullable = &ValueHistoryRisk{}
 
 // ValueHistoryRisk Risk on the time-weighted index (flows never count as losses).
 type ValueHistoryRisk struct {
-	CurrentDrawdown   NullableFloat64 `json:"currentDrawdown"`
-	MaxDrawdown       NullableFloat64 `json:"maxDrawdown"`
+	CurrentDrawdown   NullableDecimal `json:"currentDrawdown"`
+	MaxDrawdown       NullableDecimal `json:"maxDrawdown"`
 	MaxDrawdownPeak   NullableString  `json:"maxDrawdownPeak"`
 	MaxDrawdownTrough NullableString  `json:"maxDrawdownTrough"`
-	Volatility        NullableFloat64 `json:"volatility"`
+	Volatility        NullableDecimal `json:"volatility"`
 	// Returns between observed days behind the volatility.
 	VolatilityObservations int32 `json:"volatilityObservations"`
 	AdditionalProperties   map[string]interface{}
@@ -36,7 +36,7 @@ type _ValueHistoryRisk ValueHistoryRisk
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewValueHistoryRisk(currentDrawdown NullableFloat64, maxDrawdown NullableFloat64, maxDrawdownPeak NullableString, maxDrawdownTrough NullableString, volatility NullableFloat64, volatilityObservations int32) *ValueHistoryRisk {
+func NewValueHistoryRisk(currentDrawdown NullableDecimal, maxDrawdown NullableDecimal, maxDrawdownPeak NullableString, maxDrawdownTrough NullableString, volatility NullableDecimal, volatilityObservations int32) *ValueHistoryRisk {
 	this := ValueHistoryRisk{}
 	this.CurrentDrawdown = currentDrawdown
 	this.MaxDrawdown = maxDrawdown
@@ -56,10 +56,10 @@ func NewValueHistoryRiskWithDefaults() *ValueHistoryRisk {
 }
 
 // GetCurrentDrawdown returns the CurrentDrawdown field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryRisk) GetCurrentDrawdown() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryRisk) GetCurrentDrawdown() Decimal {
 	if o == nil || o.CurrentDrawdown.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -69,7 +69,7 @@ func (o *ValueHistoryRisk) GetCurrentDrawdown() float64 {
 // GetCurrentDrawdownOk returns a tuple with the CurrentDrawdown field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryRisk) GetCurrentDrawdownOk() (*float64, bool) {
+func (o *ValueHistoryRisk) GetCurrentDrawdownOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -77,15 +77,15 @@ func (o *ValueHistoryRisk) GetCurrentDrawdownOk() (*float64, bool) {
 }
 
 // SetCurrentDrawdown sets field value
-func (o *ValueHistoryRisk) SetCurrentDrawdown(v float64) {
+func (o *ValueHistoryRisk) SetCurrentDrawdown(v Decimal) {
 	o.CurrentDrawdown.Set(&v)
 }
 
 // GetMaxDrawdown returns the MaxDrawdown field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryRisk) GetMaxDrawdown() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryRisk) GetMaxDrawdown() Decimal {
 	if o == nil || o.MaxDrawdown.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -95,7 +95,7 @@ func (o *ValueHistoryRisk) GetMaxDrawdown() float64 {
 // GetMaxDrawdownOk returns a tuple with the MaxDrawdown field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryRisk) GetMaxDrawdownOk() (*float64, bool) {
+func (o *ValueHistoryRisk) GetMaxDrawdownOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -103,7 +103,7 @@ func (o *ValueHistoryRisk) GetMaxDrawdownOk() (*float64, bool) {
 }
 
 // SetMaxDrawdown sets field value
-func (o *ValueHistoryRisk) SetMaxDrawdown(v float64) {
+func (o *ValueHistoryRisk) SetMaxDrawdown(v Decimal) {
 	o.MaxDrawdown.Set(&v)
 }
 
@@ -160,10 +160,10 @@ func (o *ValueHistoryRisk) SetMaxDrawdownTrough(v string) {
 }
 
 // GetVolatility returns the Volatility field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *ValueHistoryRisk) GetVolatility() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *ValueHistoryRisk) GetVolatility() Decimal {
 	if o == nil || o.Volatility.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -173,7 +173,7 @@ func (o *ValueHistoryRisk) GetVolatility() float64 {
 // GetVolatilityOk returns a tuple with the Volatility field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ValueHistoryRisk) GetVolatilityOk() (*float64, bool) {
+func (o *ValueHistoryRisk) GetVolatilityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -181,7 +181,7 @@ func (o *ValueHistoryRisk) GetVolatilityOk() (*float64, bool) {
 }
 
 // SetVolatility sets field value
-func (o *ValueHistoryRisk) SetVolatility(v float64) {
+func (o *ValueHistoryRisk) SetVolatility(v Decimal) {
 	o.Volatility.Set(&v)
 }
 

@@ -26,7 +26,7 @@ type CurrencyAllocation struct {
 	ByBroker      []AllocationBucket `json:"byBroker"`
 	BySymbol      []AllocationBucket `json:"bySymbol"`
 	ByUser        []AllocationBucket `json:"byUser"`
-	Cash          NullableFloat64    `json:"cash"`
+	Cash          NullableDecimal    `json:"cash"`
 	Concentration Concentration      `json:"concentration"`
 	Currency      NullableString     `json:"currency"`
 	// Ids of the missing accounts.
@@ -36,7 +36,7 @@ type CurrencyAllocation struct {
 	// Futures, forex and CFD positions by symbol: broker-reported notional; weight is notional / totalValue (leverage). Not part of the value slices.
 	NotionalExposure []AllocationBucket `json:"notionalExposure"`
 	// Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.
-	ObservedTotalValue float64 `json:"observedTotalValue"`
+	ObservedTotalValue Decimal `json:"observedTotalValue"`
 	// Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
 	OpenPositions []OpenPosition `json:"openPositions,omitempty"`
 	// Open positions before the row cap.
@@ -44,9 +44,9 @@ type CurrencyAllocation struct {
 	// True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
 	Partial *bool `json:"partial,omitempty"`
 	// Sum of valued positions.
-	PositionsValue       float64         `json:"positionsValue"`
-	TotalValue           NullableFloat64 `json:"totalValue"`
-	UnattributedValue    NullableFloat64 `json:"unattributedValue"`
+	PositionsValue       Decimal         `json:"positionsValue"`
+	TotalValue           NullableDecimal `json:"totalValue"`
+	UnattributedValue    NullableDecimal `json:"unattributedValue"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -56,7 +56,7 @@ type _CurrencyAllocation CurrencyAllocation
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCurrencyAllocation(accounts int32, byAccount []AllocationBucket, byAssetClass []AllocationBucket, byBroker []AllocationBucket, bySymbol []AllocationBucket, byUser []AllocationBucket, cash NullableFloat64, concentration Concentration, currency NullableString, notionalExposure []AllocationBucket, observedTotalValue float64, positionsValue float64, totalValue NullableFloat64, unattributedValue NullableFloat64) *CurrencyAllocation {
+func NewCurrencyAllocation(accounts int32, byAccount []AllocationBucket, byAssetClass []AllocationBucket, byBroker []AllocationBucket, bySymbol []AllocationBucket, byUser []AllocationBucket, cash NullableDecimal, concentration Concentration, currency NullableString, notionalExposure []AllocationBucket, observedTotalValue Decimal, positionsValue Decimal, totalValue NullableDecimal, unattributedValue NullableDecimal) *CurrencyAllocation {
 	this := CurrencyAllocation{}
 	this.Accounts = accounts
 	this.ByAccount = byAccount
@@ -242,10 +242,10 @@ func (o *CurrencyAllocation) SetByUser(v []AllocationBucket) {
 }
 
 // GetCash returns the Cash field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyAllocation) GetCash() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyAllocation) GetCash() Decimal {
 	if o == nil || o.Cash.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -255,7 +255,7 @@ func (o *CurrencyAllocation) GetCash() float64 {
 // GetCashOk returns a tuple with the Cash field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyAllocation) GetCashOk() (*float64, bool) {
+func (o *CurrencyAllocation) GetCashOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -263,7 +263,7 @@ func (o *CurrencyAllocation) GetCashOk() (*float64, bool) {
 }
 
 // SetCash sets field value
-func (o *CurrencyAllocation) SetCash(v float64) {
+func (o *CurrencyAllocation) SetCash(v Decimal) {
 	o.Cash.Set(&v)
 }
 
@@ -406,9 +406,9 @@ func (o *CurrencyAllocation) SetNotionalExposure(v []AllocationBucket) {
 }
 
 // GetObservedTotalValue returns the ObservedTotalValue field value
-func (o *CurrencyAllocation) GetObservedTotalValue() float64 {
+func (o *CurrencyAllocation) GetObservedTotalValue() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -417,7 +417,7 @@ func (o *CurrencyAllocation) GetObservedTotalValue() float64 {
 
 // GetObservedTotalValueOk returns a tuple with the ObservedTotalValue field value
 // and a boolean to check if the value has been set.
-func (o *CurrencyAllocation) GetObservedTotalValueOk() (*float64, bool) {
+func (o *CurrencyAllocation) GetObservedTotalValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -425,7 +425,7 @@ func (o *CurrencyAllocation) GetObservedTotalValueOk() (*float64, bool) {
 }
 
 // SetObservedTotalValue sets field value
-func (o *CurrencyAllocation) SetObservedTotalValue(v float64) {
+func (o *CurrencyAllocation) SetObservedTotalValue(v Decimal) {
 	o.ObservedTotalValue = v
 }
 
@@ -526,9 +526,9 @@ func (o *CurrencyAllocation) SetPartial(v bool) {
 }
 
 // GetPositionsValue returns the PositionsValue field value
-func (o *CurrencyAllocation) GetPositionsValue() float64 {
+func (o *CurrencyAllocation) GetPositionsValue() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -537,7 +537,7 @@ func (o *CurrencyAllocation) GetPositionsValue() float64 {
 
 // GetPositionsValueOk returns a tuple with the PositionsValue field value
 // and a boolean to check if the value has been set.
-func (o *CurrencyAllocation) GetPositionsValueOk() (*float64, bool) {
+func (o *CurrencyAllocation) GetPositionsValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -545,15 +545,15 @@ func (o *CurrencyAllocation) GetPositionsValueOk() (*float64, bool) {
 }
 
 // SetPositionsValue sets field value
-func (o *CurrencyAllocation) SetPositionsValue(v float64) {
+func (o *CurrencyAllocation) SetPositionsValue(v Decimal) {
 	o.PositionsValue = v
 }
 
 // GetTotalValue returns the TotalValue field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyAllocation) GetTotalValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyAllocation) GetTotalValue() Decimal {
 	if o == nil || o.TotalValue.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -563,7 +563,7 @@ func (o *CurrencyAllocation) GetTotalValue() float64 {
 // GetTotalValueOk returns a tuple with the TotalValue field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyAllocation) GetTotalValueOk() (*float64, bool) {
+func (o *CurrencyAllocation) GetTotalValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -571,15 +571,15 @@ func (o *CurrencyAllocation) GetTotalValueOk() (*float64, bool) {
 }
 
 // SetTotalValue sets field value
-func (o *CurrencyAllocation) SetTotalValue(v float64) {
+func (o *CurrencyAllocation) SetTotalValue(v Decimal) {
 	o.TotalValue.Set(&v)
 }
 
 // GetUnattributedValue returns the UnattributedValue field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyAllocation) GetUnattributedValue() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyAllocation) GetUnattributedValue() Decimal {
 	if o == nil || o.UnattributedValue.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -589,7 +589,7 @@ func (o *CurrencyAllocation) GetUnattributedValue() float64 {
 // GetUnattributedValueOk returns a tuple with the UnattributedValue field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyAllocation) GetUnattributedValueOk() (*float64, bool) {
+func (o *CurrencyAllocation) GetUnattributedValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -597,7 +597,7 @@ func (o *CurrencyAllocation) GetUnattributedValueOk() (*float64, bool) {
 }
 
 // SetUnattributedValue sets field value
-func (o *CurrencyAllocation) SetUnattributedValue(v float64) {
+func (o *CurrencyAllocation) SetUnattributedValue(v Decimal) {
 	o.UnattributedValue.Set(&v)
 }
 

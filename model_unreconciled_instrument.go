@@ -22,16 +22,16 @@ var _ MappedNullable = &UnreconciledInstrument{}
 type UnreconciledInstrument struct {
 	AccountId       string          `json:"accountId"`
 	AssetClass      string          `json:"assetClass"`
-	BrokerCostBasis NullableFloat64 `json:"brokerCostBasis"`
+	BrokerCostBasis NullableDecimal `json:"brokerCostBasis"`
 	Currency        NullableString  `json:"currency"`
 	// Stored fills of the instrument.
 	Fills              int32           `json:"fills"`
-	FillsCostBasis     NullableFloat64 `json:"fillsCostBasis"`
-	FillsQuantity      NullableFloat64 `json:"fillsQuantity"`
+	FillsCostBasis     NullableDecimal `json:"fillsCostBasis"`
+	FillsQuantity      NullableDecimal `json:"fillsQuantity"`
 	FirstFillDate      NullableString  `json:"firstFillDate"`
-	HeldQuantity       NullableFloat64 `json:"heldQuantity"`
+	HeldQuantity       NullableDecimal `json:"heldQuantity"`
 	LastFillDate       NullableString  `json:"lastFillDate"`
-	PartialRealizedPnl NullableFloat64 `json:"partialRealizedPnl"`
+	PartialRealizedPnl NullableDecimal `json:"partialRealizedPnl"`
 	// quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&L is computed and this is NOT a mismatch with the broker's positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&L is not in any total and this is NOT a mismatch with the broker's positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
 	Reason               string `json:"reason"`
 	Symbol               string `json:"symbol"`
@@ -44,7 +44,7 @@ type _UnreconciledInstrument UnreconciledInstrument
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewUnreconciledInstrument(accountId string, assetClass string, brokerCostBasis NullableFloat64, currency NullableString, fills int32, fillsCostBasis NullableFloat64, fillsQuantity NullableFloat64, firstFillDate NullableString, heldQuantity NullableFloat64, lastFillDate NullableString, partialRealizedPnl NullableFloat64, reason string, symbol string) *UnreconciledInstrument {
+func NewUnreconciledInstrument(accountId string, assetClass string, brokerCostBasis NullableDecimal, currency NullableString, fills int32, fillsCostBasis NullableDecimal, fillsQuantity NullableDecimal, firstFillDate NullableString, heldQuantity NullableDecimal, lastFillDate NullableString, partialRealizedPnl NullableDecimal, reason string, symbol string) *UnreconciledInstrument {
 	this := UnreconciledInstrument{}
 	this.AccountId = accountId
 	this.AssetClass = assetClass
@@ -119,10 +119,10 @@ func (o *UnreconciledInstrument) SetAssetClass(v string) {
 }
 
 // GetBrokerCostBasis returns the BrokerCostBasis field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *UnreconciledInstrument) GetBrokerCostBasis() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *UnreconciledInstrument) GetBrokerCostBasis() Decimal {
 	if o == nil || o.BrokerCostBasis.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -132,7 +132,7 @@ func (o *UnreconciledInstrument) GetBrokerCostBasis() float64 {
 // GetBrokerCostBasisOk returns a tuple with the BrokerCostBasis field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *UnreconciledInstrument) GetBrokerCostBasisOk() (*float64, bool) {
+func (o *UnreconciledInstrument) GetBrokerCostBasisOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -140,7 +140,7 @@ func (o *UnreconciledInstrument) GetBrokerCostBasisOk() (*float64, bool) {
 }
 
 // SetBrokerCostBasis sets field value
-func (o *UnreconciledInstrument) SetBrokerCostBasis(v float64) {
+func (o *UnreconciledInstrument) SetBrokerCostBasis(v Decimal) {
 	o.BrokerCostBasis.Set(&v)
 }
 
@@ -195,10 +195,10 @@ func (o *UnreconciledInstrument) SetFills(v int32) {
 }
 
 // GetFillsCostBasis returns the FillsCostBasis field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *UnreconciledInstrument) GetFillsCostBasis() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *UnreconciledInstrument) GetFillsCostBasis() Decimal {
 	if o == nil || o.FillsCostBasis.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -208,7 +208,7 @@ func (o *UnreconciledInstrument) GetFillsCostBasis() float64 {
 // GetFillsCostBasisOk returns a tuple with the FillsCostBasis field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *UnreconciledInstrument) GetFillsCostBasisOk() (*float64, bool) {
+func (o *UnreconciledInstrument) GetFillsCostBasisOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -216,15 +216,15 @@ func (o *UnreconciledInstrument) GetFillsCostBasisOk() (*float64, bool) {
 }
 
 // SetFillsCostBasis sets field value
-func (o *UnreconciledInstrument) SetFillsCostBasis(v float64) {
+func (o *UnreconciledInstrument) SetFillsCostBasis(v Decimal) {
 	o.FillsCostBasis.Set(&v)
 }
 
 // GetFillsQuantity returns the FillsQuantity field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *UnreconciledInstrument) GetFillsQuantity() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *UnreconciledInstrument) GetFillsQuantity() Decimal {
 	if o == nil || o.FillsQuantity.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -234,7 +234,7 @@ func (o *UnreconciledInstrument) GetFillsQuantity() float64 {
 // GetFillsQuantityOk returns a tuple with the FillsQuantity field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *UnreconciledInstrument) GetFillsQuantityOk() (*float64, bool) {
+func (o *UnreconciledInstrument) GetFillsQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -242,7 +242,7 @@ func (o *UnreconciledInstrument) GetFillsQuantityOk() (*float64, bool) {
 }
 
 // SetFillsQuantity sets field value
-func (o *UnreconciledInstrument) SetFillsQuantity(v float64) {
+func (o *UnreconciledInstrument) SetFillsQuantity(v Decimal) {
 	o.FillsQuantity.Set(&v)
 }
 
@@ -273,10 +273,10 @@ func (o *UnreconciledInstrument) SetFirstFillDate(v string) {
 }
 
 // GetHeldQuantity returns the HeldQuantity field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *UnreconciledInstrument) GetHeldQuantity() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *UnreconciledInstrument) GetHeldQuantity() Decimal {
 	if o == nil || o.HeldQuantity.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -286,7 +286,7 @@ func (o *UnreconciledInstrument) GetHeldQuantity() float64 {
 // GetHeldQuantityOk returns a tuple with the HeldQuantity field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *UnreconciledInstrument) GetHeldQuantityOk() (*float64, bool) {
+func (o *UnreconciledInstrument) GetHeldQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -294,7 +294,7 @@ func (o *UnreconciledInstrument) GetHeldQuantityOk() (*float64, bool) {
 }
 
 // SetHeldQuantity sets field value
-func (o *UnreconciledInstrument) SetHeldQuantity(v float64) {
+func (o *UnreconciledInstrument) SetHeldQuantity(v Decimal) {
 	o.HeldQuantity.Set(&v)
 }
 
@@ -325,10 +325,10 @@ func (o *UnreconciledInstrument) SetLastFillDate(v string) {
 }
 
 // GetPartialRealizedPnl returns the PartialRealizedPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *UnreconciledInstrument) GetPartialRealizedPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *UnreconciledInstrument) GetPartialRealizedPnl() Decimal {
 	if o == nil || o.PartialRealizedPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -338,7 +338,7 @@ func (o *UnreconciledInstrument) GetPartialRealizedPnl() float64 {
 // GetPartialRealizedPnlOk returns a tuple with the PartialRealizedPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *UnreconciledInstrument) GetPartialRealizedPnlOk() (*float64, bool) {
+func (o *UnreconciledInstrument) GetPartialRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -346,7 +346,7 @@ func (o *UnreconciledInstrument) GetPartialRealizedPnlOk() (*float64, bool) {
 }
 
 // SetPartialRealizedPnl sets field value
-func (o *UnreconciledInstrument) SetPartialRealizedPnl(v float64) {
+func (o *UnreconciledInstrument) SetPartialRealizedPnl(v Decimal) {
 	o.PartialRealizedPnl.Set(&v)
 }
 

@@ -19,8 +19,8 @@ var _ MappedNullable = &SuccessPayloadListDictStrAny1{}
 
 // SuccessPayloadListDictStrAny1 struct for SuccessPayloadListDictStrAny1
 type SuccessPayloadListDictStrAny1 struct {
-	Data                 []FDXV1Balance         `json:"data,omitempty"`
-	Meta                 map[string]interface{} `json:"meta,omitempty"`
+	Data                 []FDXV1Balance   `json:"data,omitempty"`
+	Meta                 NullablePageMeta `json:"meta,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -77,36 +77,46 @@ func (o *SuccessPayloadListDictStrAny1) SetData(v []FDXV1Balance) {
 }
 
 // GetMeta returns the Meta field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *SuccessPayloadListDictStrAny1) GetMeta() map[string]interface{} {
-	if o == nil {
-		var ret map[string]interface{}
+func (o *SuccessPayloadListDictStrAny1) GetMeta() PageMeta {
+	if o == nil || IsNil(o.Meta.Get()) {
+		var ret PageMeta
 		return ret
 	}
-	return o.Meta
+	return *o.Meta.Get()
 }
 
 // GetMetaOk returns a tuple with the Meta field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *SuccessPayloadListDictStrAny1) GetMetaOk() (map[string]interface{}, bool) {
-	if o == nil || IsNil(o.Meta) {
-		return map[string]interface{}{}, false
+func (o *SuccessPayloadListDictStrAny1) GetMetaOk() (*PageMeta, bool) {
+	if o == nil {
+		return nil, false
 	}
-	return o.Meta, true
+	return o.Meta.Get(), o.Meta.IsSet()
 }
 
 // HasMeta returns a boolean if a field has been set.
 func (o *SuccessPayloadListDictStrAny1) HasMeta() bool {
-	if o != nil && !IsNil(o.Meta) {
+	if o != nil && o.Meta.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetMeta gets a reference to the given map[string]interface{} and assigns it to the Meta field.
-func (o *SuccessPayloadListDictStrAny1) SetMeta(v map[string]interface{}) {
-	o.Meta = v
+// SetMeta gets a reference to the given NullablePageMeta and assigns it to the Meta field.
+func (o *SuccessPayloadListDictStrAny1) SetMeta(v PageMeta) {
+	o.Meta.Set(&v)
+}
+
+// SetMetaNil sets the value for Meta to be an explicit nil
+func (o *SuccessPayloadListDictStrAny1) SetMetaNil() {
+	o.Meta.Set(nil)
+}
+
+// UnsetMeta ensures that no value is present for Meta, not even an explicit nil
+func (o *SuccessPayloadListDictStrAny1) UnsetMeta() {
+	o.Meta.Unset()
 }
 
 func (o SuccessPayloadListDictStrAny1) MarshalJSON() ([]byte, error) {
@@ -122,8 +132,8 @@ func (o SuccessPayloadListDictStrAny1) ToMap() (map[string]interface{}, error) {
 	if o.Data != nil {
 		toSerialize["data"] = o.Data
 	}
-	if o.Meta != nil {
-		toSerialize["meta"] = o.Meta
+	if o.Meta.IsSet() {
+		toSerialize["meta"] = o.Meta.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {

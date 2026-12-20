@@ -30,9 +30,9 @@ type FeeSummary struct {
 	LedgerFeesOtherCurrency int32 `json:"ledgerFeesOtherCurrency"`
 	// Linked FEE rows with an ambiguous sign; not applied.
 	LedgerFeesUnclassified int32           `json:"ledgerFeesUnclassified"`
-	PerTrade               NullableFloat64 `json:"perTrade"`
-	PercentOfGrossPnl      NullableFloat64 `json:"percentOfGrossPnl"`
-	Total                  NullableFloat64 `json:"total"`
+	PerTrade               NullableDecimal `json:"perTrade"`
+	PercentOfGrossPnl      NullableDecimal `json:"percentOfGrossPnl"`
+	Total                  NullableDecimal `json:"total"`
 	AdditionalProperties   map[string]interface{}
 }
 
@@ -42,7 +42,7 @@ type _FeeSummary FeeSummary
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFeeSummary(feesComplete bool, ledgerFeesApplied int32, ledgerFeesAvailable bool, ledgerFeesOtherCurrency int32, ledgerFeesUnclassified int32, perTrade NullableFloat64, percentOfGrossPnl NullableFloat64, total NullableFloat64) *FeeSummary {
+func NewFeeSummary(feesComplete bool, ledgerFeesApplied int32, ledgerFeesAvailable bool, ledgerFeesOtherCurrency int32, ledgerFeesUnclassified int32, perTrade NullableDecimal, percentOfGrossPnl NullableDecimal, total NullableDecimal) *FeeSummary {
 	this := FeeSummary{}
 	this.FeesComplete = feesComplete
 	this.LedgerFeesApplied = ledgerFeesApplied
@@ -184,10 +184,10 @@ func (o *FeeSummary) SetLedgerFeesUnclassified(v int32) {
 }
 
 // GetPerTrade returns the PerTrade field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *FeeSummary) GetPerTrade() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *FeeSummary) GetPerTrade() Decimal {
 	if o == nil || o.PerTrade.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -197,7 +197,7 @@ func (o *FeeSummary) GetPerTrade() float64 {
 // GetPerTradeOk returns a tuple with the PerTrade field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FeeSummary) GetPerTradeOk() (*float64, bool) {
+func (o *FeeSummary) GetPerTradeOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -205,15 +205,15 @@ func (o *FeeSummary) GetPerTradeOk() (*float64, bool) {
 }
 
 // SetPerTrade sets field value
-func (o *FeeSummary) SetPerTrade(v float64) {
+func (o *FeeSummary) SetPerTrade(v Decimal) {
 	o.PerTrade.Set(&v)
 }
 
 // GetPercentOfGrossPnl returns the PercentOfGrossPnl field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *FeeSummary) GetPercentOfGrossPnl() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *FeeSummary) GetPercentOfGrossPnl() Decimal {
 	if o == nil || o.PercentOfGrossPnl.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -223,7 +223,7 @@ func (o *FeeSummary) GetPercentOfGrossPnl() float64 {
 // GetPercentOfGrossPnlOk returns a tuple with the PercentOfGrossPnl field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FeeSummary) GetPercentOfGrossPnlOk() (*float64, bool) {
+func (o *FeeSummary) GetPercentOfGrossPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -231,15 +231,15 @@ func (o *FeeSummary) GetPercentOfGrossPnlOk() (*float64, bool) {
 }
 
 // SetPercentOfGrossPnl sets field value
-func (o *FeeSummary) SetPercentOfGrossPnl(v float64) {
+func (o *FeeSummary) SetPercentOfGrossPnl(v Decimal) {
 	o.PercentOfGrossPnl.Set(&v)
 }
 
 // GetTotal returns the Total field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *FeeSummary) GetTotal() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *FeeSummary) GetTotal() Decimal {
 	if o == nil || o.Total.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -249,7 +249,7 @@ func (o *FeeSummary) GetTotal() float64 {
 // GetTotalOk returns a tuple with the Total field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FeeSummary) GetTotalOk() (*float64, bool) {
+func (o *FeeSummary) GetTotalOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -257,7 +257,7 @@ func (o *FeeSummary) GetTotalOk() (*float64, bool) {
 }
 
 // SetTotal sets field value
-func (o *FeeSummary) SetTotal(v float64) {
+func (o *FeeSummary) SetTotal(v Decimal) {
 	o.Total.Set(&v)
 }
 

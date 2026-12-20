@@ -25,7 +25,7 @@ type FDXBrokerOrder struct {
 	AccountId         string          `json:"accountId"`
 	BrokerOrderId     NullableString  `json:"brokerOrderId,omitempty"`
 	ClientOrderId     NullableString  `json:"clientOrderId,omitempty"`
-	Commission        NullableFloat64 `json:"commission,omitempty"`
+	Commission        NullableDecimal `json:"commission,omitempty"`
 	ConnectionId      NullableString  `json:"connectionId,omitempty"`
 	InternalAccountId NullableString  `json:"internalAccountId,omitempty"`
 	// Multi-leg orders
@@ -179,9 +179,9 @@ func (o *FDXBrokerOrder) UnsetClientOrderId() {
 }
 
 // GetCommission returns the Commission field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrder) GetCommission() float64 {
+func (o *FDXBrokerOrder) GetCommission() Decimal {
 	if o == nil || IsNil(o.Commission.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.Commission.Get()
@@ -190,7 +190,7 @@ func (o *FDXBrokerOrder) GetCommission() float64 {
 // GetCommissionOk returns a tuple with the Commission field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrder) GetCommissionOk() (*float64, bool) {
+func (o *FDXBrokerOrder) GetCommissionOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -206,8 +206,8 @@ func (o *FDXBrokerOrder) HasCommission() bool {
 	return false
 }
 
-// SetCommission gets a reference to the given NullableFloat64 and assigns it to the Commission field.
-func (o *FDXBrokerOrder) SetCommission(v float64) {
+// SetCommission gets a reference to the given NullableDecimal and assigns it to the Commission field.
+func (o *FDXBrokerOrder) SetCommission(v Decimal) {
 	o.Commission.Set(&v)
 }
 

@@ -29,7 +29,7 @@ type AccountAllocation struct {
 	OutOfDateAccounts []OutOfDateAccount `json:"outOfDateAccounts,omitempty"`
 	Scope             string             `json:"scope"`
 	TotalCurrency     NullableString     `json:"totalCurrency,omitempty"`
-	TotalValue        NullableFloat64    `json:"totalValue,omitempty"`
+	TotalValue        NullableDecimal    `json:"totalValue,omitempty"`
 	// Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.
 	TotalValueByCurrency map[string]TotalvaluebycurrencyValue `json:"totalValueByCurrency,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -275,9 +275,9 @@ func (o *AccountAllocation) UnsetTotalCurrency() {
 }
 
 // GetTotalValue returns the TotalValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *AccountAllocation) GetTotalValue() float64 {
+func (o *AccountAllocation) GetTotalValue() Decimal {
 	if o == nil || IsNil(o.TotalValue.Get()) {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 	return *o.TotalValue.Get()
@@ -286,7 +286,7 @@ func (o *AccountAllocation) GetTotalValue() float64 {
 // GetTotalValueOk returns a tuple with the TotalValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *AccountAllocation) GetTotalValueOk() (*float64, bool) {
+func (o *AccountAllocation) GetTotalValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -302,8 +302,8 @@ func (o *AccountAllocation) HasTotalValue() bool {
 	return false
 }
 
-// SetTotalValue gets a reference to the given NullableFloat64 and assigns it to the TotalValue field.
-func (o *AccountAllocation) SetTotalValue(v float64) {
+// SetTotalValue gets a reference to the given NullableDecimal and assigns it to the TotalValue field.
+func (o *AccountAllocation) SetTotalValue(v Decimal) {
 	o.TotalValue.Set(&v)
 }
 

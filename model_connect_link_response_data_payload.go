@@ -14,39 +14,39 @@ import (
 	"encoding/json"
 )
 
-// checks if the MtIngestHostStatusPayload type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &MtIngestHostStatusPayload{}
+// checks if the ConnectLinkResponseDataPayload type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ConnectLinkResponseDataPayload{}
 
-// MtIngestHostStatusPayload struct for MtIngestHostStatusPayload
-type MtIngestHostStatusPayload struct {
-	Data                 NullableMtIngestHostStatus `json:"data,omitempty"`
-	Meta                 map[string]interface{}     `json:"meta,omitempty"`
+// ConnectLinkResponseDataPayload struct for ConnectLinkResponseDataPayload
+type ConnectLinkResponseDataPayload struct {
+	Data                 NullableConnectLinkResponseData `json:"data,omitempty"`
+	Meta                 map[string]interface{}          `json:"meta,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
-type _MtIngestHostStatusPayload MtIngestHostStatusPayload
+type _ConnectLinkResponseDataPayload ConnectLinkResponseDataPayload
 
-// NewMtIngestHostStatusPayload instantiates a new MtIngestHostStatusPayload object
+// NewConnectLinkResponseDataPayload instantiates a new ConnectLinkResponseDataPayload object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewMtIngestHostStatusPayload() *MtIngestHostStatusPayload {
-	this := MtIngestHostStatusPayload{}
+func NewConnectLinkResponseDataPayload() *ConnectLinkResponseDataPayload {
+	this := ConnectLinkResponseDataPayload{}
 	return &this
 }
 
-// NewMtIngestHostStatusPayloadWithDefaults instantiates a new MtIngestHostStatusPayload object
+// NewConnectLinkResponseDataPayloadWithDefaults instantiates a new ConnectLinkResponseDataPayload object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewMtIngestHostStatusPayloadWithDefaults() *MtIngestHostStatusPayload {
-	this := MtIngestHostStatusPayload{}
+func NewConnectLinkResponseDataPayloadWithDefaults() *ConnectLinkResponseDataPayload {
+	this := ConnectLinkResponseDataPayload{}
 	return &this
 }
 
 // GetData returns the Data field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *MtIngestHostStatusPayload) GetData() MtIngestHostStatus {
+func (o *ConnectLinkResponseDataPayload) GetData() ConnectLinkResponseData {
 	if o == nil || IsNil(o.Data.Get()) {
-		var ret MtIngestHostStatus
+		var ret ConnectLinkResponseData
 		return ret
 	}
 	return *o.Data.Get()
@@ -55,7 +55,7 @@ func (o *MtIngestHostStatusPayload) GetData() MtIngestHostStatus {
 // GetDataOk returns a tuple with the Data field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *MtIngestHostStatusPayload) GetDataOk() (*MtIngestHostStatus, bool) {
+func (o *ConnectLinkResponseDataPayload) GetDataOk() (*ConnectLinkResponseData, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -63,7 +63,7 @@ func (o *MtIngestHostStatusPayload) GetDataOk() (*MtIngestHostStatus, bool) {
 }
 
 // HasData returns a boolean if a field has been set.
-func (o *MtIngestHostStatusPayload) HasData() bool {
+func (o *ConnectLinkResponseDataPayload) HasData() bool {
 	if o != nil && o.Data.IsSet() {
 		return true
 	}
@@ -71,23 +71,23 @@ func (o *MtIngestHostStatusPayload) HasData() bool {
 	return false
 }
 
-// SetData gets a reference to the given NullableMtIngestHostStatus and assigns it to the Data field.
-func (o *MtIngestHostStatusPayload) SetData(v MtIngestHostStatus) {
+// SetData gets a reference to the given NullableConnectLinkResponseData and assigns it to the Data field.
+func (o *ConnectLinkResponseDataPayload) SetData(v ConnectLinkResponseData) {
 	o.Data.Set(&v)
 }
 
 // SetDataNil sets the value for Data to be an explicit nil
-func (o *MtIngestHostStatusPayload) SetDataNil() {
+func (o *ConnectLinkResponseDataPayload) SetDataNil() {
 	o.Data.Set(nil)
 }
 
 // UnsetData ensures that no value is present for Data, not even an explicit nil
-func (o *MtIngestHostStatusPayload) UnsetData() {
+func (o *ConnectLinkResponseDataPayload) UnsetData() {
 	o.Data.Unset()
 }
 
 // GetMeta returns the Meta field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *MtIngestHostStatusPayload) GetMeta() map[string]interface{} {
+func (o *ConnectLinkResponseDataPayload) GetMeta() map[string]interface{} {
 	if o == nil {
 		var ret map[string]interface{}
 		return ret
@@ -98,7 +98,7 @@ func (o *MtIngestHostStatusPayload) GetMeta() map[string]interface{} {
 // GetMetaOk returns a tuple with the Meta field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *MtIngestHostStatusPayload) GetMetaOk() (map[string]interface{}, bool) {
+func (o *ConnectLinkResponseDataPayload) GetMetaOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Meta) {
 		return map[string]interface{}{}, false
 	}
@@ -106,7 +106,7 @@ func (o *MtIngestHostStatusPayload) GetMetaOk() (map[string]interface{}, bool) {
 }
 
 // HasMeta returns a boolean if a field has been set.
-func (o *MtIngestHostStatusPayload) HasMeta() bool {
+func (o *ConnectLinkResponseDataPayload) HasMeta() bool {
 	if o != nil && !IsNil(o.Meta) {
 		return true
 	}
@@ -115,11 +115,11 @@ func (o *MtIngestHostStatusPayload) HasMeta() bool {
 }
 
 // SetMeta gets a reference to the given map[string]interface{} and assigns it to the Meta field.
-func (o *MtIngestHostStatusPayload) SetMeta(v map[string]interface{}) {
+func (o *ConnectLinkResponseDataPayload) SetMeta(v map[string]interface{}) {
 	o.Meta = v
 }
 
-func (o MtIngestHostStatusPayload) MarshalJSON() ([]byte, error) {
+func (o ConnectLinkResponseDataPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -127,7 +127,7 @@ func (o MtIngestHostStatusPayload) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o MtIngestHostStatusPayload) ToMap() (map[string]interface{}, error) {
+func (o ConnectLinkResponseDataPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if o.Data.IsSet() {
 		toSerialize["data"] = o.Data.Get()
@@ -143,16 +143,16 @@ func (o MtIngestHostStatusPayload) ToMap() (map[string]interface{}, error) {
 	return toSerialize, nil
 }
 
-func (o *MtIngestHostStatusPayload) UnmarshalJSON(data []byte) (err error) {
-	varMtIngestHostStatusPayload := _MtIngestHostStatusPayload{}
+func (o *ConnectLinkResponseDataPayload) UnmarshalJSON(data []byte) (err error) {
+	varConnectLinkResponseDataPayload := _ConnectLinkResponseDataPayload{}
 
-	err = json.Unmarshal(data, &varMtIngestHostStatusPayload)
+	err = json.Unmarshal(data, &varConnectLinkResponseDataPayload)
 
 	if err != nil {
 		return err
 	}
 
-	*o = MtIngestHostStatusPayload(varMtIngestHostStatusPayload)
+	*o = ConnectLinkResponseDataPayload(varConnectLinkResponseDataPayload)
 
 	additionalProperties := make(map[string]interface{})
 
@@ -165,38 +165,38 @@ func (o *MtIngestHostStatusPayload) UnmarshalJSON(data []byte) (err error) {
 	return err
 }
 
-type NullableMtIngestHostStatusPayload struct {
-	value *MtIngestHostStatusPayload
+type NullableConnectLinkResponseDataPayload struct {
+	value *ConnectLinkResponseDataPayload
 	isSet bool
 }
 
-func (v NullableMtIngestHostStatusPayload) Get() *MtIngestHostStatusPayload {
+func (v NullableConnectLinkResponseDataPayload) Get() *ConnectLinkResponseDataPayload {
 	return v.value
 }
 
-func (v *NullableMtIngestHostStatusPayload) Set(val *MtIngestHostStatusPayload) {
+func (v *NullableConnectLinkResponseDataPayload) Set(val *ConnectLinkResponseDataPayload) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableMtIngestHostStatusPayload) IsSet() bool {
+func (v NullableConnectLinkResponseDataPayload) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableMtIngestHostStatusPayload) Unset() {
+func (v *NullableConnectLinkResponseDataPayload) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableMtIngestHostStatusPayload(val *MtIngestHostStatusPayload) *NullableMtIngestHostStatusPayload {
-	return &NullableMtIngestHostStatusPayload{value: val, isSet: true}
+func NewNullableConnectLinkResponseDataPayload(val *ConnectLinkResponseDataPayload) *NullableConnectLinkResponseDataPayload {
+	return &NullableConnectLinkResponseDataPayload{value: val, isSet: true}
 }
 
-func (v NullableMtIngestHostStatusPayload) MarshalJSON() ([]byte, error) {
+func (v NullableConnectLinkResponseDataPayload) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableMtIngestHostStatusPayload) UnmarshalJSON(src []byte) error {
+func (v *NullableConnectLinkResponseDataPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

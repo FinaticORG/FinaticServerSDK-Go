@@ -4,6 +4,7 @@ package finatic
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"iter"
 	"net/http"
@@ -14,6 +15,18 @@ import (
 type Page[T any] struct {
 	Rows []T
 	Meta map[string]interface{}
+}
+
+// MetaOf turns the typed meta of a generated list response (success.meta) into
+// the map a Page carries.
+func MetaOf(meta NullablePageMeta) map[string]interface{} {
+	out := map[string]interface{}{}
+	if m := meta.Get(); m != nil {
+		if raw, err := json.Marshal(m); err == nil {
+			_ = json.Unmarshal(raw, &out)
+		}
+	}
+	return out
 }
 
 // Cursor is where to resume. Token is set after a page that returned
@@ -41,7 +54,7 @@ type Cursor struct {
 //			return finatic.Page[finatic.FDXBrokerOrder]{}, finatic.AsAPIError(err, httpResp)
 //		}
 //		s := resp.GetSuccess()
-//		return finatic.Page[finatic.FDXBrokerOrder]{Rows: s.Data, Meta: s.Meta}, nil
+//		return finatic.Page[finatic.FDXBrokerOrder]{Rows: s.Data, Meta: finatic.MetaOf(s.Meta)}, nil
 //	})
 func Paginate[T any](fetch func(cursor Cursor) (Page[T], error)) iter.Seq2[T, error] {
 	return func(yield func(T, error) bool) {
@@ -108,7 +121,7 @@ func (c *Client) IterateOrders(ctx context.Context, accountID string, limit int3
 			return Page[FDXBrokerOrder]{}, listError("orders", resp.GetError(), resp.GetTraceId(), httpResp, err)
 		}
 		s := resp.GetSuccess()
-		return Page[FDXBrokerOrder]{Rows: s.Data, Meta: s.Meta}, nil
+		return Page[FDXBrokerOrder]{Rows: s.Data, Meta: MetaOf(s.Meta)}, nil
 	})
 }
 
@@ -127,7 +140,7 @@ func (c *Client) IteratePositions(ctx context.Context, accountID string, limit i
 			return Page[FDXBrokerPosition]{}, listError("positions", resp.GetError(), resp.GetTraceId(), httpResp, err)
 		}
 		s := resp.GetSuccess()
-		return Page[FDXBrokerPosition]{Rows: s.Data, Meta: s.Meta}, nil
+		return Page[FDXBrokerPosition]{Rows: s.Data, Meta: MetaOf(s.Meta)}, nil
 	})
 }
 
@@ -146,7 +159,7 @@ func (c *Client) IterateBalances(ctx context.Context, accountID string, limit in
 			return Page[FDXV1Balance]{}, listError("balances", resp.GetError(), resp.GetTraceId(), httpResp, err)
 		}
 		s := resp.GetSuccess()
-		return Page[FDXV1Balance]{Rows: s.Data, Meta: s.Meta}, nil
+		return Page[FDXV1Balance]{Rows: s.Data, Meta: MetaOf(s.Meta)}, nil
 	})
 }
 
@@ -165,22 +178,7 @@ func (c *Client) IterateTransactions(ctx context.Context, accountID string, limi
 			return Page[FDXV1Transaction]{}, listError("transactions", resp.GetError(), resp.GetTraceId(), httpResp, err)
 		}
 		s := resp.GetSuccess()
-		return Page[FDXV1Transaction]{Rows: s.Data, Meta: s.Meta}, nil
-	})
-}
-
-// IterateAccountResource yields every row of an account resource
-// (GET /api/v1/accounts/{accountId}/{resource}).
-func (c *Client) IterateAccountResource(ctx context.Context, accountID, resource string, limit int32) iter.Seq2[map[string]interface{}, error] {
-	return Paginate(func(cur Cursor) (Page[map[string]interface{}], error) {
-		req := c.API.AccountsAPI.GetAccountResource(c.Context(ctx), accountID, resource)
-		if limit > 0 {
-			req = req.Limit(limit)
-		}
-		if cur.Token != "" {
-			req = req.PageToken(cur.Token)
-		}
-		return objectPage(resource, req.Execute)
+		return Page[FDXV1Transaction]{Rows: s.Data, Meta: MetaOf(s.Meta)}, nil
 	})
 }
 
@@ -200,15 +198,6 @@ func (c *Client) IterateOrderFills(ctx context.Context, accountID, orderID strin
 			return Page[FDXBrokerOrderFill]{}, listError("fills", resp.GetError(), resp.GetTraceId(), httpResp, err)
 		}
 		s := resp.GetSuccess()
-		return Page[FDXBrokerOrderFill]{Rows: s.Data, Meta: s.Meta}, nil
+		return Page[FDXBrokerOrderFill]{Rows: s.Data, Meta: MetaOf(s.Meta)}, nil
 	})
-}
-
-func objectPage(what string, execute func() (*ObjectListEnvelope, *http.Response, error)) (Page[map[string]interface{}], error) {
-	resp, httpResp, err := execute()
-	if err != nil || resp.Error != nil {
-		return Page[map[string]interface{}]{}, listError(what, resp.GetError(), resp.GetTraceId(), httpResp, err)
-	}
-	s := resp.GetSuccess()
-	return Page[map[string]interface{}]{Rows: s.Data, Meta: s.Meta}, nil
 }

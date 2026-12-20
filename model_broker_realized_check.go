@@ -25,11 +25,11 @@ type BrokerRealizedCheck struct {
 	// When the broker reported the figure.
 	AsOf time.Time `json:"asOf"`
 	// Realized P&L reported by the broker, net of commissions.
-	BrokerRealizedPnl float64 `json:"brokerRealizedPnl"`
+	BrokerRealizedPnl Decimal `json:"brokerRealizedPnl"`
 	// Our fills' P&L for the same window, net of known fees.
-	ComputedRealizedPnl float64 `json:"computedRealizedPnl"`
+	ComputedRealizedPnl Decimal `json:"computedRealizedPnl"`
 	// computedRealizedPnl minus brokerRealizedPnl.
-	Difference float64 `json:"difference"`
+	Difference Decimal `json:"difference"`
 	// Fills in the window whose commission we do not hold; their P&L is before fees.
 	FillsWithoutFee int32 `json:"fillsWithoutFee"`
 	// agrees: within 1 or 1%. agrees_before_missing_fees: ours is higher by no more than the fees of the fills without a stored commission. differs: fills are likely missing (or extra); the totals are not sufficient.
@@ -45,7 +45,7 @@ type _BrokerRealizedCheck BrokerRealizedCheck
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewBrokerRealizedCheck(accountId string, asOf time.Time, brokerRealizedPnl float64, computedRealizedPnl float64, difference float64, fillsWithoutFee int32, status string, window string) *BrokerRealizedCheck {
+func NewBrokerRealizedCheck(accountId string, asOf time.Time, brokerRealizedPnl Decimal, computedRealizedPnl Decimal, difference Decimal, fillsWithoutFee int32, status string, window string) *BrokerRealizedCheck {
 	this := BrokerRealizedCheck{}
 	this.AccountId = accountId
 	this.AsOf = asOf
@@ -115,9 +115,9 @@ func (o *BrokerRealizedCheck) SetAsOf(v time.Time) {
 }
 
 // GetBrokerRealizedPnl returns the BrokerRealizedPnl field value
-func (o *BrokerRealizedCheck) GetBrokerRealizedPnl() float64 {
+func (o *BrokerRealizedCheck) GetBrokerRealizedPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -126,7 +126,7 @@ func (o *BrokerRealizedCheck) GetBrokerRealizedPnl() float64 {
 
 // GetBrokerRealizedPnlOk returns a tuple with the BrokerRealizedPnl field value
 // and a boolean to check if the value has been set.
-func (o *BrokerRealizedCheck) GetBrokerRealizedPnlOk() (*float64, bool) {
+func (o *BrokerRealizedCheck) GetBrokerRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -134,14 +134,14 @@ func (o *BrokerRealizedCheck) GetBrokerRealizedPnlOk() (*float64, bool) {
 }
 
 // SetBrokerRealizedPnl sets field value
-func (o *BrokerRealizedCheck) SetBrokerRealizedPnl(v float64) {
+func (o *BrokerRealizedCheck) SetBrokerRealizedPnl(v Decimal) {
 	o.BrokerRealizedPnl = v
 }
 
 // GetComputedRealizedPnl returns the ComputedRealizedPnl field value
-func (o *BrokerRealizedCheck) GetComputedRealizedPnl() float64 {
+func (o *BrokerRealizedCheck) GetComputedRealizedPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -150,7 +150,7 @@ func (o *BrokerRealizedCheck) GetComputedRealizedPnl() float64 {
 
 // GetComputedRealizedPnlOk returns a tuple with the ComputedRealizedPnl field value
 // and a boolean to check if the value has been set.
-func (o *BrokerRealizedCheck) GetComputedRealizedPnlOk() (*float64, bool) {
+func (o *BrokerRealizedCheck) GetComputedRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -158,14 +158,14 @@ func (o *BrokerRealizedCheck) GetComputedRealizedPnlOk() (*float64, bool) {
 }
 
 // SetComputedRealizedPnl sets field value
-func (o *BrokerRealizedCheck) SetComputedRealizedPnl(v float64) {
+func (o *BrokerRealizedCheck) SetComputedRealizedPnl(v Decimal) {
 	o.ComputedRealizedPnl = v
 }
 
 // GetDifference returns the Difference field value
-func (o *BrokerRealizedCheck) GetDifference() float64 {
+func (o *BrokerRealizedCheck) GetDifference() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -174,7 +174,7 @@ func (o *BrokerRealizedCheck) GetDifference() float64 {
 
 // GetDifferenceOk returns a tuple with the Difference field value
 // and a boolean to check if the value has been set.
-func (o *BrokerRealizedCheck) GetDifferenceOk() (*float64, bool) {
+func (o *BrokerRealizedCheck) GetDifferenceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -182,7 +182,7 @@ func (o *BrokerRealizedCheck) GetDifferenceOk() (*float64, bool) {
 }
 
 // SetDifference sets field value
-func (o *BrokerRealizedCheck) SetDifference(v float64) {
+func (o *BrokerRealizedCheck) SetDifference(v Decimal) {
 	o.Difference = v
 }
 

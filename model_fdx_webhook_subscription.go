@@ -26,6 +26,10 @@ type FDXWebhookSubscription struct {
 	Environment          *string        `json:"environment,omitempty"`
 	EventTypes           []string       `json:"eventTypes,omitempty"`
 	Id                   string         `json:"id"`
+	PausedAt             NullableTime   `json:"pausedAt,omitempty"`
+	PausedReason         NullableString `json:"pausedReason,omitempty"`
+	Secret               NullableString `json:"secret,omitempty"`
+	SecretRotatedAt      NullableTime   `json:"secretRotatedAt,omitempty"`
 	Status               *string        `json:"status,omitempty"`
 	UpdatedAt            NullableTime   `json:"updatedAt,omitempty"`
 	Url                  string         `json:"url"`
@@ -235,6 +239,178 @@ func (o *FDXWebhookSubscription) SetId(v string) {
 	o.Id = v
 }
 
+// GetPausedAt returns the PausedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FDXWebhookSubscription) GetPausedAt() time.Time {
+	if o == nil || IsNil(o.PausedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.PausedAt.Get()
+}
+
+// GetPausedAtOk returns a tuple with the PausedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FDXWebhookSubscription) GetPausedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PausedAt.Get(), o.PausedAt.IsSet()
+}
+
+// HasPausedAt returns a boolean if a field has been set.
+func (o *FDXWebhookSubscription) HasPausedAt() bool {
+	if o != nil && o.PausedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPausedAt gets a reference to the given NullableTime and assigns it to the PausedAt field.
+func (o *FDXWebhookSubscription) SetPausedAt(v time.Time) {
+	o.PausedAt.Set(&v)
+}
+
+// SetPausedAtNil sets the value for PausedAt to be an explicit nil
+func (o *FDXWebhookSubscription) SetPausedAtNil() {
+	o.PausedAt.Set(nil)
+}
+
+// UnsetPausedAt ensures that no value is present for PausedAt, not even an explicit nil
+func (o *FDXWebhookSubscription) UnsetPausedAt() {
+	o.PausedAt.Unset()
+}
+
+// GetPausedReason returns the PausedReason field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FDXWebhookSubscription) GetPausedReason() string {
+	if o == nil || IsNil(o.PausedReason.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PausedReason.Get()
+}
+
+// GetPausedReasonOk returns a tuple with the PausedReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FDXWebhookSubscription) GetPausedReasonOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PausedReason.Get(), o.PausedReason.IsSet()
+}
+
+// HasPausedReason returns a boolean if a field has been set.
+func (o *FDXWebhookSubscription) HasPausedReason() bool {
+	if o != nil && o.PausedReason.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPausedReason gets a reference to the given NullableString and assigns it to the PausedReason field.
+func (o *FDXWebhookSubscription) SetPausedReason(v string) {
+	o.PausedReason.Set(&v)
+}
+
+// SetPausedReasonNil sets the value for PausedReason to be an explicit nil
+func (o *FDXWebhookSubscription) SetPausedReasonNil() {
+	o.PausedReason.Set(nil)
+}
+
+// UnsetPausedReason ensures that no value is present for PausedReason, not even an explicit nil
+func (o *FDXWebhookSubscription) UnsetPausedReason() {
+	o.PausedReason.Unset()
+}
+
+// GetSecret returns the Secret field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FDXWebhookSubscription) GetSecret() string {
+	if o == nil || IsNil(o.Secret.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Secret.Get()
+}
+
+// GetSecretOk returns a tuple with the Secret field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FDXWebhookSubscription) GetSecretOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Secret.Get(), o.Secret.IsSet()
+}
+
+// HasSecret returns a boolean if a field has been set.
+func (o *FDXWebhookSubscription) HasSecret() bool {
+	if o != nil && o.Secret.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSecret gets a reference to the given NullableString and assigns it to the Secret field.
+func (o *FDXWebhookSubscription) SetSecret(v string) {
+	o.Secret.Set(&v)
+}
+
+// SetSecretNil sets the value for Secret to be an explicit nil
+func (o *FDXWebhookSubscription) SetSecretNil() {
+	o.Secret.Set(nil)
+}
+
+// UnsetSecret ensures that no value is present for Secret, not even an explicit nil
+func (o *FDXWebhookSubscription) UnsetSecret() {
+	o.Secret.Unset()
+}
+
+// GetSecretRotatedAt returns the SecretRotatedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FDXWebhookSubscription) GetSecretRotatedAt() time.Time {
+	if o == nil || IsNil(o.SecretRotatedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.SecretRotatedAt.Get()
+}
+
+// GetSecretRotatedAtOk returns a tuple with the SecretRotatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FDXWebhookSubscription) GetSecretRotatedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SecretRotatedAt.Get(), o.SecretRotatedAt.IsSet()
+}
+
+// HasSecretRotatedAt returns a boolean if a field has been set.
+func (o *FDXWebhookSubscription) HasSecretRotatedAt() bool {
+	if o != nil && o.SecretRotatedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSecretRotatedAt gets a reference to the given NullableTime and assigns it to the SecretRotatedAt field.
+func (o *FDXWebhookSubscription) SetSecretRotatedAt(v time.Time) {
+	o.SecretRotatedAt.Set(&v)
+}
+
+// SetSecretRotatedAtNil sets the value for SecretRotatedAt to be an explicit nil
+func (o *FDXWebhookSubscription) SetSecretRotatedAtNil() {
+	o.SecretRotatedAt.Set(nil)
+}
+
+// UnsetSecretRotatedAt ensures that no value is present for SecretRotatedAt, not even an explicit nil
+func (o *FDXWebhookSubscription) UnsetSecretRotatedAt() {
+	o.SecretRotatedAt.Unset()
+}
+
 // GetStatus returns the Status field value if set, zero value otherwise.
 func (o *FDXWebhookSubscription) GetStatus() string {
 	if o == nil || IsNil(o.Status) {
@@ -357,6 +533,18 @@ func (o FDXWebhookSubscription) ToMap() (map[string]interface{}, error) {
 		toSerialize["eventTypes"] = o.EventTypes
 	}
 	toSerialize["id"] = o.Id
+	if o.PausedAt.IsSet() {
+		toSerialize["pausedAt"] = o.PausedAt.Get()
+	}
+	if o.PausedReason.IsSet() {
+		toSerialize["pausedReason"] = o.PausedReason.Get()
+	}
+	if o.Secret.IsSet() {
+		toSerialize["secret"] = o.Secret.Get()
+	}
+	if o.SecretRotatedAt.IsSet() {
+		toSerialize["secretRotatedAt"] = o.SecretRotatedAt.Get()
+	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
@@ -413,6 +601,10 @@ func (o *FDXWebhookSubscription) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "environment")
 		delete(additionalProperties, "eventTypes")
 		delete(additionalProperties, "id")
+		delete(additionalProperties, "pausedAt")
+		delete(additionalProperties, "pausedReason")
+		delete(additionalProperties, "secret")
+		delete(additionalProperties, "secretRotatedAt")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "updatedAt")
 		delete(additionalProperties, "url")

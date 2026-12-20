@@ -21,18 +21,18 @@ var _ MappedNullable = &CurrencyRiskAdjusted{}
 // CurrencyRiskAdjusted struct for CurrencyRiskAdjusted
 type CurrencyRiskAdjusted struct {
 	AccountIds           []string             `json:"accountIds"`
-	AnnualizedReturn     NullableFloat64      `json:"annualizedReturn"`
-	AnnualizedVolatility NullableFloat64      `json:"annualizedVolatility"`
+	AnnualizedReturn     NullableDecimal      `json:"annualizedReturn"`
+	AnnualizedVolatility NullableDecimal      `json:"annualizedVolatility"`
 	Consistency          Consistency          `json:"consistency"`
 	Coverage             RiskAdjustedCoverage `json:"coverage"`
 	Currency             NullableString       `json:"currency"`
 	// Daily value series the metrics use, with its basis.
 	DailyValues          []DailyValue     `json:"dailyValues"`
 	Drawdown             DrawdownRecovery `json:"drawdown"`
-	ObservationsPerYear  NullableFloat64  `json:"observationsPerYear"`
+	ObservationsPerYear  NullableDecimal  `json:"observationsPerYear"`
 	Reason               NullableString   `json:"reason"`
-	Sharpe               NullableFloat64  `json:"sharpe"`
-	Sortino              NullableFloat64  `json:"sortino"`
+	Sharpe               NullableDecimal  `json:"sharpe"`
+	Sortino              NullableDecimal  `json:"sortino"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -42,7 +42,7 @@ type _CurrencyRiskAdjusted CurrencyRiskAdjusted
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCurrencyRiskAdjusted(accountIds []string, annualizedReturn NullableFloat64, annualizedVolatility NullableFloat64, consistency Consistency, coverage RiskAdjustedCoverage, currency NullableString, dailyValues []DailyValue, drawdown DrawdownRecovery, observationsPerYear NullableFloat64, reason NullableString, sharpe NullableFloat64, sortino NullableFloat64) *CurrencyRiskAdjusted {
+func NewCurrencyRiskAdjusted(accountIds []string, annualizedReturn NullableDecimal, annualizedVolatility NullableDecimal, consistency Consistency, coverage RiskAdjustedCoverage, currency NullableString, dailyValues []DailyValue, drawdown DrawdownRecovery, observationsPerYear NullableDecimal, reason NullableString, sharpe NullableDecimal, sortino NullableDecimal) *CurrencyRiskAdjusted {
 	this := CurrencyRiskAdjusted{}
 	this.AccountIds = accountIds
 	this.AnnualizedReturn = annualizedReturn
@@ -92,10 +92,10 @@ func (o *CurrencyRiskAdjusted) SetAccountIds(v []string) {
 }
 
 // GetAnnualizedReturn returns the AnnualizedReturn field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRiskAdjusted) GetAnnualizedReturn() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRiskAdjusted) GetAnnualizedReturn() Decimal {
 	if o == nil || o.AnnualizedReturn.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -105,7 +105,7 @@ func (o *CurrencyRiskAdjusted) GetAnnualizedReturn() float64 {
 // GetAnnualizedReturnOk returns a tuple with the AnnualizedReturn field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRiskAdjusted) GetAnnualizedReturnOk() (*float64, bool) {
+func (o *CurrencyRiskAdjusted) GetAnnualizedReturnOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -113,15 +113,15 @@ func (o *CurrencyRiskAdjusted) GetAnnualizedReturnOk() (*float64, bool) {
 }
 
 // SetAnnualizedReturn sets field value
-func (o *CurrencyRiskAdjusted) SetAnnualizedReturn(v float64) {
+func (o *CurrencyRiskAdjusted) SetAnnualizedReturn(v Decimal) {
 	o.AnnualizedReturn.Set(&v)
 }
 
 // GetAnnualizedVolatility returns the AnnualizedVolatility field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRiskAdjusted) GetAnnualizedVolatility() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRiskAdjusted) GetAnnualizedVolatility() Decimal {
 	if o == nil || o.AnnualizedVolatility.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -131,7 +131,7 @@ func (o *CurrencyRiskAdjusted) GetAnnualizedVolatility() float64 {
 // GetAnnualizedVolatilityOk returns a tuple with the AnnualizedVolatility field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRiskAdjusted) GetAnnualizedVolatilityOk() (*float64, bool) {
+func (o *CurrencyRiskAdjusted) GetAnnualizedVolatilityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -139,7 +139,7 @@ func (o *CurrencyRiskAdjusted) GetAnnualizedVolatilityOk() (*float64, bool) {
 }
 
 // SetAnnualizedVolatility sets field value
-func (o *CurrencyRiskAdjusted) SetAnnualizedVolatility(v float64) {
+func (o *CurrencyRiskAdjusted) SetAnnualizedVolatility(v Decimal) {
 	o.AnnualizedVolatility.Set(&v)
 }
 
@@ -266,10 +266,10 @@ func (o *CurrencyRiskAdjusted) SetDrawdown(v DrawdownRecovery) {
 }
 
 // GetObservationsPerYear returns the ObservationsPerYear field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRiskAdjusted) GetObservationsPerYear() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRiskAdjusted) GetObservationsPerYear() Decimal {
 	if o == nil || o.ObservationsPerYear.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -279,7 +279,7 @@ func (o *CurrencyRiskAdjusted) GetObservationsPerYear() float64 {
 // GetObservationsPerYearOk returns a tuple with the ObservationsPerYear field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRiskAdjusted) GetObservationsPerYearOk() (*float64, bool) {
+func (o *CurrencyRiskAdjusted) GetObservationsPerYearOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -287,7 +287,7 @@ func (o *CurrencyRiskAdjusted) GetObservationsPerYearOk() (*float64, bool) {
 }
 
 // SetObservationsPerYear sets field value
-func (o *CurrencyRiskAdjusted) SetObservationsPerYear(v float64) {
+func (o *CurrencyRiskAdjusted) SetObservationsPerYear(v Decimal) {
 	o.ObservationsPerYear.Set(&v)
 }
 
@@ -318,10 +318,10 @@ func (o *CurrencyRiskAdjusted) SetReason(v string) {
 }
 
 // GetSharpe returns the Sharpe field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRiskAdjusted) GetSharpe() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRiskAdjusted) GetSharpe() Decimal {
 	if o == nil || o.Sharpe.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -331,7 +331,7 @@ func (o *CurrencyRiskAdjusted) GetSharpe() float64 {
 // GetSharpeOk returns a tuple with the Sharpe field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRiskAdjusted) GetSharpeOk() (*float64, bool) {
+func (o *CurrencyRiskAdjusted) GetSharpeOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -339,15 +339,15 @@ func (o *CurrencyRiskAdjusted) GetSharpeOk() (*float64, bool) {
 }
 
 // SetSharpe sets field value
-func (o *CurrencyRiskAdjusted) SetSharpe(v float64) {
+func (o *CurrencyRiskAdjusted) SetSharpe(v Decimal) {
 	o.Sharpe.Set(&v)
 }
 
 // GetSortino returns the Sortino field value
-// If the value is explicit nil, the zero value for float64 will be returned
-func (o *CurrencyRiskAdjusted) GetSortino() float64 {
+// If the value is explicit nil, the zero value for Decimal will be returned
+func (o *CurrencyRiskAdjusted) GetSortino() Decimal {
 	if o == nil || o.Sortino.Get() == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -357,7 +357,7 @@ func (o *CurrencyRiskAdjusted) GetSortino() float64 {
 // GetSortinoOk returns a tuple with the Sortino field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *CurrencyRiskAdjusted) GetSortinoOk() (*float64, bool) {
+func (o *CurrencyRiskAdjusted) GetSortinoOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -365,7 +365,7 @@ func (o *CurrencyRiskAdjusted) GetSortinoOk() (*float64, bool) {
 }
 
 // SetSortino sets field value
-func (o *CurrencyRiskAdjusted) SetSortino(v float64) {
+func (o *CurrencyRiskAdjusted) SetSortino(v Decimal) {
 	o.Sortino.Set(&v)
 }
 

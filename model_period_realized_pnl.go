@@ -22,7 +22,7 @@ var _ MappedNullable = &PeriodRealizedPnl{}
 type PeriodRealizedPnl struct {
 	// Month (YYYY-MM, New York).
 	Period               string  `json:"period"`
-	RealizedPnl          float64 `json:"realizedPnl"`
+	RealizedPnl          Decimal `json:"realizedPnl"`
 	Trades               int32   `json:"trades"`
 	AdditionalProperties map[string]interface{}
 }
@@ -33,7 +33,7 @@ type _PeriodRealizedPnl PeriodRealizedPnl
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPeriodRealizedPnl(period string, realizedPnl float64, trades int32) *PeriodRealizedPnl {
+func NewPeriodRealizedPnl(period string, realizedPnl Decimal, trades int32) *PeriodRealizedPnl {
 	this := PeriodRealizedPnl{}
 	this.Period = period
 	this.RealizedPnl = realizedPnl
@@ -74,9 +74,9 @@ func (o *PeriodRealizedPnl) SetPeriod(v string) {
 }
 
 // GetRealizedPnl returns the RealizedPnl field value
-func (o *PeriodRealizedPnl) GetRealizedPnl() float64 {
+func (o *PeriodRealizedPnl) GetRealizedPnl() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -85,7 +85,7 @@ func (o *PeriodRealizedPnl) GetRealizedPnl() float64 {
 
 // GetRealizedPnlOk returns a tuple with the RealizedPnl field value
 // and a boolean to check if the value has been set.
-func (o *PeriodRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
+func (o *PeriodRealizedPnl) GetRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -93,7 +93,7 @@ func (o *PeriodRealizedPnl) GetRealizedPnlOk() (*float64, bool) {
 }
 
 // SetRealizedPnl sets field value
-func (o *PeriodRealizedPnl) SetRealizedPnl(v float64) {
+func (o *PeriodRealizedPnl) SetRealizedPnl(v Decimal) {
 	o.RealizedPnl = v
 }
 

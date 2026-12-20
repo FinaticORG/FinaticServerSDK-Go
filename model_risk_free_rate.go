@@ -21,7 +21,7 @@ var _ MappedNullable = &RiskFreeRate{}
 // RiskFreeRate struct for RiskFreeRate
 type RiskFreeRate struct {
 	// Annual rate as a fraction (0.04 = 4%).
-	Annual float64 `json:"annual"`
+	Annual Decimal `json:"annual"`
 	// request: the riskFreeRate query value; configured_constant: the platform setting (not a daily Treasury series yet).
 	Source               string `json:"source"`
 	AdditionalProperties map[string]interface{}
@@ -33,7 +33,7 @@ type _RiskFreeRate RiskFreeRate
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewRiskFreeRate(annual float64, source string) *RiskFreeRate {
+func NewRiskFreeRate(annual Decimal, source string) *RiskFreeRate {
 	this := RiskFreeRate{}
 	this.Annual = annual
 	this.Source = source
@@ -49,9 +49,9 @@ func NewRiskFreeRateWithDefaults() *RiskFreeRate {
 }
 
 // GetAnnual returns the Annual field value
-func (o *RiskFreeRate) GetAnnual() float64 {
+func (o *RiskFreeRate) GetAnnual() Decimal {
 	if o == nil {
-		var ret float64
+		var ret Decimal
 		return ret
 	}
 
@@ -60,7 +60,7 @@ func (o *RiskFreeRate) GetAnnual() float64 {
 
 // GetAnnualOk returns a tuple with the Annual field value
 // and a boolean to check if the value has been set.
-func (o *RiskFreeRate) GetAnnualOk() (*float64, bool) {
+func (o *RiskFreeRate) GetAnnualOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -68,7 +68,7 @@ func (o *RiskFreeRate) GetAnnualOk() (*float64, bool) {
 }
 
 // SetAnnual sets field value
-func (o *RiskFreeRate) SetAnnual(v float64) {
+func (o *RiskFreeRate) SetAnnual(v Decimal) {
 	o.Annual = v
 }
 
