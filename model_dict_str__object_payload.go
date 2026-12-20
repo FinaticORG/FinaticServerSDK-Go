@@ -136,7 +136,7 @@ func (o DictStrObjectPayload) ToMap() (map[string]interface{}, error) {
 func (o *DictStrObjectPayload) UnmarshalJSON(data []byte) (err error) {
 	varDictStrObjectPayload := _DictStrObjectPayload{}
 
-	err = json.Unmarshal(data, &varDictStrObjectPayload)
+	err = unmarshalExact(data, &varDictStrObjectPayload)
 
 	if err != nil {
 		return err
@@ -146,7 +146,7 @@ func (o *DictStrObjectPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -188,5 +188,5 @@ func (v NullableDictStrObjectPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableDictStrObjectPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

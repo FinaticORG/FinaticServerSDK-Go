@@ -30,7 +30,7 @@ func (dst *Side1) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into FDXPositionSide
-	err = json.Unmarshal(data, &dst.FDXPositionSide)
+	err = unmarshalExact(data, &dst.FDXPositionSide)
 	if err == nil {
 		jsonFDXPositionSide, _ := json.Marshal(dst.FDXPositionSide)
 		if string(jsonFDXPositionSide) == "{}" { // empty struct
@@ -43,7 +43,7 @@ func (dst *Side1) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -104,5 +104,5 @@ func (v NullableSide1) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSide1) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

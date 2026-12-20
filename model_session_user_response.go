@@ -98,7 +98,7 @@ func (o *SessionUserResponse) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -112,7 +112,7 @@ func (o *SessionUserResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varSessionUserResponse := _SessionUserResponse{}
 
-	err = json.Unmarshal(data, &varSessionUserResponse)
+	err = unmarshalExact(data, &varSessionUserResponse)
 
 	if err != nil {
 		return err
@@ -122,7 +122,7 @@ func (o *SessionUserResponse) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "user_id")
 		o.AdditionalProperties = additionalProperties
 	}
@@ -163,5 +163,5 @@ func (v NullableSessionUserResponse) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSessionUserResponse) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

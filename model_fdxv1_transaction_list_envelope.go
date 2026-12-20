@@ -224,7 +224,7 @@ func (o FDXV1TransactionListEnvelope) ToMap() (map[string]interface{}, error) {
 func (o *FDXV1TransactionListEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varFDXV1TransactionListEnvelope := _FDXV1TransactionListEnvelope{}
 
-	err = json.Unmarshal(data, &varFDXV1TransactionListEnvelope)
+	err = unmarshalExact(data, &varFDXV1TransactionListEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *FDXV1TransactionListEnvelope) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableFDXV1TransactionListEnvelope) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXV1TransactionListEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

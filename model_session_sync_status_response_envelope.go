@@ -224,7 +224,7 @@ func (o SessionSyncStatusResponseEnvelope) ToMap() (map[string]interface{}, erro
 func (o *SessionSyncStatusResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varSessionSyncStatusResponseEnvelope := _SessionSyncStatusResponseEnvelope{}
 
-	err = json.Unmarshal(data, &varSessionSyncStatusResponseEnvelope)
+	err = unmarshalExact(data, &varSessionSyncStatusResponseEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *SessionSyncStatusResponseEnvelope) UnmarshalJSON(data []byte) (err erro
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableSessionSyncStatusResponseEnvelope) MarshalJSON() ([]byte, error)
 
 func (v *NullableSessionSyncStatusResponseEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

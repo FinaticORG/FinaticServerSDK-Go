@@ -367,7 +367,7 @@ func (o *PublicPlatformHealth) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -381,7 +381,7 @@ func (o *PublicPlatformHealth) UnmarshalJSON(data []byte) (err error) {
 
 	varPublicPlatformHealth := _PublicPlatformHealth{}
 
-	err = json.Unmarshal(data, &varPublicPlatformHealth)
+	err = unmarshalExact(data, &varPublicPlatformHealth)
 
 	if err != nil {
 		return err
@@ -391,7 +391,7 @@ func (o *PublicPlatformHealth) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "contractVersion")
 		delete(additionalProperties, "memberIds")
 		delete(additionalProperties, "platformFamilyId")
@@ -439,5 +439,5 @@ func (v NullablePublicPlatformHealth) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePublicPlatformHealth) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

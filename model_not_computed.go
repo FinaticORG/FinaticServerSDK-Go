@@ -193,7 +193,7 @@ func (o *NotComputed) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -207,7 +207,7 @@ func (o *NotComputed) UnmarshalJSON(data []byte) (err error) {
 
 	varNotComputed := _NotComputed{}
 
-	err = json.Unmarshal(data, &varNotComputed)
+	err = unmarshalExact(data, &varNotComputed)
 
 	if err != nil {
 		return err
@@ -217,7 +217,7 @@ func (o *NotComputed) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "assetClass")
 		delete(additionalProperties, "fills")
 		delete(additionalProperties, "reason")
@@ -261,5 +261,5 @@ func (v NullableNotComputed) MarshalJSON() ([]byte, error) {
 
 func (v *NullableNotComputed) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

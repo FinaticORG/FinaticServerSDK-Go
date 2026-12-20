@@ -446,7 +446,7 @@ func (o PublicIntegrationTimings) ToMap() (map[string]interface{}, error) {
 func (o *PublicIntegrationTimings) UnmarshalJSON(data []byte) (err error) {
 	varPublicIntegrationTimings := _PublicIntegrationTimings{}
 
-	err = json.Unmarshal(data, &varPublicIntegrationTimings)
+	err = unmarshalExact(data, &varPublicIntegrationTimings)
 
 	if err != nil {
 		return err
@@ -456,7 +456,7 @@ func (o *PublicIntegrationTimings) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "contractVersion")
 		delete(additionalProperties, "measuredAt")
 		delete(additionalProperties, "orderVisibleLag")
@@ -505,5 +505,5 @@ func (v NullablePublicIntegrationTimings) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePublicIntegrationTimings) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

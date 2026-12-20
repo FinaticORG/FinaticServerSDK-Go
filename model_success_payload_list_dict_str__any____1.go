@@ -146,7 +146,7 @@ func (o SuccessPayloadListDictStrAny1) ToMap() (map[string]interface{}, error) {
 func (o *SuccessPayloadListDictStrAny1) UnmarshalJSON(data []byte) (err error) {
 	varSuccessPayloadListDictStrAny1 := _SuccessPayloadListDictStrAny1{}
 
-	err = json.Unmarshal(data, &varSuccessPayloadListDictStrAny1)
+	err = unmarshalExact(data, &varSuccessPayloadListDictStrAny1)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *SuccessPayloadListDictStrAny1) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableSuccessPayloadListDictStrAny1) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSuccessPayloadListDictStrAny1) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

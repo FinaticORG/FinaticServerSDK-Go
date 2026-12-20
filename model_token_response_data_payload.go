@@ -146,7 +146,7 @@ func (o TokenResponseDataPayload) ToMap() (map[string]interface{}, error) {
 func (o *TokenResponseDataPayload) UnmarshalJSON(data []byte) (err error) {
 	varTokenResponseDataPayload := _TokenResponseDataPayload{}
 
-	err = json.Unmarshal(data, &varTokenResponseDataPayload)
+	err = unmarshalExact(data, &varTokenResponseDataPayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *TokenResponseDataPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableTokenResponseDataPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableTokenResponseDataPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

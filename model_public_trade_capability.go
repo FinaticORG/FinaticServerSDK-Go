@@ -203,7 +203,7 @@ func (o *PublicTradeCapability) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -217,7 +217,7 @@ func (o *PublicTradeCapability) UnmarshalJSON(data []byte) (err error) {
 
 	varPublicTradeCapability := _PublicTradeCapability{}
 
-	err = json.Unmarshal(data, &varPublicTradeCapability)
+	err = unmarshalExact(data, &varPublicTradeCapability)
 
 	if err != nil {
 		return err
@@ -227,7 +227,7 @@ func (o *PublicTradeCapability) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "caveats")
 		delete(additionalProperties, "orderFeatures")
 		delete(additionalProperties, "orderTypes")
@@ -271,5 +271,5 @@ func (v NullablePublicTradeCapability) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePublicTradeCapability) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

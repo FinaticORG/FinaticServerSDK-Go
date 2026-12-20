@@ -317,7 +317,7 @@ func (o *EventContractCapabilityResponse) UnmarshalJSON(data []byte) (err error)
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -377,5 +377,5 @@ func (v NullableEventContractCapabilityResponse) MarshalJSON() ([]byte, error) {
 
 func (v *NullableEventContractCapabilityResponse) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -277,7 +277,7 @@ func (o *OutOfDateAccount) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -291,7 +291,7 @@ func (o *OutOfDateAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varOutOfDateAccount := _OutOfDateAccount{}
 
-	err = json.Unmarshal(data, &varOutOfDateAccount)
+	err = unmarshalExact(data, &varOutOfDateAccount)
 
 	if err != nil {
 		return err
@@ -301,7 +301,7 @@ func (o *OutOfDateAccount) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountId")
 		delete(additionalProperties, "broker")
 		delete(additionalProperties, "connectionId")
@@ -348,5 +348,5 @@ func (v NullableOutOfDateAccount) MarshalJSON() ([]byte, error) {
 
 func (v *NullableOutOfDateAccount) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

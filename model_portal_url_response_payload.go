@@ -146,7 +146,7 @@ func (o PortalUrlResponsePayload) ToMap() (map[string]interface{}, error) {
 func (o *PortalUrlResponsePayload) UnmarshalJSON(data []byte) (err error) {
 	varPortalUrlResponsePayload := _PortalUrlResponsePayload{}
 
-	err = json.Unmarshal(data, &varPortalUrlResponsePayload)
+	err = unmarshalExact(data, &varPortalUrlResponsePayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *PortalUrlResponsePayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullablePortalUrlResponsePayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePortalUrlResponsePayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

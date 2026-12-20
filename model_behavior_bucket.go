@@ -300,7 +300,7 @@ func (o *BehaviorBucket) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -314,7 +314,7 @@ func (o *BehaviorBucket) UnmarshalJSON(data []byte) (err error) {
 
 	varBehaviorBucket := _BehaviorBucket{}
 
-	err = json.Unmarshal(data, &varBehaviorBucket)
+	err = unmarshalExact(data, &varBehaviorBucket)
 
 	if err != nil {
 		return err
@@ -324,7 +324,7 @@ func (o *BehaviorBucket) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "averagePnl")
 		delete(additionalProperties, "breakeven")
 		delete(additionalProperties, "key")
@@ -372,5 +372,5 @@ func (v NullableBehaviorBucket) MarshalJSON() ([]byte, error) {
 
 func (v *NullableBehaviorBucket) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

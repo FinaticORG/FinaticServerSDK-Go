@@ -248,7 +248,7 @@ func (o *ValueHistoryRisk) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -262,7 +262,7 @@ func (o *ValueHistoryRisk) UnmarshalJSON(data []byte) (err error) {
 
 	varValueHistoryRisk := _ValueHistoryRisk{}
 
-	err = json.Unmarshal(data, &varValueHistoryRisk)
+	err = unmarshalExact(data, &varValueHistoryRisk)
 
 	if err != nil {
 		return err
@@ -272,7 +272,7 @@ func (o *ValueHistoryRisk) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "currentDrawdown")
 		delete(additionalProperties, "maxDrawdown")
 		delete(additionalProperties, "maxDrawdownPeak")
@@ -318,5 +318,5 @@ func (v NullableValueHistoryRisk) MarshalJSON() ([]byte, error) {
 
 func (v *NullableValueHistoryRisk) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

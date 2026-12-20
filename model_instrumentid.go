@@ -30,7 +30,7 @@ func (dst *Instrumentid) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into Int32
-	err = json.Unmarshal(data, &dst.Int32)
+	err = unmarshalExact(data, &dst.Int32)
 	if err == nil {
 		jsonInt32, _ := json.Marshal(dst.Int32)
 		if string(jsonInt32) == "{}" { // empty struct
@@ -43,7 +43,7 @@ func (dst *Instrumentid) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -104,5 +104,5 @@ func (v NullableInstrumentid) MarshalJSON() ([]byte, error) {
 
 func (v *NullableInstrumentid) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

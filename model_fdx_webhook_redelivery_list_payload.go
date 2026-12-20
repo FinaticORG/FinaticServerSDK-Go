@@ -136,7 +136,7 @@ func (o FDXWebhookRedeliveryListPayload) ToMap() (map[string]interface{}, error)
 func (o *FDXWebhookRedeliveryListPayload) UnmarshalJSON(data []byte) (err error) {
 	varFDXWebhookRedeliveryListPayload := _FDXWebhookRedeliveryListPayload{}
 
-	err = json.Unmarshal(data, &varFDXWebhookRedeliveryListPayload)
+	err = unmarshalExact(data, &varFDXWebhookRedeliveryListPayload)
 
 	if err != nil {
 		return err
@@ -146,7 +146,7 @@ func (o *FDXWebhookRedeliveryListPayload) UnmarshalJSON(data []byte) (err error)
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -188,5 +188,5 @@ func (v NullableFDXWebhookRedeliveryListPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXWebhookRedeliveryListPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

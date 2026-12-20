@@ -19,9 +19,9 @@ concurrency:
 
 jobs:
   release:
-    uses: FinaticORG/.github/.github/workflows/sdk-release.yml@43f8603ca3d7c4d559bc52540e68be6cead34817
+    uses: FinaticORG/.github/.github/workflows/sdk-release.yml@d5dac9405878d4c991d0978a6b6b4949ffcd1ae8
     with:
-      tooling_ref: 43f8603ca3d7c4d559bc52540e68be6cead34817
+      tooling_ref: d5dac9405878d4c991d0978a6b6b4949ffcd1ae8
       toolchain: go
       toolchain_version: "1.23"
       test_cmd: |

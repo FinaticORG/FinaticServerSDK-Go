@@ -30,7 +30,7 @@ func (dst *Commission) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into Decimal
-	err = json.Unmarshal(data, &dst.Decimal)
+	err = unmarshalExact(data, &dst.Decimal)
 	if err == nil {
 		jsonDecimal, _ := json.Marshal(dst.Decimal)
 		if string(jsonDecimal) == "{}" { // empty struct
@@ -43,7 +43,7 @@ func (dst *Commission) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -104,5 +104,5 @@ func (v NullableCommission) MarshalJSON() ([]byte, error) {
 
 func (v *NullableCommission) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -277,7 +277,7 @@ func (o *BrokerConnectionOffboardingResult) UnmarshalJSON(data []byte) (err erro
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -291,7 +291,7 @@ func (o *BrokerConnectionOffboardingResult) UnmarshalJSON(data []byte) (err erro
 
 	varBrokerConnectionOffboardingResult := _BrokerConnectionOffboardingResult{}
 
-	err = json.Unmarshal(data, &varBrokerConnectionOffboardingResult)
+	err = unmarshalExact(data, &varBrokerConnectionOffboardingResult)
 
 	if err != nil {
 		return err
@@ -301,7 +301,7 @@ func (o *BrokerConnectionOffboardingResult) UnmarshalJSON(data []byte) (err erro
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountId")
 		delete(additionalProperties, "action")
 		delete(additionalProperties, "idempotentReplay")
@@ -348,5 +348,5 @@ func (v NullableBrokerConnectionOffboardingResult) MarshalJSON() ([]byte, error)
 
 func (v *NullableBrokerConnectionOffboardingResult) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

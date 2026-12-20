@@ -25,7 +25,7 @@ type Securityidtype struct {
 func (dst *Securityidtype) UnmarshalJSON(data []byte) error {
 	var err error
 	// try to unmarshal JSON data into FDXSecurityIdType
-	err = json.Unmarshal(data, &dst.FDXSecurityIdType)
+	err = unmarshalExact(data, &dst.FDXSecurityIdType)
 	if err == nil {
 		jsonFDXSecurityIdType, _ := json.Marshal(dst.FDXSecurityIdType)
 		if string(jsonFDXSecurityIdType) == "{}" { // empty struct
@@ -38,7 +38,7 @@ func (dst *Securityidtype) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -99,5 +99,5 @@ func (v NullableSecurityidtype) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSecurityidtype) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

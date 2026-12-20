@@ -224,7 +224,7 @@ func (o FDXBrokerOrderCommandResultEnvelope) ToMap() (map[string]interface{}, er
 func (o *FDXBrokerOrderCommandResultEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varFDXBrokerOrderCommandResultEnvelope := _FDXBrokerOrderCommandResultEnvelope{}
 
-	err = json.Unmarshal(data, &varFDXBrokerOrderCommandResultEnvelope)
+	err = unmarshalExact(data, &varFDXBrokerOrderCommandResultEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *FDXBrokerOrderCommandResultEnvelope) UnmarshalJSON(data []byte) (err er
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableFDXBrokerOrderCommandResultEnvelope) MarshalJSON() ([]byte, erro
 
 func (v *NullableFDXBrokerOrderCommandResultEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

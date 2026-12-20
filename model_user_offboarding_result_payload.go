@@ -146,7 +146,7 @@ func (o UserOffboardingResultPayload) ToMap() (map[string]interface{}, error) {
 func (o *UserOffboardingResultPayload) UnmarshalJSON(data []byte) (err error) {
 	varUserOffboardingResultPayload := _UserOffboardingResultPayload{}
 
-	err = json.Unmarshal(data, &varUserOffboardingResultPayload)
+	err = unmarshalExact(data, &varUserOffboardingResultPayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *UserOffboardingResultPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableUserOffboardingResultPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableUserOffboardingResultPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

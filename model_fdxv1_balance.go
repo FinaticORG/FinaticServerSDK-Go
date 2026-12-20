@@ -907,7 +907,7 @@ func (o *FDXV1Balance) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -921,7 +921,7 @@ func (o *FDXV1Balance) UnmarshalJSON(data []byte) (err error) {
 
 	varFDXV1Balance := _FDXV1Balance{}
 
-	err = json.Unmarshal(data, &varFDXV1Balance)
+	err = unmarshalExact(data, &varFDXV1Balance)
 
 	if err != nil {
 		return err
@@ -931,7 +931,7 @@ func (o *FDXV1Balance) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountId")
 		delete(additionalProperties, "availableBalance")
 		delete(additionalProperties, "availableToWithdraw")
@@ -990,5 +990,5 @@ func (v NullableFDXV1Balance) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXV1Balance) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -146,7 +146,7 @@ func (o AccountAllocationPayload) ToMap() (map[string]interface{}, error) {
 func (o *AccountAllocationPayload) UnmarshalJSON(data []byte) (err error) {
 	varAccountAllocationPayload := _AccountAllocationPayload{}
 
-	err = json.Unmarshal(data, &varAccountAllocationPayload)
+	err = unmarshalExact(data, &varAccountAllocationPayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *AccountAllocationPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableAccountAllocationPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableAccountAllocationPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

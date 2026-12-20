@@ -47,6 +47,27 @@ for path in pathlib.Path(".").glob("model_*.go"):
 if count == 0:
     raise SystemExit("post_generate: no enum UnmarshalJSON found to relax")
 PY2
+# No JSON number passes through float64 (COV15-04): every generated decode goes through unmarshalExact
+# (json_exact.go, a decoder with UseNumber), so a number inside an interface{} (event data, untyped rows,
+# additionalProperties, metadata) is a json.Number with the exact digits.
+python3 - <<'PY3'
+import pathlib, re
+total = 0
+for name in pathlib.Path(".openapi-generator/FILES").read_text().split():
+    if not name.endswith(".go"):
+        continue
+    path = pathlib.Path(name)
+    text = path.read_text()
+    fixed, n = re.subn(r"\bjson\.Unmarshal\(", "unmarshalExact(", text)
+    if not n:
+        continue
+    total += n
+    if not re.search(r"\bjson\.", fixed):
+        fixed = fixed.replace('\t"encoding/json"\n', "", 1)
+    path.write_text(fixed)
+if total == 0:
+    raise SystemExit("post_generate: no json.Unmarshal found to route through unmarshalExact")
+PY3
 mapfile -t files < <(grep '\.go$' .openapi-generator/FILES; echo webhook_event_types.go)
 if command -v gofmt >/dev/null 2>&1; then
   gofmt -w "${files[@]}"

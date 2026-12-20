@@ -146,7 +146,7 @@ func (o TradingBehaviorPayload) ToMap() (map[string]interface{}, error) {
 func (o *TradingBehaviorPayload) UnmarshalJSON(data []byte) (err error) {
 	varTradingBehaviorPayload := _TradingBehaviorPayload{}
 
-	err = json.Unmarshal(data, &varTradingBehaviorPayload)
+	err = unmarshalExact(data, &varTradingBehaviorPayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *TradingBehaviorPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableTradingBehaviorPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableTradingBehaviorPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -30,7 +30,7 @@ func (dst *Timeinforce1) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into FDXTimeInForce
-	err = json.Unmarshal(data, &dst.FDXTimeInForce)
+	err = unmarshalExact(data, &dst.FDXTimeInForce)
 	if err == nil {
 		jsonFDXTimeInForce, _ := json.Marshal(dst.FDXTimeInForce)
 		if string(jsonFDXTimeInForce) == "{}" { // empty struct
@@ -43,7 +43,7 @@ func (dst *Timeinforce1) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -104,5 +104,5 @@ func (v NullableTimeinforce1) MarshalJSON() ([]byte, error) {
 
 func (v *NullableTimeinforce1) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

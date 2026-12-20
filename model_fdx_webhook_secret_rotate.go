@@ -103,7 +103,7 @@ func (o FDXWebhookSecretRotate) ToMap() (map[string]interface{}, error) {
 func (o *FDXWebhookSecretRotate) UnmarshalJSON(data []byte) (err error) {
 	varFDXWebhookSecretRotate := _FDXWebhookSecretRotate{}
 
-	err = json.Unmarshal(data, &varFDXWebhookSecretRotate)
+	err = unmarshalExact(data, &varFDXWebhookSecretRotate)
 
 	if err != nil {
 		return err
@@ -113,7 +113,7 @@ func (o *FDXWebhookSecretRotate) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "overlapHours")
 		o.AdditionalProperties = additionalProperties
 	}
@@ -154,5 +154,5 @@ func (v NullableFDXWebhookSecretRotate) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXWebhookSecretRotate) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

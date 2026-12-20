@@ -224,7 +224,7 @@ func (o PortalUrlResponseEnvelope) ToMap() (map[string]interface{}, error) {
 func (o *PortalUrlResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varPortalUrlResponseEnvelope := _PortalUrlResponseEnvelope{}
 
-	err = json.Unmarshal(data, &varPortalUrlResponseEnvelope)
+	err = unmarshalExact(data, &varPortalUrlResponseEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *PortalUrlResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullablePortalUrlResponseEnvelope) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePortalUrlResponseEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

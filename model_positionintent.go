@@ -30,7 +30,7 @@ func (dst *Positionintent) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into FDXOrderPositionIntent
-	err = json.Unmarshal(data, &dst.FDXOrderPositionIntent)
+	err = unmarshalExact(data, &dst.FDXOrderPositionIntent)
 	if err == nil {
 		jsonFDXOrderPositionIntent, _ := json.Marshal(dst.FDXOrderPositionIntent)
 		if string(jsonFDXOrderPositionIntent) == "{}" { // empty struct
@@ -43,7 +43,7 @@ func (dst *Positionintent) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -104,5 +104,5 @@ func (v NullablePositionintent) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePositionintent) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

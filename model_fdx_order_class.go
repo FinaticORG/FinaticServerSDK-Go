@@ -40,7 +40,7 @@ var AllowedFDXOrderClassEnumValues = []FDXOrderClass{
 
 func (v *FDXOrderClass) UnmarshalJSON(src []byte) error {
 	var value string
-	err := json.Unmarshal(src, &value)
+	err := unmarshalExact(src, &value)
 	if err != nil {
 		return err
 	}
@@ -116,5 +116,5 @@ func (v NullableFDXOrderClass) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXOrderClass) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

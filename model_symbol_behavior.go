@@ -353,7 +353,7 @@ func (o *SymbolBehavior) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -367,7 +367,7 @@ func (o *SymbolBehavior) UnmarshalJSON(data []byte) (err error) {
 
 	varSymbolBehavior := _SymbolBehavior{}
 
-	err = json.Unmarshal(data, &varSymbolBehavior)
+	err = unmarshalExact(data, &varSymbolBehavior)
 
 	if err != nil {
 		return err
@@ -377,7 +377,7 @@ func (o *SymbolBehavior) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "assetClass")
 		delete(additionalProperties, "averageHoldingHours")
 		delete(additionalProperties, "fees")
@@ -427,5 +427,5 @@ func (v NullableSymbolBehavior) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSymbolBehavior) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

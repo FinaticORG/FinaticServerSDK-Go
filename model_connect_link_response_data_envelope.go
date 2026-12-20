@@ -224,7 +224,7 @@ func (o ConnectLinkResponseDataEnvelope) ToMap() (map[string]interface{}, error)
 func (o *ConnectLinkResponseDataEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varConnectLinkResponseDataEnvelope := _ConnectLinkResponseDataEnvelope{}
 
-	err = json.Unmarshal(data, &varConnectLinkResponseDataEnvelope)
+	err = unmarshalExact(data, &varConnectLinkResponseDataEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *ConnectLinkResponseDataEnvelope) UnmarshalJSON(data []byte) (err error)
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableConnectLinkResponseDataEnvelope) MarshalJSON() ([]byte, error) {
 
 func (v *NullableConnectLinkResponseDataEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

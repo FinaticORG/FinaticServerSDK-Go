@@ -241,7 +241,7 @@ func (o *HoldingBucket) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -255,7 +255,7 @@ func (o *HoldingBucket) UnmarshalJSON(data []byte) (err error) {
 
 	varHoldingBucket := _HoldingBucket{}
 
-	err = json.Unmarshal(data, &varHoldingBucket)
+	err = unmarshalExact(data, &varHoldingBucket)
 
 	if err != nil {
 		return err
@@ -265,7 +265,7 @@ func (o *HoldingBucket) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "key")
 		delete(additionalProperties, "label")
 		delete(additionalProperties, "netPnl")
@@ -311,5 +311,5 @@ func (v NullableHoldingBucket) MarshalJSON() ([]byte, error) {
 
 func (v *NullableHoldingBucket) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

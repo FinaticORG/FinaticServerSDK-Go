@@ -224,7 +224,7 @@ func (o PublicIntegrationCatalogEnvelope) ToMap() (map[string]interface{}, error
 func (o *PublicIntegrationCatalogEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varPublicIntegrationCatalogEnvelope := _PublicIntegrationCatalogEnvelope{}
 
-	err = json.Unmarshal(data, &varPublicIntegrationCatalogEnvelope)
+	err = unmarshalExact(data, &varPublicIntegrationCatalogEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *PublicIntegrationCatalogEnvelope) UnmarshalJSON(data []byte) (err error
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullablePublicIntegrationCatalogEnvelope) MarshalJSON() ([]byte, error) 
 
 func (v *NullablePublicIntegrationCatalogEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

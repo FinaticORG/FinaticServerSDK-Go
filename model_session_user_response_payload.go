@@ -146,7 +146,7 @@ func (o SessionUserResponsePayload) ToMap() (map[string]interface{}, error) {
 func (o *SessionUserResponsePayload) UnmarshalJSON(data []byte) (err error) {
 	varSessionUserResponsePayload := _SessionUserResponsePayload{}
 
-	err = json.Unmarshal(data, &varSessionUserResponsePayload)
+	err = unmarshalExact(data, &varSessionUserResponsePayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *SessionUserResponsePayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableSessionUserResponsePayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSessionUserResponsePayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }
