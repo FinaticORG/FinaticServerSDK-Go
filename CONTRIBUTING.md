@@ -18,15 +18,15 @@ hand. Everything else (`finatic.go`, `transport.go`, `pagination.go`,
 
 ```bash
 scripts/generate.sh      # curate spec/finaticapi-v1.json and regenerate (Docker)
-scripts/check_drift.sh   # CI gate: the committed tree equals a fresh generation
+scripts/tooling.sh check_drift   # CI gate: the committed tree equals a fresh generation
 go test -race ./...
 mock/run.sh server && go run ./examples/smoke   # Prism mock smoke test
 ```
 
-`scripts/curate_spec.py` keeps only operations marked for SDKs, drops internal,
+`curate_spec.py` (shared FinaticORG/.github sdk-tooling) keeps only operations marked for SDKs, drops internal,
 portal, owner and MCP routes (and fails if any MCP marker survives), and gives
 every operation a reviewed method name. A new FinaticAPI operation fails
-curation until it gets a `METHOD_NAMES` entry.
+curation until it gets a `METHOD_NAMES` entry in the shared `curate_spec.py` (one PR in FinaticORG/.github `sdk-tooling/`, then `sdk-tooling/repin.sh`).
 
 ## Spec updates
 
@@ -35,7 +35,7 @@ regenerates, tests, and opens a `bot/spec-sync` pull request against
 `develop`. It runs nightly and on a `repository_dispatch` event of type
 `finatic-api-spec-updated` (optional `client_payload.sha`). It needs the
 `FINATIC_API_SPEC_TOKEN` secret (contents:read on FinaticORG/FinaticAPI).
-Locally: `GH_TOKEN=... scripts/pull_spec.sh main && scripts/generate.sh`.
+Locally: `GH_TOKEN=... scripts/tooling.sh pull_spec main && scripts/generate.sh`.
 
 ## Releases
 

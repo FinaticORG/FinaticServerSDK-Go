@@ -1,9 +1,9 @@
 name: Prepare release
 
-# Opens "chore(release): vX.Y.Z" against main: sets the version everywhere and
-# writes the CHANGELOG entry from conventional commits since the last tag.
-# After it merges, push the tag on main (git tag vX.Y.Z <merge sha> && git push
-# origin vX.Y.Z); release.yml does the rest.
+# Thin caller (logic: FinaticORG/.github sdk-tooling). Opens "chore(release): vX.Y.Z" against main: sets the
+# version in its single source and every mirror, regenerates when the generated tree embeds the version,
+# and writes the CHANGELOG entry from conventional commits since the last tag. It never publishes.
+# After the PR merges, tag the merge commit (vX.Y.Z) and push the tag; release.yml does the rest.
 
 on:
   workflow_dispatch:
@@ -19,35 +19,9 @@ permissions:
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-          fetch-depth: 0
-      - uses: actions/setup-go@v7
-        with:
-          cache: false
-          go-version: "1.23"
-      - name: Set version and write changelog
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          scripts/set_version.sh "$VERSION"
-          python3 scripts/release_changelog.py --version "$VERSION"
-          scripts/changelog_entry.py "$VERSION"
-      - name: Open release pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          BRANCH="chore/release-v${VERSION}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git add -A
-          git commit -m "chore(release): v${VERSION}"
-          git push --force origin "$BRANCH"
-          gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
-            -f title="chore(release): v${VERSION}" -f head="$BRANCH" -f base=main \
-            -f body="Sets the SDK version to ${VERSION} and adds its CHANGELOG entry. After merge, tag the merge commit \`v${VERSION}\` to publish."
+    uses: FinaticORG/.github/.github/workflows/sdk-prepare-release.yml@4fc4102c0cb18f18e25a9d77866fb01d0c4aafc5
+    with:
+      tooling_ref: 4fc4102c0cb18f18e25a9d77866fb01d0c4aafc5
+      version: ${{ inputs.version }}
+      toolchain: go
+      toolchain_version: "1.23"

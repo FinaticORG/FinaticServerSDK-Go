@@ -66,4 +66,4 @@ jobs:
           cache: false
           go-version: "1.23"
       - name: Regenerate from the pinned spec and compare
-        run: scripts/check_drift.sh
+        run: scripts/tooling.sh check_drift

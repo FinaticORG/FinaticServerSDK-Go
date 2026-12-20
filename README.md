@@ -227,7 +227,7 @@ tell which SDK versions are in use. It carries no user data.
 | `finatic.go`, `orders.go`, `transport.go`, `pagination.go`, `webhook.go`, `version.go` | Hand-written client, retries, iterators, webhook verification |
 | `api_*.go`, `model_*.go`, `client.go`, `configuration.go` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
 
 ## Common commands
 
@@ -235,7 +235,7 @@ tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test | `go test -race ./...` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh server && go run ./examples/smoke` |
 
 ## Documentation

@@ -1,3 +1,6 @@
 /build/
 *.test
 coverage.out
+
+# sdk-tooling checkout (scripts/tooling.sh)
+.sdk-tooling/
