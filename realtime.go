@@ -3,6 +3,7 @@
 package finatic
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -28,6 +29,10 @@ const (
 	RealtimeBackoffBase  = 500 * time.Millisecond
 	RealtimeBackoffMax   = 30 * time.Second
 	realtimeDedupeSize   = 1000
+	// The server drops client frames past ready.limits.maxMessagesPerSecond
+	// (10 when ready carries none): sends are queued to stay under it.
+	realtimeDefaultMessagesPerSecond = 10
+	realtimePacingMargin             = 50 * time.Millisecond
 )
 
 // RealtimeStatus is the connection state.
@@ -66,8 +71,11 @@ type SubscribeOptions struct {
 type RealtimeMessage struct {
 	Sequence       int64
 	SubscriptionID string
-	// Event is the exact webhook body for the event.
+	// Event is the webhook body for the event. When the frame lacks fields the
+	// webhook schema requires, the fields that are present are still filled in.
 	Event FDXWebhookPayload
+	// Raw is the event object exactly as the server sent it.
+	Raw json.RawMessage
 }
 
 // RealtimeHandler is called for each event, deduplicated per subscription by
@@ -77,10 +85,15 @@ type RealtimeHandler func(RealtimeMessage)
 // RealtimeResumeGap means the server could not replay everything since the
 // last processed sequence: reload state through the REST API.
 type RealtimeResumeGap struct {
-	Action           string
-	FromSequence     int64
+	Action       string
+	FromSequence int64
+	// EarliestSequence is 0 when the server buffers nothing; check
+	// EarliestSequenceNull to tell that from a real 0.
 	EarliestSequence int64
-	LatestSequence   int64
+	// EarliestSequenceNull is true when the frame carried earliestSequence
+	// null (nothing buffered).
+	EarliestSequenceNull bool
+	LatestSequence       int64
 }
 
 // RealtimeTicket is a one-time WebSocket ticket.
@@ -165,6 +178,7 @@ type RealtimeClient struct {
 	order     []string
 	nextID    int
 	conn      RealtimeSocket
+	pacer     *sendPacer
 	ready     bool
 	attempt   int
 	lastSeq   int64
@@ -391,15 +405,79 @@ func (r *RealtimeClient) subscribeFrame(s *realtimeSub) map[string]interface{} {
 	return f
 }
 
-func (r *RealtimeClient) sendLocked(frame map[string]interface{}) {
-	conn := r.conn
-	if conn == nil {
-		return
+// sendPacer keeps one socket under the server's per-second frame limit: every
+// client frame goes through one in-order queue, and a frame is written at once
+// only when the last `limit` writes are more than a second (plus a margin)
+// old. Its history belongs to one socket and is dropped with it.
+type sendPacer struct {
+	limit    int
+	sentAt   []time.Time
+	outbox   [][]byte
+	draining bool
+	done     chan struct{}
+}
+
+// wait is how long until a frame may be written without exceeding the limit.
+func (p *sendPacer) wait() time.Duration {
+	if len(p.sentAt) < p.limit {
+		return 0
 	}
-	data, _ := json.Marshal(frame)
+	w := time.Until(p.sentAt[len(p.sentAt)-p.limit].Add(time.Second + realtimePacingMargin))
+	if w < 0 {
+		return 0
+	}
+	return w
+}
+
+func (r *RealtimeClient) writeLocked(conn RealtimeSocket, p *sendPacer, data []byte) {
+	p.sentAt = append(p.sentAt, time.Now())
+	if len(p.sentAt) > p.limit {
+		p.sentAt = p.sentAt[len(p.sentAt)-p.limit:]
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = conn.Write(ctx, data)
+}
+
+func (r *RealtimeClient) sendLocked(frame map[string]interface{}) {
+	conn, p := r.conn, r.pacer
+	if conn == nil || p == nil {
+		return
+	}
+	data, _ := json.Marshal(frame)
+	if len(p.outbox) == 0 && p.wait() == 0 {
+		r.writeLocked(conn, p, data)
+		return
+	}
+	p.outbox = append(p.outbox, data)
+	if !p.draining {
+		p.draining = true
+		go r.drain(conn, p)
+	}
+}
+
+// drain writes the queued frames in order as the one-second window allows.
+func (r *RealtimeClient) drain(conn RealtimeSocket, p *sendPacer) {
+	for {
+		r.mu.Lock()
+		if r.pacer != p || len(p.outbox) == 0 {
+			p.draining = false
+			r.mu.Unlock()
+			return
+		}
+		if w := p.wait(); w > 0 {
+			r.mu.Unlock()
+			select {
+			case <-time.After(w):
+			case <-p.done:
+			}
+			continue
+		}
+		data := p.outbox[0]
+		p.outbox = p.outbox[1:]
+		r.writeLocked(conn, p, data)
+		r.mu.Unlock()
+	}
 }
 
 type outcome int
@@ -504,7 +582,7 @@ func (r *RealtimeClient) session(ctx context.Context) (outcome, *RealtimeError) 
 	if strings.Contains(base, "?") {
 		sep = "&"
 	}
-	conn, err := r.dial(ctx, base+sep+"ticket="+url.QueryEscape(ticket.Ticket))
+	conn, err := r.dial(ctx, base+sep+"ticket="+strings.ReplaceAll(url.QueryEscape(ticket.Ticket), "+", "%20"))
 	if ctx.Err() != nil {
 		if conn != nil {
 			_ = conn.Close(1000, "")
@@ -515,18 +593,25 @@ func (r *RealtimeClient) session(ctx context.Context) (outcome, *RealtimeError) 
 		return outRetry, nil
 	}
 
-	connCtx, cancel := context.WithCancel(ctx)
+	// The read context is not cancelled with ctx: cancelling a read aborts
+	// the socket (close code 1006). The deferred Close below ends the
+	// connection with a proper 1000 close and unblocks the reader.
+	connCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	defer cancel()
+	pacer := &sendPacer{limit: realtimeDefaultMessagesPerSecond, done: make(chan struct{})}
 	r.mu.Lock()
 	r.conn = conn
+	r.pacer = pacer
 	r.mu.Unlock()
 	defer func() {
 		r.mu.Lock()
 		if r.conn == conn {
 			r.conn = nil
+			r.pacer = nil
 			r.ready = false
 		}
 		r.mu.Unlock()
+		close(pacer.done)
 		_ = conn.Close(1000, "")
 	}()
 
@@ -623,6 +708,17 @@ func (r *RealtimeClient) handleReady(ctx context.Context, frame map[string]json.
 	r.mu.Lock()
 	r.ready = true
 	r.attempt = 0
+	if r.pacer != nil {
+		r.pacer.limit = realtimeDefaultMessagesPerSecond
+		var limits struct {
+			Max json.RawMessage `json:"maxMessagesPerSecond"`
+		}
+		if json.Unmarshal(frame["limits"], &limits) == nil {
+			if n, ok := parseSequence(limits.Max); ok && n > 0 {
+				r.pacer.limit = int(n)
+			}
+		}
+	}
 	for _, id := range r.order {
 		if s, ok := r.subs[id]; ok {
 			r.sendLocked(r.subscribeFrame(s))
@@ -639,13 +735,34 @@ func (r *RealtimeClient) handleReady(ctx context.Context, frame map[string]json.
 	r.setStatus(ctx, RealtimeOpen, nil)
 }
 
+// parseSequence reads a JSON integer >= 0 (never a boolean, string or
+// fractional number).
+func parseSequence(raw json.RawMessage) (int64, bool) {
+	n, err := strconv.ParseInt(string(bytes.TrimSpace(raw)), 10, 64)
+	return n, err == nil && n >= 0
+}
+
+func isJSONString(raw json.RawMessage) bool {
+	return len(raw) > 0 && bytes.TrimSpace(raw)[0] == '"'
+}
+
+func isJSONObject(raw json.RawMessage) bool {
+	return len(raw) > 0 && bytes.TrimSpace(raw)[0] == '{'
+}
+
 func (r *RealtimeClient) handleEvent(frame map[string]json.RawMessage) {
-	var seq int64
+	// A malformed event is ignored whole: it never moves the position.
+	seq, ok := parseSequence(frame["sequence"])
+	if !ok || !isJSONString(frame["subscriptionId"]) || !isJSONObject(frame["event"]) {
+		return
+	}
 	var subID string
-	_ = json.Unmarshal(frame["sequence"], &seq)
-	_ = json.Unmarshal(frame["subscriptionId"], &subID)
+	if json.Unmarshal(frame["subscriptionId"], &subID) != nil {
+		return
+	}
 	var idOnly struct {
-		EventID string `json:"eventId"`
+		EventID   string `json:"eventId"`
+		EventType string `json:"eventType"`
 	}
 	_ = json.Unmarshal(frame["event"], &idOnly)
 
@@ -659,10 +776,16 @@ func (r *RealtimeClient) handleEvent(frame map[string]json.RawMessage) {
 	if dup {
 		return
 	}
+	// Never drop an event for a missing or oddly typed field: fall back to a
+	// lenient decode (no required-field check), then to the id and type alone.
 	var payload FDXWebhookPayload
-	if err := json.Unmarshal(frame["event"], &payload); err != nil {
-		r.emitError(&RealtimeError{Message: "undecodable event: " + err.Error(), Code: "decode_error", SubscriptionID: subID})
-		return
+	if json.Unmarshal(frame["event"], &payload) != nil {
+		var lenient lenientPayload
+		if json.Unmarshal(frame["event"], &lenient) == nil {
+			payload = FDXWebhookPayload(lenient)
+		} else {
+			payload = FDXWebhookPayload{EventId: idOnly.EventID, EventType: idOnly.EventType}
+		}
 	}
 	func() {
 		defer func() {
@@ -670,9 +793,13 @@ func (r *RealtimeClient) handleEvent(frame map[string]json.RawMessage) {
 				r.emitError(&RealtimeError{Message: fmt.Sprint("Realtime handler panicked: ", p), Code: "handler_error", SubscriptionID: subID})
 			}
 		}()
-		sub.handler(RealtimeMessage{Sequence: seq, SubscriptionID: subID, Event: payload})
+		sub.handler(RealtimeMessage{Sequence: seq, SubscriptionID: subID, Event: payload, Raw: frame["event"]})
 	}()
 }
+
+// lenientPayload decodes like FDXWebhookPayload without its required-field
+// check (a defined type does not inherit UnmarshalJSON).
+type lenientPayload FDXWebhookPayload
 
 // isDuplicateLocked implements at-least-once dedupe (capacity 1000).
 func (r *RealtimeClient) isDuplicateLocked(subID, eventID string) bool {
@@ -691,9 +818,19 @@ func (r *RealtimeClient) isDuplicateLocked(subID, eventID string) bool {
 
 func (r *RealtimeClient) handleGap(frame map[string]json.RawMessage) {
 	gap := RealtimeResumeGap{Action: "refresh_via_rest"}
-	_ = json.Unmarshal(frame["fromSequence"], &gap.FromSequence)
-	_ = json.Unmarshal(frame["earliestSequence"], &gap.EarliestSequence)
-	_ = json.Unmarshal(frame["latestSequence"], &gap.LatestSequence)
+	from, okFrom := parseSequence(frame["fromSequence"])
+	latest, okLatest := parseSequence(frame["latestSequence"])
+	if !okFrom || !okLatest {
+		return
+	}
+	gap.FromSequence, gap.LatestSequence = from, latest
+	if string(bytes.TrimSpace(frame["earliestSequence"])) == "null" {
+		gap.EarliestSequenceNull = true
+	} else if earliest, ok := parseSequence(frame["earliestSequence"]); ok {
+		gap.EarliestSequence = earliest
+	} else {
+		return
+	}
 	r.mu.Lock()
 	if gap.LatestSequence > r.lastSeq {
 		r.lastSeq = gap.LatestSequence
