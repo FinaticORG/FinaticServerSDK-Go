@@ -9,31 +9,67 @@ import (
 	"strings"
 )
 
-// Order is a broker order body. Standard fields (symbol, assetType, orderType,
-// action, orderQty, timeInForce, limitPrice, ...; camelCase) and provider-specific fields
-// are sent as given; Finatic validates them against the account's order
-// schema (API.AccountsAPI.GetOrderSchemas).
+// Order is a broker order body. Standard fields use the wire names (camelCase):
+// symbol, assetType, orderType, action, orderQty, price, stopPrice,
+// timeInForce. Send prices and quantities as decimal strings ("10.50") to keep
+// them exact. Provider-specific fields are sent as given; Finatic validates
+// the body against the account's order schema (API.AccountsAPI.GetOrderSchemas).
 type Order map[string]interface{}
+
+// orderAssetTypes maps the canonical wire values and the uppercase read-model
+// names (FDXAssetType) to the value the order API accepts. Same table as the
+// Node SDK (toOrderAssetTypeWire).
+var orderAssetTypes = map[string]string{
+	"EQUITY": "equity", "OPTION": "equity_option", "EQUITY_OPTION": "equity_option",
+	"CRYPTO": "crypto", "FUTURE": "future", "FUTURE_OPTION": "future_option",
+	"FOREX": "forex", "BOND": "bond", "CFD": "cfd", "EVENT_CONTRACT": "event_contract",
+}
 
 func orderPayload(order Order) AccountOrderPayload {
 	payload := AccountOrderPayload{AdditionalProperties: map[string]interface{}{}}
 	for k, v := range order {
+		if k == "assetType" || k == "asset_type" {
+			if text, ok := v.(string); ok {
+				if wire, known := orderAssetTypes[strings.ToUpper(strings.TrimSpace(text))]; known {
+					v = wire
+				}
+			}
+		}
 		payload.AdditionalProperties[k] = v
 	}
 	return payload
 }
 
+// OrderOption sets an optional field of an order command.
+type OrderOption func(*AccountOrderCommandRequest)
+
+// WithOrderBroker sends the broker hint (the broker id, for example
+// "alpaca") with PlaceOrder or ModifyOrder.
+func WithOrderBroker(broker string) OrderOption {
+	return func(r *AccountOrderCommandRequest) { r.SetBroker(broker) }
+}
+
+func orderCommand(order Order, opts []OrderOption) *AccountOrderCommandRequest {
+	req := NewAccountOrderCommandRequest(orderPayload(order))
+	for _, opt := range opts {
+		opt(req)
+	}
+	return req
+}
+
 // PlaceOrder submits an order. idempotencyKey is required: it makes the call
-// safe to retry and is how Finatic deduplicates commands.
+// safe to retry and is how Finatic deduplicates commands. A known assetType
+// (including the uppercase read-model names such as "EQUITY" or "OPTION") is
+// sent as the lowercase wire value.
 //
 //	result, err := client.PlaceOrder(ctx, accountID,
-//		finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
+//		finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "limit", "action": "buy", "orderQty": "1", "price": "190.50", "timeInForce": "day"},
 //		"partner-order-123")
-func (c *Client) PlaceOrder(ctx context.Context, accountID string, order Order, idempotencyKey string) (*FDXBrokerOrderCommandResult, error) {
+func (c *Client) PlaceOrder(ctx context.Context, accountID string, order Order, idempotencyKey string, opts ...OrderOption) (*FDXBrokerOrderCommandResult, error) {
 	if strings.TrimSpace(idempotencyKey) == "" {
 		return nil, errors.New("finatic: PlaceOrder needs an idempotency key")
 	}
-	body := NewAccountOrderCommandRequest(orderPayload(order))
+	body := orderCommand(order, opts)
 	resp, httpResp, err := c.API.AccountsAPI.PlaceOrder(c.Context(ctx), accountID).
 		IdempotencyKey(idempotencyKey).AccountOrderCommandRequest(*body).Execute()
 	if err != nil {
@@ -48,12 +84,16 @@ func (c *Client) PlaceOrder(ctx context.Context, accountID string, order Order, 
 }
 
 // ModifyOrder changes an open order (brokers without native modify are
-// handled server-side as cancel + replace). idempotencyKey is required.
-func (c *Client) ModifyOrder(ctx context.Context, accountID, orderID string, order Order, idempotencyKey string) (*FDXBrokerOrderCommandResult, error) {
+// handled server-side as cancel + replace). Send only the fields that change,
+// with their wire names (orderQty, price, stopPrice, timeInForce).
+// idempotencyKey is required.
+//
+//	_, err := client.ModifyOrder(ctx, accountID, orderID, finatic.Order{"price": "10.50", "orderQty": "2"}, "partner-modify-1")
+func (c *Client) ModifyOrder(ctx context.Context, accountID, orderID string, order Order, idempotencyKey string, opts ...OrderOption) (*FDXBrokerOrderCommandResult, error) {
 	if strings.TrimSpace(idempotencyKey) == "" {
 		return nil, errors.New("finatic: ModifyOrder needs an idempotency key")
 	}
-	body := NewAccountOrderCommandRequest(orderPayload(order))
+	body := orderCommand(order, opts)
 	resp, httpResp, err := c.API.AccountsAPI.ModifyOrder(c.Context(ctx), accountID, orderID).
 		IdempotencyKey(idempotencyKey).AccountOrderCommandRequest(*body).Execute()
 	if err != nil {

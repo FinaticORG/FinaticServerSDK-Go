@@ -44,7 +44,9 @@ func (v *CatalogEnvironment) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid CatalogEnvironment", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewCatalogEnvironmentFromValue returns a pointer to a valid CatalogEnvironment

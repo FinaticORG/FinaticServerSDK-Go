@@ -48,7 +48,9 @@ func (v *FDXSecurityIdType) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FDXSecurityIdType", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFDXSecurityIdTypeFromValue returns a pointer to a valid FDXSecurityIdType

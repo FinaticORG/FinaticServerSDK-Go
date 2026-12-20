@@ -75,13 +75,16 @@ authenticates with the current session.
 
 Fetch the broker schema (`client.API.AccountsAPI.GetOrderSchemas`), then send
 an idempotent command. `finatic.Order` is a free-form map: standard and
-provider-specific fields are sent as given.
+provider-specific fields are sent as given. Send prices and quantities as
+decimal strings so they stay exact. `finatic.WithOrderBroker("alpaca")` adds the
+optional broker hint.
 
 ```go
 result, err := client.PlaceOrder(ctx, accountID,
-	finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
+	finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "limit", "action": "buy", "orderQty": "1", "price": "190.50", "timeInForce": "day"},
 	"partner-order-123") // Idempotency-Key, required
-_, err = client.ModifyOrder(ctx, accountID, orderID, finatic.Order{"limitPrice": "10.50"}, "partner-modify-1")
+// Modify sends only the changed fields, with their wire names: orderQty, price, stopPrice, timeInForce.
+_, err = client.ModifyOrder(ctx, accountID, orderID, finatic.Order{"price": "10.50", "orderQty": "2"}, "partner-modify-1")
 _, err = client.CancelOrder(ctx, accountID, orderID, "partner-cancel-1")
 ```
 

@@ -46,7 +46,9 @@ func (v *FDXOrderSide) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FDXOrderSide", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFDXOrderSideFromValue returns a pointer to a valid FDXOrderSide

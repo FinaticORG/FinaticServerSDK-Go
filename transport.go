@@ -7,6 +7,7 @@ import (
 	"errors"
 	"math/rand/v2"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -40,6 +41,10 @@ func IsRetryableRequest(method string, header http.Header) bool {
 	return false
 }
 
+// retryAfterSeconds is delta-seconds: digits with an optional fraction. It
+// rejects NaN, Inf, exponents and signs that strconv.ParseFloat accepts.
+var retryAfterSeconds = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
+
 // ParseRetryAfter returns the wait a Retry-After value asks for (delta-seconds
 // or HTTP-date). ok is false when the value is missing or unparseable.
 func ParseRetryAfter(value string, now time.Time) (wait time.Duration, ok bool) {
@@ -47,9 +52,15 @@ func ParseRetryAfter(value string, now time.Time) (wait time.Duration, ok bool) 
 	if text == "" {
 		return 0, false
 	}
-	if seconds, err := strconv.ParseFloat(text, 64); err == nil {
-		if seconds < 0 {
-			seconds = 0
+	if retryAfterSeconds.MatchString(text) {
+		seconds, err := strconv.ParseFloat(text, 64)
+		if err != nil {
+			return 0, false
+		}
+		// Cap before converting: a huge value overflows time.Duration. Anything
+		// over RetryAfterMax ends retrying anyway.
+		if limit := float64(RetryAfterMax/time.Second) + 1; seconds > limit {
+			seconds = limit
 		}
 		return time.Duration(seconds * float64(time.Second)), true
 	}

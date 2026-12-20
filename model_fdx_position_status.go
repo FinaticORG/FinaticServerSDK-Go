@@ -44,7 +44,9 @@ func (v *FDXPositionStatus) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FDXPositionStatus", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFDXPositionStatusFromValue returns a pointer to a valid FDXPositionStatus

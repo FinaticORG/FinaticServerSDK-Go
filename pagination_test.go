@@ -2,6 +2,7 @@ package finatic
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -55,14 +56,16 @@ func TestIterateStopsOnRepeatedToken(t *testing.T) {
 	})
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
 	n := 0
+	var gotErr error
 	for _, err := range c.IterateTransactions(context.Background(), "acct_1", 0) {
 		if err != nil {
-			t.Fatal(err)
+			gotErr = err
+			continue
 		}
 		n++
 	}
-	if calls != 2 || n != 2 {
-		t.Fatalf("calls %d rows %d", calls, n)
+	if calls != 2 || n != 2 || !errors.Is(gotErr, ErrPaginationCursor) {
+		t.Fatalf("calls %d rows %d err %v", calls, n, gotErr)
 	}
 }
 
@@ -146,11 +149,14 @@ func TestPaginateGenericTokenAndOffset(t *testing.T) {
 		if c.Offset == 0 {
 			return Page[int]{Rows: []int{1, 2}, Meta: map[string]interface{}{"has_more": true, "next_offset": float64(2)}}, nil
 		}
-		// Offset that does not advance stops the loop.
+		// Offset that does not advance is an error, not a silent stop.
 		return Page[int]{Rows: []int{3}, Meta: map[string]interface{}{"has_more": true, "next_offset": float64(2)}}, nil
 	}) {
 		if err != nil {
-			t.Fatal(err)
+			if !errors.Is(err, ErrPaginationCursor) {
+				t.Fatal(err)
+			}
+			continue
 		}
 		got = append(got, r)
 	}
@@ -161,13 +167,47 @@ func TestPaginateGenericTokenAndOffset(t *testing.T) {
 
 func TestPaginateStopsOnRepeatedTokenAndSurfacesError(t *testing.T) {
 	calls := 0
-	for range Paginate(func(c Cursor) (Page[int], error) {
+	var cursorErr error
+	for _, err := range Paginate(func(c Cursor) (Page[int], error) {
 		calls++
 		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true, "next_page_token": "same"}}, nil
 	}) {
+		if err != nil {
+			cursorErr = err
+		}
 	}
-	if calls != 2 {
-		t.Fatalf("calls = %d, want 2", calls)
+	if calls != 2 || !errors.Is(cursorErr, ErrPaginationCursor) {
+		t.Fatalf("calls = %d err %v, want 2 and ErrPaginationCursor", calls, cursorErr)
+	}
+
+	// A-B-A loop: a token seen two pages ago is caught too.
+	tokens := []string{"A", "B", "A"}
+	calls = 0
+	cursorErr = nil
+	for _, err := range Paginate(func(c Cursor) (Page[int], error) {
+		next := tokens[calls]
+		calls++
+		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true, "next_page_token": next}}, nil
+	}) {
+		if err != nil {
+			cursorErr = err
+		}
+	}
+	if calls != 3 || !errors.Is(cursorErr, ErrPaginationCursor) {
+		t.Fatalf("A-B-A: calls = %d err %v", calls, cursorErr)
+	}
+
+	// has_more with no cursor at all.
+	cursorErr = nil
+	for _, err := range Paginate(func(c Cursor) (Page[int], error) {
+		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true}}, nil
+	}) {
+		if err != nil {
+			cursorErr = err
+		}
+	}
+	if !errors.Is(cursorErr, ErrPaginationCursor) {
+		t.Fatalf("missing cursor: err %v", cursorErr)
 	}
 
 	boom := &APIError{StatusCode: 500, Message: "boom"}

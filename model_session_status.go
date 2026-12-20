@@ -50,7 +50,9 @@ func (v *SessionStatus) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid SessionStatus", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewSessionStatusFromValue returns a pointer to a valid SessionStatus

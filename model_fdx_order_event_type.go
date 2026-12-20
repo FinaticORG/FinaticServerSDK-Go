@@ -76,7 +76,9 @@ func (v *FDXOrderEventType) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FDXOrderEventType", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFDXOrderEventTypeFromValue returns a pointer to a valid FDXOrderEventType

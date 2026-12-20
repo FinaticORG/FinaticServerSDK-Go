@@ -28,7 +28,10 @@ const (
 	RealtimeMaxMissed    = 2
 	RealtimeBackoffBase  = 500 * time.Millisecond
 	RealtimeBackoffMax   = 30 * time.Second
-	realtimeDedupeSize   = 1000
+	// RealtimeConnectFailureReport is how many connection attempts in a row
+	// may fail (ticket or dial) before OnError hears about it. Retrying goes on.
+	RealtimeConnectFailureReport = 5
+	realtimeDedupeSize           = 1000
 	// The server drops client frames past ready.limits.maxMessagesPerSecond
 	// (10 when ready carries none): sends are queued to stay under it.
 	realtimeDefaultMessagesPerSecond = 10
@@ -429,26 +432,15 @@ func (p *sendPacer) wait() time.Duration {
 	return w
 }
 
-func (r *RealtimeClient) writeLocked(conn RealtimeSocket, p *sendPacer, data []byte) {
-	p.sentAt = append(p.sentAt, time.Now())
-	if len(p.sentAt) > p.limit {
-		p.sentAt = p.sentAt[len(p.sentAt)-p.limit:]
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	_ = conn.Write(ctx, data)
-}
-
+// sendLocked queues a frame. One drain goroutine per connection writes the
+// queue in order without holding r.mu, so a slow socket write (up to 10 s)
+// never blocks reads, pings, Subscribe or Close (COV15-11).
 func (r *RealtimeClient) sendLocked(frame map[string]interface{}) {
 	conn, p := r.conn, r.pacer
 	if conn == nil || p == nil {
 		return
 	}
 	data, _ := json.Marshal(frame)
-	if len(p.outbox) == 0 && p.wait() == 0 {
-		r.writeLocked(conn, p, data)
-		return
-	}
 	p.outbox = append(p.outbox, data)
 	if !p.draining {
 		p.draining = true
@@ -475,8 +467,29 @@ func (r *RealtimeClient) drain(conn RealtimeSocket, p *sendPacer) {
 		}
 		data := p.outbox[0]
 		p.outbox = p.outbox[1:]
-		r.writeLocked(conn, p, data)
+		p.sentAt = append(p.sentAt, time.Now())
+		if len(p.sentAt) > p.limit {
+			p.sentAt = p.sentAt[len(p.sentAt)-p.limit:]
+		}
 		r.mu.Unlock()
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		_ = conn.Write(ctx, data)
+		cancel()
+	}
+}
+
+// waitFlushed waits until p has no queued frames and no write in progress,
+// or until limit passes.
+func (r *RealtimeClient) waitFlushed(p *sendPacer, limit time.Duration) {
+	deadline := time.Now().Add(limit)
+	for {
+		r.mu.Lock()
+		busy := p.draining || len(p.outbox) > 0
+		r.mu.Unlock()
+		if !busy || time.Now().After(deadline) {
+			return
+		}
+		time.Sleep(2 * time.Millisecond)
 	}
 }
 
@@ -534,7 +547,14 @@ func (r *RealtimeClient) run(ctx context.Context) {
 			delay = 0
 		}
 		r.attempt++
+		report := rerr != nil && r.attempt == RealtimeConnectFailureReport
 		r.mu.Unlock()
+		if report {
+			r.emitError(&RealtimeError{
+				Message: fmt.Sprintf("could not connect after %d attempts (%s); still retrying", RealtimeConnectFailureReport, rerr.Message),
+				Code:    "connect_failed",
+			})
+		}
 		r.setStatus(ctx, RealtimeReconnecting, nil)
 		if err := r.sleep(ctx, delay); err != nil {
 			return
@@ -575,7 +595,7 @@ func (r *RealtimeClient) session(ctx context.Context) (outcome, *RealtimeError) 
 		case 400, 401, 403, 404, 422:
 			return outFatal, &RealtimeError{Message: err.Error(), Code: strconv.Itoa(ticketStatus(err))}
 		}
-		return outRetry, nil
+		return outRetry, &RealtimeError{Message: "realtime ticket request failed"}
 	}
 	base := ticket.URL
 	sep := "?"
@@ -590,7 +610,8 @@ func (r *RealtimeClient) session(ctx context.Context) (outcome, *RealtimeError) 
 		return outStopped, nil
 	}
 	if err != nil {
-		return outRetry, nil
+		// The dial error can carry the ticket URL, so it is not repeated.
+		return outRetry, &RealtimeError{Message: "WebSocket dial failed"}
 	}
 
 	// The read context is not cancelled with ctx: cancelling a read aborts
@@ -604,6 +625,9 @@ func (r *RealtimeClient) session(ctx context.Context) (outcome, *RealtimeError) 
 	r.pacer = pacer
 	r.mu.Unlock()
 	defer func() {
+		// Let queued frames (an unsubscribe just before Close) reach the
+		// socket before it closes; bounded so a dead socket cannot hold us.
+		r.waitFlushed(pacer, 2*time.Second)
 		r.mu.Lock()
 		if r.conn == conn {
 			r.conn = nil
@@ -802,7 +826,11 @@ func (r *RealtimeClient) handleEvent(frame map[string]json.RawMessage) {
 type lenientPayload FDXWebhookPayload
 
 // isDuplicateLocked implements at-least-once dedupe (capacity 1000).
+// An event without an id is never treated as a duplicate (COV15-15).
 func (r *RealtimeClient) isDuplicateLocked(subID, eventID string) bool {
+	if eventID == "" {
+		return false
+	}
 	key := subID + ":" + eventID
 	if _, ok := r.seen[key]; ok {
 		return true

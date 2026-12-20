@@ -70,7 +70,9 @@ func (v *FDXOrderStatus) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FDXOrderStatus", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFDXOrderStatusFromValue returns a pointer to a valid FDXOrderStatus

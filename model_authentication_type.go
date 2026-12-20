@@ -48,7 +48,9 @@ func (v *AuthenticationType) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid AuthenticationType", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewAuthenticationTypeFromValue returns a pointer to a valid AuthenticationType

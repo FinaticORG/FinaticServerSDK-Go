@@ -50,7 +50,9 @@ func (v *FDXTimeInForce) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FDXTimeInForce", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFDXTimeInForceFromValue returns a pointer to a valid FDXTimeInForce

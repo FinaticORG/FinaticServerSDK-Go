@@ -46,7 +46,9 @@ func (v *ReleaseStage) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid ReleaseStage", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewReleaseStageFromValue returns a pointer to a valid ReleaseStage

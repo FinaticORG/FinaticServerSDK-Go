@@ -18,6 +18,7 @@ type fakeSocket struct {
 	mu     sync.Mutex
 	writes []map[string]interface{}
 	closed bool
+	block  chan struct{} // when set, Write waits for it to close
 }
 
 func newFakeSocket() *fakeSocket { return &fakeSocket{in: make(chan item, 64)} }
@@ -32,6 +33,12 @@ func (f *fakeSocket) Read(ctx context.Context) ([]byte, error) {
 }
 
 func (f *fakeSocket) Write(_ context.Context, data []byte) error {
+	f.mu.Lock()
+	block := f.block
+	f.mu.Unlock()
+	if block != nil {
+		<-block
+	}
 	var m map[string]interface{}
 	_ = json.Unmarshal(data, &m)
 	f.mu.Lock()

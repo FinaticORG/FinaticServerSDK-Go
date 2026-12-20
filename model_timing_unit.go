@@ -44,7 +44,9 @@ func (v *TimingUnit) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid TimingUnit", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewTimingUnitFromValue returns a pointer to a valid TimingUnit

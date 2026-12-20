@@ -46,7 +46,9 @@ func (v *StreamCapability) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid StreamCapability", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewStreamCapabilityFromValue returns a pointer to a valid StreamCapability

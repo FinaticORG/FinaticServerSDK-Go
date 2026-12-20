@@ -46,7 +46,9 @@ func (v *FeatureSupportLevel) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FeatureSupportLevel", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFeatureSupportLevelFromValue returns a pointer to a valid FeatureSupportLevel
