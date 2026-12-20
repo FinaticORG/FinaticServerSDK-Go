@@ -6,6 +6,13 @@
 - **BREAKING (models):** `float64` fields and setters take `Decimal`.
 - **Fix (webhooks):** `VerifyWebhook` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** the API dropped grouped-sync summaries, so `DecodeGroupedSyncWebhook`, `GroupedSyncEventResources` and `WebhookEvent.SyncSummary` are removed. Signature verification is unchanged.
 - **Spec:** regenerated from FinaticAPI develop: adds `CreateConnectLink`, `RotateWebhookSecret`, `ResumeWebhookSubscription`, `ListWebhookRedeliveries`, `CreateWebhookRedelivery`, `GetWebhookRedelivery`. **BREAKING:** removes `CompanyAPI` (mt-ingest-host) and `IterateAccountResource`, both removed from the API. List `meta` is the typed `PageMeta`; `finatic.MetaOf(s.Meta)` gives the map a `Page` carries.
+- **Security (debug):** `Configuration.Debug` logs headers only, with `X-Api-Key`, `X-Session-Id`, `Authorization` and cookies masked. Request and response bodies (session ids, webhook secrets, realtime tickets) are no longer logged.
+- **Security:** `Client` and `Session` print no secrets with `%v`, `%+v`, `%#v` or `%s` (the API key, session id and raw session response are redacted). An invalid portal URL error no longer quotes the URL.
+- **Fix (models):** an enum value newer than this SDK (a new order status, order type or asset type) is kept instead of failing the whole response; `IsValid()` reports whether the value is known.
+- **Fix (orders):** docs and tests use the wire fields `orderQty`, `action`, `price` and `stopPrice` (modify examples used `limitPrice`, which the API does not accept). A known `assetType`, including the uppercase read-model names (`EQUITY`, `OPTION`), is sent as the lowercase wire value. `PlaceOrder` and `ModifyOrder` take `finatic.WithOrderBroker(id)` for the optional broker hint.
+- **BREAKING (pagination):** when `has_more` is true but the cursor is missing, repeats any earlier page (including A-B-A loops) or the offset does not advance, `Paginate` and the `Iterate*` helpers now yield an error wrapping `ErrPaginationCursor` instead of stopping silently with a truncated list.
+- **Fix (retry):** `Retry-After` delta-seconds must be digits (with an optional fraction); `NaN`, `Inf`, exponents and signs are ignored, and a huge value no longer overflows the wait. `WithTimeout` is documented as a total limit that includes retries.
+- **Fix (realtime):** events without an `eventId` are no longer dropped as duplicates. After 5 failed connection attempts in a row, `OnError` gets a `connect_failed` error (retrying continues). Socket writes no longer hold the client lock, so a slow write does not stall reads, pings, `Subscribe` or `Close`; queued frames are flushed before the socket closes.
 
 ## 0.4.1
 

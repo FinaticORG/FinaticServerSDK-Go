@@ -58,7 +58,9 @@ func (v *FDXAssetType) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid FDXAssetType", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewFDXAssetTypeFromValue returns a pointer to a valid FDXAssetType

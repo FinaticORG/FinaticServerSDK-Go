@@ -5,6 +5,7 @@ package finatic
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"iter"
 	"net/http"
@@ -38,11 +39,18 @@ type Cursor struct {
 	Offset int32
 }
 
+// ErrPaginationCursor is wrapped by the error Paginate yields when
+// meta.has_more is true but the next cursor is missing, empty, already seen or
+// does not advance. Stopping there would return a truncated listing that looks
+// complete, so it is an error (check it with errors.Is).
+var ErrPaginationCursor = errors.New("finatic: list has more rows but no usable cursor")
+
 // Paginate yields every row of any generated list call, lazily, one page at a
 // time. fetch gets the cursor for the next page and returns its rows and meta;
 // it follows meta.next_page_token (token mode) or meta.next_offset (offset
-// mode) while meta.has_more is true. It stops on a repeated token, an offset
-// that does not advance, or an error (yielded once as the second value).
+// mode) while meta.has_more is true. An error is yielded once as the second
+// value: a fetch error, or ErrPaginationCursor when has_more is true but the
+// cursor is missing, repeats any earlier token, or the offset does not advance.
 //
 //	rows := finatic.Paginate(func(c finatic.Cursor) (finatic.Page[finatic.FDXBrokerOrder], error) {
 //		req := client.API.AccountsAPI.ListOrders(client.Context(ctx), accountID)
@@ -59,6 +67,11 @@ type Cursor struct {
 func Paginate[T any](fetch func(cursor Cursor) (Page[T], error)) iter.Seq2[T, error] {
 	return func(yield func(T, error) bool) {
 		var cur Cursor
+		seen := map[string]bool{}
+		fail := func(reason string) {
+			var zero T
+			yield(zero, fmt.Errorf("%w: %s", ErrPaginationCursor, reason))
+		}
 		for {
 			p, err := fetch(cur)
 			if err != nil {
@@ -75,14 +88,21 @@ func Paginate[T any](fetch func(cursor Cursor) (Page[T], error)) iter.Seq2[T, er
 				return
 			}
 			if next, _ := p.Meta["next_page_token"].(string); next != "" {
-				if next == cur.Token {
+				if seen[next] || next == cur.Token {
+					fail("next_page_token repeats an earlier page")
 					return
 				}
+				seen[next] = true
 				cur = Cursor{Token: next}
 				continue
 			}
 			next, ok := p.Meta["next_offset"].(float64)
-			if !ok || int32(next) <= cur.Offset {
+			if !ok {
+				fail("no next_page_token or next_offset")
+				return
+			}
+			if int32(next) <= cur.Offset {
+				fail("next_offset does not advance")
 				return
 			}
 			cur = Cursor{Offset: int32(next)}

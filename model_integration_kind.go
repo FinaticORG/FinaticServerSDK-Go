@@ -48,7 +48,9 @@ func (v *IntegrationKind) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid IntegrationKind", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewIntegrationKindFromValue returns a pointer to a valid IntegrationKind

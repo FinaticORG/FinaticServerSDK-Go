@@ -75,7 +75,10 @@ func WithEnvironment(env Environment) Option { return func(o *options) { o.envir
 // FINATIC_MAX_RETRIES; 0 disables).
 func WithMaxRetries(n int) Option { return func(o *options) { o.maxRetries = &n } }
 
-// WithTimeout sets the per-request timeout on the HTTP client (default none).
+// WithTimeout sets http.Client.Timeout (default none). It is a total limit for
+// one call, retries and Retry-After waits included: a Retry-After longer than
+// what is left ends the call with a timeout error. Use a context deadline per
+// call if you need a different budget.
 func WithTimeout(d time.Duration) Option { return func(o *options) { o.timeout = d } }
 
 // WithHTTPClient uses your *http.Client. Its Transport is wrapped (not
@@ -473,7 +476,8 @@ func (c *Client) GetPortalURL(ctx context.Context, opts PortalOptions) (string, 
 func BuildPortalURL(portalURL string, opts PortalOptions) (string, error) {
 	u, err := url.Parse(portalURL)
 	if err != nil || u.Scheme == "" || u.Host == "" {
-		return "", fmt.Errorf("finatic: invalid portal URL received from API: %q", portalURL)
+		// The URL is a secret (it carries the session), so it is not quoted.
+		return "", errors.New("finatic: invalid portal URL received from API")
 	}
 	q := u.Query()
 	switch {

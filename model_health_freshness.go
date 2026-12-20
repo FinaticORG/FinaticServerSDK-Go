@@ -46,7 +46,9 @@ func (v *HealthFreshness) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid HealthFreshness", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewHealthFreshnessFromValue returns a pointer to a valid HealthFreshness

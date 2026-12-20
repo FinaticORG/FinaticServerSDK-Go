@@ -23,9 +23,9 @@ func TestPlaceOrderSendsEveryField(t *testing.T) {
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
 	c.SetSession("sess_1")
 	result, err := c.PlaceOrder(context.Background(), "acct_1", Order{
-		"symbol": "AAPL", "quantity": "1", "side": "buy", "type": "market", "orderType": "market",
-		"timeInForce": "day", "providerSpecificFlag": "x",
-	}, "partner-order-123")
+		"symbol": "AAPL", "assetType": "EQUITY", "orderQty": "1", "action": "buy", "orderType": "limit",
+		"price": "190.50", "timeInForce": "day", "providerSpecificFlag": "x",
+	}, "partner-order-123", WithOrderBroker("alpaca"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,10 +33,13 @@ func TestPlaceOrderSendsEveryField(t *testing.T) {
 		t.Fatalf("result = %+v", result)
 	}
 	order, _ := body["order"].(map[string]interface{})
-	for _, field := range []string{"symbol", "quantity", "side", "type", "orderType", "timeInForce", "providerSpecificFlag"} {
+	for _, field := range []string{"symbol", "orderQty", "action", "orderType", "price", "timeInForce", "providerSpecificFlag"} {
 		if order[field] == nil {
 			t.Fatalf("order body lost %q: %v", field, body)
 		}
+	}
+	if order["assetType"] != "equity" || order["price"] != "190.50" || body["broker"] != "alpaca" {
+		t.Fatalf("assetType/price/broker on the wire: %v", body)
 	}
 	if key != "partner-order-123" {
 		t.Fatalf("Idempotency-Key = %q", key)
@@ -62,10 +65,10 @@ func TestModifyAndCancelOrder(t *testing.T) {
 		},
 	})
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
-	if _, err := c.ModifyOrder(context.Background(), "acct_1", "o1", Order{"limitPrice": "10.5"}, "m1"); err != nil {
+	if _, err := c.ModifyOrder(context.Background(), "acct_1", "o1", Order{"price": "10.5", "orderQty": "2", "stopPrice": "9.5"}, "m1"); err != nil {
 		t.Fatal(err)
 	}
-	if modified["order"].(map[string]interface{})["limitPrice"] != "10.5" {
+	if m := modified["order"].(map[string]interface{}); m["price"] != "10.5" || m["orderQty"] != "2" || m["stopPrice"] != "9.5" {
 		t.Fatalf("modify body = %v", modified)
 	}
 	if _, err := c.CancelOrder(context.Background(), "acct_1", "o1", "c1"); err != nil {

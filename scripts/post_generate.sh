@@ -15,6 +15,38 @@ for path in pathlib.Path(".").glob("model_*.go"):
     if fixed != text:
         path.write_text(fixed)
 PY
+# Debug logging (Configuration.Debug) dumps headers only and masks credentials
+# (COV15-08): bodies carry session ids, webhook secrets and realtime tickets.
+python3 - <<'PY2'
+import pathlib
+p = pathlib.Path("client.go")
+text = p.read_text()
+for old, new in [
+    ("httputil.DumpRequestOut(request, true)", "httputil.DumpRequestOut(request, false)"),
+    ("httputil.DumpResponse(resp, true)", "httputil.DumpResponse(resp, false)"),
+    ('log.Printf("\\n%s\\n", string(dump))', 'log.Printf("\\n%s\\n", redactDebugDump(dump))'),
+]:
+    if old not in text:
+        raise SystemExit(f"post_generate: client.go no longer contains {old!r}")
+    text = text.replace(old, new)
+p.write_text(text)
+PY2
+# An enum value newer than this SDK is kept, not rejected (COV15-05): one new
+# order status must not fail a whole page. IsValid() reports whether it is known.
+python3 - <<'PY2'
+import pathlib, re
+pat = re.compile(r'\n\treturn fmt\.Errorf\("%\+v is not a valid (\w+)", value\)\n}')
+repl = "\n\t// Unknown (newer) value: keep it; IsValid() reports false.\n\t*v = enumTypeValue\n\treturn nil\n}"
+count = 0
+for path in pathlib.Path(".").glob("model_*.go"):
+    text = path.read_text()
+    fixed, n = pat.subn(repl, text)
+    if n:
+        count += n
+        path.write_text(fixed)
+if count == 0:
+    raise SystemExit("post_generate: no enum UnmarshalJSON found to relax")
+PY2
 mapfile -t files < <(grep '\.go$' .openapi-generator/FILES; echo webhook_event_types.go)
 if command -v gofmt >/dev/null 2>&1; then
   gofmt -w "${files[@]}"

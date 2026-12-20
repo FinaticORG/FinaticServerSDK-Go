@@ -48,7 +48,9 @@ func (v *ModifyStrategy) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid ModifyStrategy", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewModifyStrategyFromValue returns a pointer to a valid ModifyStrategy

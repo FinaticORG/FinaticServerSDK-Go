@@ -44,7 +44,9 @@ func (v *TimingTransport) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid TimingTransport", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewTimingTransportFromValue returns a pointer to a valid TimingTransport

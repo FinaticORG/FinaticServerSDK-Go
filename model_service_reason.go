@@ -50,7 +50,9 @@ func (v *ServiceReason) UnmarshalJSON(src []byte) error {
 		}
 	}
 
-	return fmt.Errorf("%+v is not a valid ServiceReason", value)
+	// Unknown (newer) value: keep it; IsValid() reports false.
+	*v = enumTypeValue
+	return nil
 }
 
 // NewServiceReasonFromValue returns a pointer to a valid ServiceReason
