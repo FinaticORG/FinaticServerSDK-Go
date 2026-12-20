@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   lag:
-    uses: FinaticORG/.github/.github/workflows/sdk-spec-lag.yml@303d45d680c7c87955abbcfedef9035f58579c5b
+    uses: FinaticORG/.github/.github/workflows/sdk-spec-lag.yml@6ba415388bce8fa192f6e07a0b2e2e0fe1f7c394
     with:
-      tooling_ref: 303d45d680c7c87955abbcfedef9035f58579c5b
+      tooling_ref: 6ba415388bce8fa192f6e07a0b2e2e0fe1f7c394
     secrets: inherit
