@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // Order is a broker order body. Standard fields (symbol, assetType, orderType,
@@ -29,7 +30,7 @@ func orderPayload(order Order) AccountOrderPayload {
 //		finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
 //		"partner-order-123")
 func (c *Client) PlaceOrder(ctx context.Context, accountID string, order Order, idempotencyKey string) (*FDXBrokerOrderCommandResult, error) {
-	if idempotencyKey == "" {
+	if strings.TrimSpace(idempotencyKey) == "" {
 		return nil, errors.New("finatic: PlaceOrder needs an idempotency key")
 	}
 	body := NewAccountOrderCommandRequest(orderPayload(order))
@@ -49,7 +50,7 @@ func (c *Client) PlaceOrder(ctx context.Context, accountID string, order Order, 
 // ModifyOrder changes an open order (brokers without native modify are
 // handled server-side as cancel + replace). idempotencyKey is required.
 func (c *Client) ModifyOrder(ctx context.Context, accountID, orderID string, order Order, idempotencyKey string) (*FDXBrokerOrderCommandResult, error) {
-	if idempotencyKey == "" {
+	if strings.TrimSpace(idempotencyKey) == "" {
 		return nil, errors.New("finatic: ModifyOrder needs an idempotency key")
 	}
 	body := NewAccountOrderCommandRequest(orderPayload(order))
@@ -68,7 +69,7 @@ func (c *Client) ModifyOrder(ctx context.Context, accountID, orderID string, ord
 
 // CancelOrder cancels an order. idempotencyKey is required.
 func (c *Client) CancelOrder(ctx context.Context, accountID, orderID, idempotencyKey string) (*FDXBrokerOrderCommandResult, error) {
-	if idempotencyKey == "" {
+	if strings.TrimSpace(idempotencyKey) == "" {
 		return nil, errors.New("finatic: CancelOrder needs an idempotency key")
 	}
 	resp, httpResp, err := c.API.AccountsAPI.CancelOrder(c.Context(ctx), accountID, orderID).
