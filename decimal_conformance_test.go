@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -33,6 +34,12 @@ type decimalVectors struct {
 		Value            string `json:"value"`
 		ExpectWireNumber string `json:"expect_wire_number"`
 	} `json:"serialize"`
+	SerializeFloat []struct {
+		Name             string `json:"name"`
+		Double           string `json:"double"`
+		ExpectWireNumber string `json:"expect_wire_number"`
+	} `json:"serialize_float"`
+	SerializeFloatReject []string `json:"serialize_float_reject"`
 }
 
 type decimalCase struct {
@@ -334,6 +341,61 @@ func TestOrderBodyWritesTheExactDigits(t *testing.T) {
 				t.Fatalf("wire %s does not carry the number %s", wire, c.ExpectWireNumber)
 			}
 		})
+	}
+}
+
+func placeWire(t *testing.T, body Order) (string, error) {
+	t.Helper()
+	var wire string
+	srv, _ := fakeAPI(t, map[string]func(r *http.Request) (int, string){
+		"POST /api/v1/accounts/acct_1/orders": func(r *http.Request) (int, string) {
+			raw, _ := io.ReadAll(r.Body)
+			wire = string(raw)
+			return 200, envelope(map[string]interface{}{"action": "place", "accepted": true, "order": order("o1")}, nil)
+		},
+	})
+	cl := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
+	_, err := cl.PlaceOrder(context.Background(), "acct_1", body, "key-1")
+	return wire, err
+}
+
+// Floats are accepted on input and converted by the shortest round-trip rule (decimal-rule.md, Floats).
+func TestNativeFloatIsWrittenAsShortestDigits(t *testing.T) {
+	var v decimalVectors
+	loadVectors(t, "decimal.json", &v)
+	if len(v.SerializeFloat) < 10 {
+		t.Fatal("no float vectors")
+	}
+	for _, c := range v.SerializeFloat {
+		c := c
+		t.Run(c.Name, func(t *testing.T) {
+			f, err := strconv.ParseFloat(c.Double, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wire, err := placeWire(t, Order{"symbol": "AAPL", "price": f, "legs": []interface{}{map[string]interface{}{"quantity": f}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(wire, `"price":`+c.ExpectWireNumber+`,`) && !strings.Contains(wire, `"price":`+c.ExpectWireNumber+`}`) {
+				t.Fatalf("wire %s does not carry price %s", wire, c.ExpectWireNumber)
+			}
+			if !strings.Contains(wire, `"quantity":`+c.ExpectWireNumber+`}`) {
+				t.Fatalf("wire %s does not carry nested quantity %s", wire, c.ExpectWireNumber)
+			}
+		})
+	}
+	for _, text := range v.SerializeFloatReject {
+		f, _ := strconv.ParseFloat(text, 64)
+		if _, err := placeWire(t, Order{"symbol": "AAPL", "price": f}); err == nil {
+			t.Fatalf("%s was not rejected", text)
+		}
+	}
+	if d, err := DecimalFromFloat(0.1); err != nil || d != "0.1" {
+		t.Fatalf("DecimalFromFloat(0.1) = %q, %v", d, err)
+	}
+	if d, _ := decimalFromFloat(float64(float32(0.1)), 32); d != "0.1" {
+		t.Fatalf("float32 0.1 = %q", d)
 	}
 }
 
