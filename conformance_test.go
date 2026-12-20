@@ -336,8 +336,10 @@ func TestConformanceRealtimeConstants(t *testing.T) {
 	h := newHarness(t)
 	h.rc.Subscribe(SubscribeOptions{}, func(RealtimeMessage) {})
 	h.nextSocket()
-	if !strings.Contains(h.urls[0], "?"+c.TicketQueryParam+"=") {
-		t.Fatalf("ticket query parameter: %q", h.urls[0])
+	// The ticket now travels in the first auth message, not the URL; the
+	// vector's ticket_query_parameter is kept for the deprecated legacy path.
+	if strings.Contains(h.urls[0], c.TicketQueryParam+"=") {
+		t.Fatalf("ticket must not be in the URL: %q", h.urls[0])
 	}
 }
 
