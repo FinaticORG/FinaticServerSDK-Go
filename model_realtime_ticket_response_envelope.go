@@ -224,7 +224,7 @@ func (o RealtimeTicketResponseEnvelope) ToMap() (map[string]interface{}, error) 
 func (o *RealtimeTicketResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varRealtimeTicketResponseEnvelope := _RealtimeTicketResponseEnvelope{}
 
-	err = json.Unmarshal(data, &varRealtimeTicketResponseEnvelope)
+	err = unmarshalExact(data, &varRealtimeTicketResponseEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *RealtimeTicketResponseEnvelope) UnmarshalJSON(data []byte) (err error) 
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableRealtimeTicketResponseEnvelope) MarshalJSON() ([]byte, error) {
 
 func (v *NullableRealtimeTicketResponseEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

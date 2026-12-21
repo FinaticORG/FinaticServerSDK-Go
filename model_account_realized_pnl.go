@@ -674,7 +674,7 @@ func (o *AccountRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -688,7 +688,7 @@ func (o *AccountRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountRealizedPnl := _AccountRealizedPnl{}
 
-	err = json.Unmarshal(data, &varAccountRealizedPnl)
+	err = unmarshalExact(data, &varAccountRealizedPnl)
 
 	if err != nil {
 		return err
@@ -698,7 +698,7 @@ func (o *AccountRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "basis")
 		delete(additionalProperties, "basisNotice")
 		delete(additionalProperties, "complete")
@@ -755,5 +755,5 @@ func (v NullableAccountRealizedPnl) MarshalJSON() ([]byte, error) {
 
 func (v *NullableAccountRealizedPnl) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

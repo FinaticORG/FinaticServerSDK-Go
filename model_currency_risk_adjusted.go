@@ -420,7 +420,7 @@ func (o *CurrencyRiskAdjusted) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -434,7 +434,7 @@ func (o *CurrencyRiskAdjusted) UnmarshalJSON(data []byte) (err error) {
 
 	varCurrencyRiskAdjusted := _CurrencyRiskAdjusted{}
 
-	err = json.Unmarshal(data, &varCurrencyRiskAdjusted)
+	err = unmarshalExact(data, &varCurrencyRiskAdjusted)
 
 	if err != nil {
 		return err
@@ -444,7 +444,7 @@ func (o *CurrencyRiskAdjusted) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountIds")
 		delete(additionalProperties, "annualizedReturn")
 		delete(additionalProperties, "annualizedVolatility")
@@ -496,5 +496,5 @@ func (v NullableCurrencyRiskAdjusted) MarshalJSON() ([]byte, error) {
 
 func (v *NullableCurrencyRiskAdjusted) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -194,7 +194,7 @@ func VerifyWebhookSecrets(rawBody []byte, header http.Header, secrets []string, 
 		return nil, verifyErr(ReasonInvalidPayload, "webhook body must be a JSON object")
 	}
 	event := &WebhookEvent{Raw: append([]byte(nil), rawBody...)}
-	if err := json.Unmarshal(rawBody, &event.FDXWebhookPayload); err != nil {
+	if err := unmarshalExact(rawBody, &event.FDXWebhookPayload); err != nil {
 		return nil, verifyErr(ReasonInvalidPayload, "signature is valid but the body does not match FDXWebhookPayload: %v", err)
 	}
 	return event, nil

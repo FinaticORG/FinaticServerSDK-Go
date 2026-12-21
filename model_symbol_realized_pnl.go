@@ -325,7 +325,7 @@ func (o *SymbolRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -339,7 +339,7 @@ func (o *SymbolRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 
 	varSymbolRealizedPnl := _SymbolRealizedPnl{}
 
-	err = json.Unmarshal(data, &varSymbolRealizedPnl)
+	err = unmarshalExact(data, &varSymbolRealizedPnl)
 
 	if err != nil {
 		return err
@@ -349,7 +349,7 @@ func (o *SymbolRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "assetClass")
 		delete(additionalProperties, "assumedMultiplier")
 		delete(additionalProperties, "closedQuantity")
@@ -398,5 +398,5 @@ func (v NullableSymbolRealizedPnl) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSymbolRealizedPnl) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

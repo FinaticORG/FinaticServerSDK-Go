@@ -308,7 +308,7 @@ func (o *ConcentrationCoverage) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -322,7 +322,7 @@ func (o *ConcentrationCoverage) UnmarshalJSON(data []byte) (err error) {
 
 	varConcentrationCoverage := _ConcentrationCoverage{}
 
-	err = json.Unmarshal(data, &varConcentrationCoverage)
+	err = unmarshalExact(data, &varConcentrationCoverage)
 
 	if err != nil {
 		return err
@@ -332,7 +332,7 @@ func (o *ConcentrationCoverage) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountsIncluded")
 		delete(additionalProperties, "accountsMissing")
 		delete(additionalProperties, "minValuedShare")
@@ -380,5 +380,5 @@ func (v NullableConcentrationCoverage) MarshalJSON() ([]byte, error) {
 
 func (v *NullableConcentrationCoverage) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -258,7 +258,7 @@ func (o *UserOffboardingResult) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -272,7 +272,7 @@ func (o *UserOffboardingResult) UnmarshalJSON(data []byte) (err error) {
 
 	varUserOffboardingResult := _UserOffboardingResult{}
 
-	err = json.Unmarshal(data, &varUserOffboardingResult)
+	err = unmarshalExact(data, &varUserOffboardingResult)
 
 	if err != nil {
 		return err
@@ -282,7 +282,7 @@ func (o *UserOffboardingResult) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "aggregate_operation_id")
 		delete(additionalProperties, "connection_count")
 		delete(additionalProperties, "connections")
@@ -328,5 +328,5 @@ func (v NullableUserOffboardingResult) MarshalJSON() ([]byte, error) {
 
 func (v *NullableUserOffboardingResult) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -408,7 +408,7 @@ func (o *FDXWebhookPayload) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -422,7 +422,7 @@ func (o *FDXWebhookPayload) UnmarshalJSON(data []byte) (err error) {
 
 	varFDXWebhookPayload := _FDXWebhookPayload{}
 
-	err = json.Unmarshal(data, &varFDXWebhookPayload)
+	err = unmarshalExact(data, &varFDXWebhookPayload)
 
 	if err != nil {
 		return err
@@ -432,7 +432,7 @@ func (o *FDXWebhookPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountId")
 		delete(additionalProperties, "companyAccountId")
 		delete(additionalProperties, "createdAt")
@@ -482,5 +482,5 @@ func (v NullableFDXWebhookPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXWebhookPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

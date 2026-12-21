@@ -25,7 +25,7 @@ type Side2 struct {
 func (dst *Side2) UnmarshalJSON(data []byte) error {
 	var err error
 	// try to unmarshal JSON data into FDXOrderSide
-	err = json.Unmarshal(data, &dst.FDXOrderSide)
+	err = unmarshalExact(data, &dst.FDXOrderSide)
 	if err == nil {
 		jsonFDXOrderSide, _ := json.Marshal(dst.FDXOrderSide)
 		if string(jsonFDXOrderSide) == "{}" { // empty struct
@@ -38,7 +38,7 @@ func (dst *Side2) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -99,5 +99,5 @@ func (v NullableSide2) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSide2) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -146,7 +146,7 @@ func (o AccountRealizedPnlPayload) ToMap() (map[string]interface{}, error) {
 func (o *AccountRealizedPnlPayload) UnmarshalJSON(data []byte) (err error) {
 	varAccountRealizedPnlPayload := _AccountRealizedPnlPayload{}
 
-	err = json.Unmarshal(data, &varAccountRealizedPnlPayload)
+	err = unmarshalExact(data, &varAccountRealizedPnlPayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *AccountRealizedPnlPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableAccountRealizedPnlPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableAccountRealizedPnlPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

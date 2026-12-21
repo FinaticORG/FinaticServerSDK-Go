@@ -129,7 +129,7 @@ func (o *CoverageDateRange) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -143,7 +143,7 @@ func (o *CoverageDateRange) UnmarshalJSON(data []byte) (err error) {
 
 	varCoverageDateRange := _CoverageDateRange{}
 
-	err = json.Unmarshal(data, &varCoverageDateRange)
+	err = unmarshalExact(data, &varCoverageDateRange)
 
 	if err != nil {
 		return err
@@ -153,7 +153,7 @@ func (o *CoverageDateRange) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "end")
 		delete(additionalProperties, "start")
 		o.AdditionalProperties = additionalProperties
@@ -195,5 +195,5 @@ func (v NullableCoverageDateRange) MarshalJSON() ([]byte, error) {
 
 func (v *NullableCoverageDateRange) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

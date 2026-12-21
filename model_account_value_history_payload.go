@@ -146,7 +146,7 @@ func (o AccountValueHistoryPayload) ToMap() (map[string]interface{}, error) {
 func (o *AccountValueHistoryPayload) UnmarshalJSON(data []byte) (err error) {
 	varAccountValueHistoryPayload := _AccountValueHistoryPayload{}
 
-	err = json.Unmarshal(data, &varAccountValueHistoryPayload)
+	err = unmarshalExact(data, &varAccountValueHistoryPayload)
 
 	if err != nil {
 		return err
@@ -156,7 +156,7 @@ func (o *AccountValueHistoryPayload) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "data")
 		delete(additionalProperties, "meta")
 		o.AdditionalProperties = additionalProperties
@@ -198,5 +198,5 @@ func (v NullableAccountValueHistoryPayload) MarshalJSON() ([]byte, error) {
 
 func (v *NullableAccountValueHistoryPayload) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

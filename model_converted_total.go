@@ -447,7 +447,7 @@ func (o *ConvertedTotal) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -461,7 +461,7 @@ func (o *ConvertedTotal) UnmarshalJSON(data []byte) (err error) {
 
 	varConvertedTotal := _ConvertedTotal{}
 
-	err = json.Unmarshal(data, &varConvertedTotal)
+	err = unmarshalExact(data, &varConvertedTotal)
 
 	if err != nil {
 		return err
@@ -471,7 +471,7 @@ func (o *ConvertedTotal) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "asOfDate")
 		delete(additionalProperties, "attribution")
 		delete(additionalProperties, "baseCurrency")
@@ -522,5 +522,5 @@ func (v NullableConvertedTotal) MarshalJSON() ([]byte, error) {
 
 func (v *NullableConvertedTotal) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -30,7 +30,7 @@ func (dst *Previousstatus) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into FDXOrderStatus
-	err = json.Unmarshal(data, &dst.FDXOrderStatus)
+	err = unmarshalExact(data, &dst.FDXOrderStatus)
 	if err == nil {
 		jsonFDXOrderStatus, _ := json.Marshal(dst.FDXOrderStatus)
 		if string(jsonFDXOrderStatus) == "{}" { // empty struct
@@ -43,7 +43,7 @@ func (dst *Previousstatus) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -104,5 +104,5 @@ func (v NullablePreviousstatus) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePreviousstatus) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -807,9 +807,9 @@ func (r *RealtimeClient) handleEvent(frame map[string]json.RawMessage) {
 	// Never drop an event for a missing or oddly typed field: fall back to a
 	// lenient decode (no required-field check), then to the id and type alone.
 	var payload FDXWebhookPayload
-	if json.Unmarshal(frame["event"], &payload) != nil {
+	if unmarshalExact(frame["event"], &payload) != nil {
 		var lenient lenientPayload
-		if json.Unmarshal(frame["event"], &lenient) == nil {
+		if unmarshalExact(frame["event"], &lenient) == nil {
 			payload = FDXWebhookPayload(lenient)
 		} else {
 			payload = FDXWebhookPayload{EventId: idOnly.EventID, EventType: idOnly.EventType}

@@ -513,7 +513,7 @@ func (o *FDXInstrumentDescriptor) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -527,7 +527,7 @@ func (o *FDXInstrumentDescriptor) UnmarshalJSON(data []byte) (err error) {
 
 	varFDXInstrumentDescriptor := _FDXInstrumentDescriptor{}
 
-	err = json.Unmarshal(data, &varFDXInstrumentDescriptor)
+	err = unmarshalExact(data, &varFDXInstrumentDescriptor)
 
 	if err != nil {
 		return err
@@ -537,7 +537,7 @@ func (o *FDXInstrumentDescriptor) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "assetType")
 		delete(additionalProperties, "displaySymbol")
 		delete(additionalProperties, "finaticInstrumentId")
@@ -588,5 +588,5 @@ func (v NullableFDXInstrumentDescriptor) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXInstrumentDescriptor) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

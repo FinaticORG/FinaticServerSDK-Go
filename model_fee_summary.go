@@ -304,7 +304,7 @@ func (o *FeeSummary) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -318,7 +318,7 @@ func (o *FeeSummary) UnmarshalJSON(data []byte) (err error) {
 
 	varFeeSummary := _FeeSummary{}
 
-	err = json.Unmarshal(data, &varFeeSummary)
+	err = unmarshalExact(data, &varFeeSummary)
 
 	if err != nil {
 		return err
@@ -328,7 +328,7 @@ func (o *FeeSummary) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "feesComplete")
 		delete(additionalProperties, "ledgerFeesApplied")
 		delete(additionalProperties, "ledgerFeesAvailable")
@@ -376,5 +376,5 @@ func (v NullableFeeSummary) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFeeSummary) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

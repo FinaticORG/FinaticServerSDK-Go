@@ -224,7 +224,7 @@ func (o BrokerConnectionOffboardingResultEnvelope) ToMap() (map[string]interface
 func (o *BrokerConnectionOffboardingResultEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varBrokerConnectionOffboardingResultEnvelope := _BrokerConnectionOffboardingResultEnvelope{}
 
-	err = json.Unmarshal(data, &varBrokerConnectionOffboardingResultEnvelope)
+	err = unmarshalExact(data, &varBrokerConnectionOffboardingResultEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *BrokerConnectionOffboardingResultEnvelope) UnmarshalJSON(data []byte) (
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableBrokerConnectionOffboardingResultEnvelope) MarshalJSON() ([]byte
 
 func (v *NullableBrokerConnectionOffboardingResultEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

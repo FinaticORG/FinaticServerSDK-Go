@@ -224,7 +224,7 @@ func (o AccountRiskStatusResponseEnvelope) ToMap() (map[string]interface{}, erro
 func (o *AccountRiskStatusResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varAccountRiskStatusResponseEnvelope := _AccountRiskStatusResponseEnvelope{}
 
-	err = json.Unmarshal(data, &varAccountRiskStatusResponseEnvelope)
+	err = unmarshalExact(data, &varAccountRiskStatusResponseEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *AccountRiskStatusResponseEnvelope) UnmarshalJSON(data []byte) (err erro
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableAccountRiskStatusResponseEnvelope) MarshalJSON() ([]byte, error)
 
 func (v *NullableAccountRiskStatusResponseEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

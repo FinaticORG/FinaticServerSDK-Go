@@ -457,7 +457,7 @@ func (o *TradingBehavior) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -471,7 +471,7 @@ func (o *TradingBehavior) UnmarshalJSON(data []byte) (err error) {
 
 	varTradingBehavior := _TradingBehavior{}
 
-	err = json.Unmarshal(data, &varTradingBehavior)
+	err = unmarshalExact(data, &varTradingBehavior)
 
 	if err != nil {
 		return err
@@ -481,7 +481,7 @@ func (o *TradingBehavior) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "basis")
 		delete(additionalProperties, "basisNotice")
 		delete(additionalProperties, "coverage")
@@ -533,5 +533,5 @@ func (v NullableTradingBehavior) MarshalJSON() ([]byte, error) {
 
 func (v *NullableTradingBehavior) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

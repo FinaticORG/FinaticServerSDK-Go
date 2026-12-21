@@ -399,7 +399,7 @@ func (o *AccountAllocation) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -413,7 +413,7 @@ func (o *AccountAllocation) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountAllocation := _AccountAllocation{}
 
-	err = json.Unmarshal(data, &varAccountAllocation)
+	err = unmarshalExact(data, &varAccountAllocation)
 
 	if err != nil {
 		return err
@@ -423,7 +423,7 @@ func (o *AccountAllocation) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "asOfDate")
 		delete(additionalProperties, "converted")
 		delete(additionalProperties, "currencies")
@@ -472,5 +472,5 @@ func (v NullableAccountAllocation) MarshalJSON() ([]byte, error) {
 
 func (v *NullableAccountAllocation) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -30,7 +30,7 @@ func (dst *Orderclass) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into FDXOrderClass
-	err = json.Unmarshal(data, &dst.FDXOrderClass)
+	err = unmarshalExact(data, &dst.FDXOrderClass)
 	if err == nil {
 		jsonFDXOrderClass, _ := json.Marshal(dst.FDXOrderClass)
 		if string(jsonFDXOrderClass) == "{}" { // empty struct
@@ -43,7 +43,7 @@ func (dst *Orderclass) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -104,5 +104,5 @@ func (v NullableOrderclass) MarshalJSON() ([]byte, error) {
 
 func (v *NullableOrderclass) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

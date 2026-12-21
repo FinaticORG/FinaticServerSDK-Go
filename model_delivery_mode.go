@@ -40,7 +40,7 @@ var AllowedDeliveryModeEnumValues = []DeliveryMode{
 
 func (v *DeliveryMode) UnmarshalJSON(src []byte) error {
 	var value string
-	err := json.Unmarshal(src, &value)
+	err := unmarshalExact(src, &value)
 	if err != nil {
 		return err
 	}
@@ -116,5 +116,5 @@ func (v NullableDeliveryMode) MarshalJSON() ([]byte, error) {
 
 func (v *NullableDeliveryMode) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

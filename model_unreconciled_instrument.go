@@ -451,7 +451,7 @@ func (o *UnreconciledInstrument) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -465,7 +465,7 @@ func (o *UnreconciledInstrument) UnmarshalJSON(data []byte) (err error) {
 
 	varUnreconciledInstrument := _UnreconciledInstrument{}
 
-	err = json.Unmarshal(data, &varUnreconciledInstrument)
+	err = unmarshalExact(data, &varUnreconciledInstrument)
 
 	if err != nil {
 		return err
@@ -475,7 +475,7 @@ func (o *UnreconciledInstrument) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountId")
 		delete(additionalProperties, "assetClass")
 		delete(additionalProperties, "brokerCostBasis")
@@ -528,5 +528,5 @@ func (v NullableUnreconciledInstrument) MarshalJSON() ([]byte, error) {
 
 func (v *NullableUnreconciledInstrument) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

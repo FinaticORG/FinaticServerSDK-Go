@@ -511,7 +511,7 @@ func (o PublicServiceHealth) ToMap() (map[string]interface{}, error) {
 func (o *PublicServiceHealth) UnmarshalJSON(data []byte) (err error) {
 	varPublicServiceHealth := _PublicServiceHealth{}
 
-	err = json.Unmarshal(data, &varPublicServiceHealth)
+	err = unmarshalExact(data, &varPublicServiceHealth)
 
 	if err != nil {
 		return err
@@ -521,7 +521,7 @@ func (o *PublicServiceHealth) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "freshConnectionShare")
 		delete(additionalProperties, "freshnessLimitSeconds")
 		delete(additionalProperties, "freshnessWindowSeconds")
@@ -571,5 +571,5 @@ func (v NullablePublicServiceHealth) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePublicServiceHealth) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

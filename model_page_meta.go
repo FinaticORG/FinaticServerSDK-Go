@@ -362,7 +362,7 @@ func (o *PageMeta) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -376,7 +376,7 @@ func (o *PageMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varPageMeta := _PageMeta{}
 
-	err = json.Unmarshal(data, &varPageMeta)
+	err = unmarshalExact(data, &varPageMeta)
 
 	if err != nil {
 		return err
@@ -386,7 +386,7 @@ func (o *PageMeta) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "cursor")
 		delete(additionalProperties, "has_more")
 		delete(additionalProperties, "limit")
@@ -433,5 +433,5 @@ func (v NullablePageMeta) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePageMeta) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

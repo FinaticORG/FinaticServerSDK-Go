@@ -31,7 +31,7 @@ func (dst *Lastsyncedat) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -44,7 +44,7 @@ func (dst *Lastsyncedat) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into TimeTime
-	err = json.Unmarshal(data, &dst.TimeTime)
+	err = unmarshalExact(data, &dst.TimeTime)
 	if err == nil {
 		jsonTimeTime, _ := json.Marshal(dst.TimeTime)
 		if string(jsonTimeTime) == "{}" { // empty struct
@@ -105,5 +105,5 @@ func (v NullableLastsyncedat) MarshalJSON() ([]byte, error) {
 
 func (v *NullableLastsyncedat) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

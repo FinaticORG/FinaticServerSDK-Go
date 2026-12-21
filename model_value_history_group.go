@@ -241,7 +241,7 @@ func (o *ValueHistoryGroup) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -255,7 +255,7 @@ func (o *ValueHistoryGroup) UnmarshalJSON(data []byte) (err error) {
 
 	varValueHistoryGroup := _ValueHistoryGroup{}
 
-	err = json.Unmarshal(data, &varValueHistoryGroup)
+	err = unmarshalExact(data, &varValueHistoryGroup)
 
 	if err != nil {
 		return err
@@ -265,7 +265,7 @@ func (o *ValueHistoryGroup) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accountIds")
 		delete(additionalProperties, "coverageEnd")
 		delete(additionalProperties, "coverageStart")
@@ -311,5 +311,5 @@ func (v NullableValueHistoryGroup) MarshalJSON() ([]byte, error) {
 
 func (v *NullableValueHistoryGroup) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

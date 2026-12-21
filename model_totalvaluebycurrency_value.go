@@ -29,7 +29,7 @@ func (dst *TotalvaluebycurrencyValue) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into Decimal
-	err = json.Unmarshal(data, &dst.Decimal)
+	err = unmarshalExact(data, &dst.Decimal)
 	if err == nil {
 		jsonDecimal, _ := json.Marshal(dst.Decimal)
 		if string(jsonDecimal) == "{}" { // empty struct
@@ -86,5 +86,5 @@ func (v NullableTotalvaluebycurrencyValue) MarshalJSON() ([]byte, error) {
 
 func (v *NullableTotalvaluebycurrencyValue) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

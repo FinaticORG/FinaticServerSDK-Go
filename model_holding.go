@@ -663,7 +663,7 @@ func (o *Holding) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -677,7 +677,7 @@ func (o *Holding) UnmarshalJSON(data []byte) (err error) {
 
 	varHolding := _Holding{}
 
-	err = json.Unmarshal(data, &varHolding)
+	err = unmarshalExact(data, &varHolding)
 
 	if err != nil {
 		return err
@@ -687,7 +687,7 @@ func (o *Holding) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "assetType")
 		delete(additionalProperties, "averagePrice")
 		delete(additionalProperties, "changeTimeBasis")
@@ -743,5 +743,5 @@ func (v NullableHolding) MarshalJSON() ([]byte, error) {
 
 func (v *NullableHolding) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

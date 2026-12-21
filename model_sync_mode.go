@@ -38,7 +38,7 @@ var AllowedSyncModeEnumValues = []SyncMode{
 
 func (v *SyncMode) UnmarshalJSON(src []byte) error {
 	var value string
-	err := json.Unmarshal(src, &value)
+	err := unmarshalExact(src, &value)
 	if err != nil {
 		return err
 	}
@@ -114,5 +114,5 @@ func (v NullableSyncMode) MarshalJSON() ([]byte, error) {
 
 func (v *NullableSyncMode) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

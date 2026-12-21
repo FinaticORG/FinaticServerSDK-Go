@@ -11,8 +11,9 @@ import (
 
 // Order is a broker order body. Standard fields use the wire names (camelCase):
 // symbol, assetType, orderType, action, orderQty, price, stopPrice,
-// timeInForce. Send prices and quantities as decimal strings ("10.50") to keep
-// them exact. Provider-specific fields are sent as given; Finatic validates
+// timeInForce. Send prices and quantities as a Decimal or a decimal string ("10.50"). A native
+// float32/float64 is accepted for compatibility and converted by its shortest round-trip
+// digits (0.1 is sent as 0.1); NaN and Inf are rejected. Provider-specific fields are sent as given; Finatic validates
 // the body against the account's order schema (API.AccountsAPI.GetOrderSchemas).
 type Order map[string]interface{}
 
@@ -25,9 +26,13 @@ var orderAssetTypes = map[string]string{
 	"FOREX": "forex", "BOND": "bond", "CFD": "cfd", "EVENT_CONTRACT": "event_contract",
 }
 
-func orderPayload(order Order) AccountOrderPayload {
+func orderPayload(order Order) (AccountOrderPayload, error) {
 	payload := AccountOrderPayload{AdditionalProperties: map[string]interface{}{}}
 	for k, v := range order {
+		v, err := exactAmounts(v)
+		if err != nil {
+			return payload, fmt.Errorf("finatic: order field %q: %w", k, err)
+		}
 		if k == "assetType" || k == "asset_type" {
 			if text, ok := v.(string); ok {
 				if wire, known := orderAssetTypes[strings.ToUpper(strings.TrimSpace(text))]; known {
@@ -37,7 +42,7 @@ func orderPayload(order Order) AccountOrderPayload {
 		}
 		payload.AdditionalProperties[k] = v
 	}
-	return payload
+	return payload, nil
 }
 
 // OrderOption sets an optional field of an order command.
@@ -49,12 +54,16 @@ func WithOrderBroker(broker string) OrderOption {
 	return func(r *AccountOrderCommandRequest) { r.SetBroker(broker) }
 }
 
-func orderCommand(order Order, opts []OrderOption) *AccountOrderCommandRequest {
-	req := NewAccountOrderCommandRequest(orderPayload(order))
+func orderCommand(order Order, opts []OrderOption) (*AccountOrderCommandRequest, error) {
+	payload, err := orderPayload(order)
+	if err != nil {
+		return nil, err
+	}
+	req := NewAccountOrderCommandRequest(payload)
 	for _, opt := range opts {
 		opt(req)
 	}
-	return req
+	return req, nil
 }
 
 // PlaceOrder submits an order. idempotencyKey is required: it makes the call
@@ -69,7 +78,10 @@ func (c *Client) PlaceOrder(ctx context.Context, accountID string, order Order, 
 	if strings.TrimSpace(idempotencyKey) == "" {
 		return nil, errors.New("finatic: PlaceOrder needs an idempotency key")
 	}
-	body := orderCommand(order, opts)
+	body, err := orderCommand(order, opts)
+	if err != nil {
+		return nil, err
+	}
 	resp, httpResp, err := c.API.AccountsAPI.PlaceOrder(c.Context(ctx), accountID).
 		IdempotencyKey(idempotencyKey).AccountOrderCommandRequest(*body).Execute()
 	if err != nil {
@@ -93,7 +105,10 @@ func (c *Client) ModifyOrder(ctx context.Context, accountID, orderID string, ord
 	if strings.TrimSpace(idempotencyKey) == "" {
 		return nil, errors.New("finatic: ModifyOrder needs an idempotency key")
 	}
-	body := orderCommand(order, opts)
+	body, err := orderCommand(order, opts)
+	if err != nil {
+		return nil, err
+	}
 	resp, httpResp, err := c.API.AccountsAPI.ModifyOrder(c.Context(ctx), accountID, orderID).
 		IdempotencyKey(idempotencyKey).AccountOrderCommandRequest(*body).Execute()
 	if err != nil {

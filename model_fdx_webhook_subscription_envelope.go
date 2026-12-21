@@ -224,7 +224,7 @@ func (o FDXWebhookSubscriptionEnvelope) ToMap() (map[string]interface{}, error) 
 func (o *FDXWebhookSubscriptionEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varFDXWebhookSubscriptionEnvelope := _FDXWebhookSubscriptionEnvelope{}
 
-	err = json.Unmarshal(data, &varFDXWebhookSubscriptionEnvelope)
+	err = unmarshalExact(data, &varFDXWebhookSubscriptionEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *FDXWebhookSubscriptionEnvelope) UnmarshalJSON(data []byte) (err error) 
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableFDXWebhookSubscriptionEnvelope) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXWebhookSubscriptionEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

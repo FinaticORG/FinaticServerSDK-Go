@@ -25,7 +25,7 @@ type Eventtype struct {
 func (dst *Eventtype) UnmarshalJSON(data []byte) error {
 	var err error
 	// try to unmarshal JSON data into FDXOrderEventType
-	err = json.Unmarshal(data, &dst.FDXOrderEventType)
+	err = unmarshalExact(data, &dst.FDXOrderEventType)
 	if err == nil {
 		jsonFDXOrderEventType, _ := json.Marshal(dst.FDXOrderEventType)
 		if string(jsonFDXOrderEventType) == "{}" { // empty struct
@@ -38,7 +38,7 @@ func (dst *Eventtype) UnmarshalJSON(data []byte) error {
 	}
 
 	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
+	err = unmarshalExact(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
@@ -99,5 +99,5 @@ func (v NullableEventtype) MarshalJSON() ([]byte, error) {
 
 func (v *NullableEventtype) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

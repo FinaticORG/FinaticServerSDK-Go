@@ -241,7 +241,7 @@ func (o FDXAccountGrantUpdate) ToMap() (map[string]interface{}, error) {
 func (o *FDXAccountGrantUpdate) UnmarshalJSON(data []byte) (err error) {
 	varFDXAccountGrantUpdate := _FDXAccountGrantUpdate{}
 
-	err = json.Unmarshal(data, &varFDXAccountGrantUpdate)
+	err = unmarshalExact(data, &varFDXAccountGrantUpdate)
 
 	if err != nil {
 		return err
@@ -251,7 +251,7 @@ func (o *FDXAccountGrantUpdate) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "canRead")
 		delete(additionalProperties, "canTrade")
 		delete(additionalProperties, "dataClusters")
@@ -295,5 +295,5 @@ func (v NullableFDXAccountGrantUpdate) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXAccountGrantUpdate) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

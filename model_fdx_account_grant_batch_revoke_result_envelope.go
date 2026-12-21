@@ -224,7 +224,7 @@ func (o FDXAccountGrantBatchRevokeResultEnvelope) ToMap() (map[string]interface{
 func (o *FDXAccountGrantBatchRevokeResultEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varFDXAccountGrantBatchRevokeResultEnvelope := _FDXAccountGrantBatchRevokeResultEnvelope{}
 
-	err = json.Unmarshal(data, &varFDXAccountGrantBatchRevokeResultEnvelope)
+	err = unmarshalExact(data, &varFDXAccountGrantBatchRevokeResultEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *FDXAccountGrantBatchRevokeResultEnvelope) UnmarshalJSON(data []byte) (e
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableFDXAccountGrantBatchRevokeResultEnvelope) MarshalJSON() ([]byte,
 
 func (v *NullableFDXAccountGrantBatchRevokeResultEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -64,7 +64,7 @@ var AllowedFDXOrderEventTypeEnumValues = []FDXOrderEventType{
 
 func (v *FDXOrderEventType) UnmarshalJSON(src []byte) error {
 	var value string
-	err := json.Unmarshal(src, &value)
+	err := unmarshalExact(src, &value)
 	if err != nil {
 		return err
 	}
@@ -140,5 +140,5 @@ func (v NullableFDXOrderEventType) MarshalJSON() ([]byte, error) {
 
 func (v *NullableFDXOrderEventType) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

@@ -122,7 +122,7 @@ func (o *PublicFeatureCapability) UnmarshalJSON(data []byte) (err error) {
 
 	allProperties := make(map[string]interface{})
 
-	err = json.Unmarshal(data, &allProperties)
+	err = unmarshalExact(data, &allProperties)
 
 	if err != nil {
 		return err
@@ -182,5 +182,5 @@ func (v NullablePublicFeatureCapability) MarshalJSON() ([]byte, error) {
 
 func (v *NullablePublicFeatureCapability) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

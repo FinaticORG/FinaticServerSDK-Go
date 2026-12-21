@@ -224,7 +224,7 @@ func (o DictStrObjectEnvelope) ToMap() (map[string]interface{}, error) {
 func (o *DictStrObjectEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varDictStrObjectEnvelope := _DictStrObjectEnvelope{}
 
-	err = json.Unmarshal(data, &varDictStrObjectEnvelope)
+	err = unmarshalExact(data, &varDictStrObjectEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *DictStrObjectEnvelope) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableDictStrObjectEnvelope) MarshalJSON() ([]byte, error) {
 
 func (v *NullableDictStrObjectEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }

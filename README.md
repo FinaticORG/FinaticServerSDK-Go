@@ -90,6 +90,18 @@ _, err = client.CancelOrder(ctx, accountID, orderID, "partner-cancel-1")
 
 The idempotency key makes order commands safe to retry.
 
+### Decimals, never float64
+
+Money, price, quantity, balance, fee and rate values never pass through `float64`, in either direction.
+Every number in a generated model is a `finatic.Decimal` (the exact text; `Rat()` for exact arithmetic).
+A number inside untyped data (`event.Data`, realtime `Event.Data`, untyped rows, `AdditionalProperties`,
+metadata) is a `json.Number` holding the exact digits: read it with `.String()` or `big.Rat`, not `.Float64()`.
+Write order prices and quantities as `finatic.Decimal` or decimal strings (`finatic.Decimal("187.25")`,
+`"190.50"`): the SDK sends the digits you give it. A native `float64`/`float32` is still accepted for
+compatibility and converted by its shortest round-trip digits (`0.1` is sent as `0.1`, never its binary expansion;
+`finatic.DecimalFromFloat` does the same); `NaN` and `Inf` are rejected. `0.1 + 0.2` is still `0.30000000000000004`
+as a float, so build sums with `Decimal`/`big.Rat`.
+
 ## Embed Connect
 
 Connect is the hosted flow at `finatic.dev/connect`. `GetPortalURL` returns the

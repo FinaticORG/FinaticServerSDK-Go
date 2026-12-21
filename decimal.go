@@ -6,8 +6,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
 	"math/big"
 	"regexp"
+	"strconv"
 )
 
 // Decimal is an exact decimal number kept as its text ("187.25"). Every number in
@@ -112,4 +114,50 @@ func (v *NullableDecimal) UnmarshalJSON(src []byte) error {
 	}
 	v.value = &d
 	return nil
+}
+
+// DecimalFromFloat converts a native float with its shortest round-trip digits in plain notation
+// (0.1 -> "0.1", 5.0 -> "5", 1e-7 -> "0.0000001"), never its binary expansion. NaN and Inf are errors.
+func DecimalFromFloat(f float64) (Decimal, error) { return decimalFromFloat(f, 64) }
+
+func decimalFromFloat(f float64, bits int) (Decimal, error) {
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return "", fmt.Errorf("finatic: %v is not a finite decimal amount", f)
+	}
+	if f == 0 {
+		return "0", nil
+	}
+	return Decimal(strconv.FormatFloat(f, 'f', -1, bits)), nil
+}
+
+// exactAmounts converts the native floats inside an order value (also nested in maps and slices)
+// to Decimals; everything else passes through unchanged.
+func exactAmounts(v interface{}) (interface{}, error) {
+	switch x := v.(type) {
+	case float64:
+		return decimalFromFloat(x, 64)
+	case float32:
+		return decimalFromFloat(float64(x), 32)
+	case map[string]interface{}:
+		out := make(map[string]interface{}, len(x))
+		for k, e := range x {
+			c, err := exactAmounts(e)
+			if err != nil {
+				return nil, err
+			}
+			out[k] = c
+		}
+		return out, nil
+	case []interface{}:
+		out := make([]interface{}, len(x))
+		for i, e := range x {
+			c, err := exactAmounts(e)
+			if err != nil {
+				return nil, err
+			}
+			out[i] = c
+		}
+		return out, nil
+	}
+	return v, nil
 }

@@ -224,7 +224,7 @@ func (o HoldingsAsOfEnvelope) ToMap() (map[string]interface{}, error) {
 func (o *HoldingsAsOfEnvelope) UnmarshalJSON(data []byte) (err error) {
 	varHoldingsAsOfEnvelope := _HoldingsAsOfEnvelope{}
 
-	err = json.Unmarshal(data, &varHoldingsAsOfEnvelope)
+	err = unmarshalExact(data, &varHoldingsAsOfEnvelope)
 
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (o *HoldingsAsOfEnvelope) UnmarshalJSON(data []byte) (err error) {
 
 	additionalProperties := make(map[string]interface{})
 
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "success")
 		delete(additionalProperties, "trace_id")
@@ -278,5 +278,5 @@ func (v NullableHoldingsAsOfEnvelope) MarshalJSON() ([]byte, error) {
 
 func (v *NullableHoldingsAsOfEnvelope) UnmarshalJSON(src []byte) error {
 	v.isSet = true
-	return json.Unmarshal(src, &v.value)
+	return unmarshalExact(src, &v.value)
 }
