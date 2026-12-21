@@ -137,19 +137,26 @@ fmt.Println(event.EventType, event.EventId)
   reproduce the signed bytes.
 - **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
-- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt`. Pass
-  `finatic.WithTolerance(0)` for a manual redelivery of an old event and rely
-  on `eventId` deduplication.
+- **Signature v2 and the replay window.** Each delivery carries
+  `Finatic-Signature-Timestamp` (Unix seconds of the send attempt) and
+  `Finatic-Signature-V2: v2=<hex>`, an HMAC-SHA256 over `<timestamp>.<raw body>`.
+  The window (default 300 s, `finatic.WithTolerance`) is measured on that signed
+  send time, never on the event time, so a late or backlog delivery after your
+  outage still verifies. `WithTolerance(0)` skips the window. A delivery with only
+  the v1 `Finatic-Signature` header (`sha256=<hex>` over the raw body) is still
+  verified, without a freshness check; rely on `eventId` deduplication.
+  The `Finatic-Timestamp` header is the event time and is unsigned.
+- **Secret rotation.** `finatic.VerifyWebhookSecrets(body, r.Header, []string{newSecret, oldSecret})`
+  accepts a delivery signed by any listed secret.
 - Failure reasons are stable: `missing_signature`, `invalid_signature_format`,
-  `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
-  `timestamp_outside_tolerance`.
+  `signature_mismatch`, `invalid_payload`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`event.IsKnownEventType()`
   is then false); `event.Data` holds the body data whatever its shape.
+  There are no summary events: one webhook per order (`order.*`), and the first sync sends `account.sync.succeeded`.
 
 The tests verify deliveries signed by the Finatic webhook sender
-(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
-Node SDKs).
+(`tests/fixtures/webhook-signature-fixtures.json`, shared byte-for-byte with all
+server SDKs).
 
 ## Errors and retries
 
