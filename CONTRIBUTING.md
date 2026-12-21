@@ -12,9 +12,11 @@ release changelog is written from them.
 
 ## Generated vs hand-written code
 
-Files listed in `.openapi-generator/FILES` are generated; never edit them by
-hand. Everything else (`finatic.go`, `transport.go`, `pagination.go`,
-`webhook.go`, `version.go`, tests, examples) is hand-written.
+Files listed in `openapi/.openapi-generator/FILES` are generated, as are
+`openapi_aliases.go` and `webhook_event_types.go`; never edit them by hand.
+Everything else (`finatic.go`, `transport.go`, `pagination.go`, `webhook.go`,
+`version.go`, `openapi/decimal.go`, `openapi/json_exact.go`,
+`openapi/redact.go`, tests, examples) is hand-written.
 
 ```bash
 scripts/generate.sh      # curate spec/finaticapi-v1.json and regenerate (Docker)
@@ -59,5 +61,5 @@ Webhook event names, signature verification rules and error codes also come from
 
 - **Where docs live:** `README.md` is for SDK consumers; `docs/README.md` is this overview; `CHANGELOG.md` is written from conventional commits at release; shared SDK facts (generation, auth, webhooks, release) live once in the [FinaticORG/.github architecture doc](https://github.com/FinaticORG/.github/blob/develop/docs/ARCHITECTURE.md).
 - **Who owns what:** the API contract belongs to FinaticAPI (OpenAPI), so generated code is never hand-edited, shared tooling to FinaticORG/.github `sdk-tooling/`, shared test vectors to `sdk-conformance/`. Cross-repo truths (service ownership, credentials, flags) are in the cross-repo sources-of-truth map (workspace file `knowledgebase/arch-review/SOURCES_OF_TRUTH.md`, not in this repo).
-- **Reuse before writing new:** `transport.go`, `errors.go`, `redact.go`, `pagination.go`, `orders.go`, `decimal.go`, `webhook.go`. Do not add a second retry, pagination, decimal or error layer.
+- **Reuse before writing new:** `transport.go`, `errors.go`, `redact.go`, `pagination.go`, `orders.go`, `openapi/decimal.go`, `webhook.go`. Do not add a second retry, pagination, decimal or error layer.
 - **Docs rule:** a PR that changes behavior, config or flags, endpoints, schemas or service-to-service auth updates the matching doc in the same PR (PR template line: "Docs updated, or not needed because").
