@@ -639,18 +639,12 @@ func TestConformancePagination(t *testing.T) {
 				t.Fatalf("fetch cursors = %v, want %v", cursors, c.Expect.FetchCursors)
 			}
 			var apiErr *APIError
-			switch {
-			case c.Expect.ErrorCode != "":
+			if c.Expect.ErrorCode != "" {
 				if !errors.As(failure, &apiErr) || apiErr.Code != c.Expect.ErrorCode {
 					t.Fatalf("error = %v, want API error code %s", failure, c.Expect.ErrorCode)
 				}
-			case failure != nil:
-				// The vector says "stop"; Paginate refuses to end silently on a page it cannot
-				// trust (a truncated listing must not look complete), so it ends the walk with
-				// ErrPaginationCursor instead.
-				if !errors.Is(failure, ErrPaginationCursor) {
-					t.Fatalf("unexpected error %v", failure)
-				}
+			} else if failure != nil {
+				t.Fatalf("unexpected error %v", failure)
 			}
 		})
 	}

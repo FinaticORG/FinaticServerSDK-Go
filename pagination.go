@@ -42,8 +42,13 @@ type Cursor struct {
 // ErrPaginationCursor is wrapped by the error Paginate yields when
 // meta.has_more is true but the next cursor is missing, empty, already seen or
 // does not advance. Stopping there would return a truncated listing that looks
-// complete, so it is an error (check it with errors.Is).
+// complete, so it is an error: check it with errors.Is, or read the code
+// CodePaginationStalled from the *APIError it also wraps (errors.As).
 var ErrPaginationCursor = errors.New("finatic: list has more rows but no usable cursor")
+
+// CodePaginationStalled is the Code of the *APIError inside that error
+// (errors.As); every Finatic SDK uses the same code for this failure.
+const CodePaginationStalled = "PAGINATION_STALLED"
 
 // Paginate yields every row of any generated list call, lazily, one page at a
 // time. fetch gets the cursor for the next page and returns its rows and meta;
@@ -70,7 +75,11 @@ func Paginate[T any](fetch func(cursor Cursor) (Page[T], error)) iter.Seq2[T, er
 		seen := map[string]bool{}
 		fail := func(reason string) {
 			var zero T
-			yield(zero, fmt.Errorf("%w: %s", ErrPaginationCursor, reason))
+			yield(zero, fmt.Errorf("%w: %w", ErrPaginationCursor, &APIError{
+				Category: "INTERNAL",
+				Code:     CodePaginationStalled,
+				Message:  reason,
+			}))
 		}
 		for {
 			p, err := fetch(cur)
