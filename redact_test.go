@@ -138,6 +138,9 @@ func TestSlowSocketWriteDoesNotBlockTheClient(t *testing.T) {
 	h := newHarness(t)
 	h.rc.Subscribe(SubscribeOptions{}, func(RealtimeMessage) {})
 	s := h.nextSocket()
+	// The ticket goes out as the first message; only block writes after it, or
+	// the connect itself waits on the blocked write and never reaches "open".
+	waitFor(t, "auth frame written", func() bool { return len(s.sent("auth")) == 1 })
 	s.mu.Lock()
 	s.block = make(chan struct{})
 	s.mu.Unlock()
