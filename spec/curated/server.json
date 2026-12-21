@@ -7526,7 +7526,7 @@
                 "type": "null"
               }
             ],
-            "description": "Limit to `live` or `sandbox` events (default: both).",
+            "description": "Limit to `live` or `sandbox` events (default: both for a live key, sandbox for a sandbox key).",
             "title": "Environment"
           },
           "eventIds": {
@@ -7953,7 +7953,7 @@
                 "type": "null"
               }
             ],
-            "description": "`live` or `sandbox`. Defaults to the environment of the API key that creates the subscription.",
+            "description": "`live` or `sandbox`. Defaults to the environment of the API key that creates the subscription and must match it when given. Sandbox keys only see and change endpoints with no live subscriptions.",
             "title": "Environment"
           },
           "eventTypes": {
