@@ -20,10 +20,10 @@ var _ MappedNullable = &FDXPartialOptionInstrumentDetails{}
 
 // FDXPartialOptionInstrumentDetails Persisted option identity that intentionally omits underlying linkage.
 type FDXPartialOptionInstrumentDetails struct {
-	ContractMultiplier   int32       `json:"contractMultiplier"`
-	ExpirationDate       string      `json:"expirationDate"`
-	OptionType           string      `json:"optionType"`
-	StrikePrice          Strikeprice `json:"strikePrice"`
+	ContractMultiplier   int32   `json:"contractMultiplier"`
+	ExpirationDate       string  `json:"expirationDate"`
+	OptionType           string  `json:"optionType"`
+	StrikePrice          Decimal `json:"strikePrice"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -33,7 +33,7 @@ type _FDXPartialOptionInstrumentDetails FDXPartialOptionInstrumentDetails
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFDXPartialOptionInstrumentDetails(contractMultiplier int32, expirationDate string, optionType string, strikePrice Strikeprice) *FDXPartialOptionInstrumentDetails {
+func NewFDXPartialOptionInstrumentDetails(contractMultiplier int32, expirationDate string, optionType string, strikePrice Decimal) *FDXPartialOptionInstrumentDetails {
 	this := FDXPartialOptionInstrumentDetails{}
 	this.ContractMultiplier = contractMultiplier
 	this.ExpirationDate = expirationDate
@@ -123,9 +123,9 @@ func (o *FDXPartialOptionInstrumentDetails) SetOptionType(v string) {
 }
 
 // GetStrikePrice returns the StrikePrice field value
-func (o *FDXPartialOptionInstrumentDetails) GetStrikePrice() Strikeprice {
+func (o *FDXPartialOptionInstrumentDetails) GetStrikePrice() Decimal {
 	if o == nil {
-		var ret Strikeprice
+		var ret Decimal
 		return ret
 	}
 
@@ -134,7 +134,7 @@ func (o *FDXPartialOptionInstrumentDetails) GetStrikePrice() Strikeprice {
 
 // GetStrikePriceOk returns a tuple with the StrikePrice field value
 // and a boolean to check if the value has been set.
-func (o *FDXPartialOptionInstrumentDetails) GetStrikePriceOk() (*Strikeprice, bool) {
+func (o *FDXPartialOptionInstrumentDetails) GetStrikePriceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -142,7 +142,7 @@ func (o *FDXPartialOptionInstrumentDetails) GetStrikePriceOk() (*Strikeprice, bo
 }
 
 // SetStrikePrice sets field value
-func (o *FDXPartialOptionInstrumentDetails) SetStrikePrice(v Strikeprice) {
+func (o *FDXPartialOptionInstrumentDetails) SetStrikePrice(v Decimal) {
 	o.StrikePrice = v
 }
 

@@ -22,41 +22,42 @@ var _ MappedNullable = &FDXBrokerPosition{}
 // FDXBrokerPosition FDX-style broker position schema.  Based on FDX Holdings, significantly extended for trading: - Short positions - Realized/unrealized P&L - Position lifecycle - Commission tracking
 type FDXBrokerPosition struct {
 	// Broker account identifier
-	AccountId        string                   `json:"accountId"`
-	AssetType        Assettype                `json:"assetType"`
-	AverageBuyPrice  NullableAveragebuyprice  `json:"averageBuyPrice,omitempty"`
-	AverageSellPrice NullableAveragesellprice `json:"averageSellPrice,omitempty"`
-	BrokerPositionId NullableString           `json:"brokerPositionId,omitempty"`
+	AccountId        string          `json:"accountId"`
+	AssetType        Assettype       `json:"assetType"`
+	AverageBuyPrice  NullableDecimal `json:"averageBuyPrice,omitempty"`
+	AverageSellPrice NullableDecimal `json:"averageSellPrice,omitempty"`
+	BrokerPositionId NullableString  `json:"brokerPositionId,omitempty"`
 	// User-broker connection identifier
-	ConnectionId            string                          `json:"connectionId"`
-	CostBasis               NullableCostbasis               `json:"costBasis,omitempty"`
-	CostBasisWithCommission NullableCostbasiswithcommission `json:"costBasisWithCommission,omitempty"`
-	CurrentPrice            NullableCurrentprice            `json:"currentPrice,omitempty"`
+	ConnectionId            string          `json:"connectionId"`
+	CostBasis               NullableDecimal `json:"costBasis,omitempty"`
+	CostBasisWithCommission NullableDecimal `json:"costBasisWithCommission,omitempty"`
+	CurrentPrice            NullableDecimal `json:"currentPrice,omitempty"`
 	// Position UUID in Finatic database
-	Id                               *string                                  `json:"id,omitempty"`
-	Instrument                       NullableFDXInstrumentDescriptor          `json:"instrument,omitempty"`
-	InstrumentKey                    NullableString                           `json:"instrumentKey,omitempty"`
-	InternalAccountId                NullableString                           `json:"internalAccountId,omitempty"`
-	MarketValue                      NullableMarketvalue                      `json:"marketValue,omitempty"`
-	Metadata                         map[string]interface{}                   `json:"metadata,omitempty"`
-	PositionClosedAt                 NullableTime                             `json:"positionClosedAt,omitempty"`
-	PositionCreatedAt                NullableTime                             `json:"positionCreatedAt,omitempty"`
-	PositionGroupId                  NullableString                           `json:"positionGroupId,omitempty"`
-	PositionUpdatedAt                NullableTime                             `json:"positionUpdatedAt,omitempty"`
-	PriceSource                      NullableString                           `json:"priceSource,omitempty"`
-	Quantity                         Quantity1                                `json:"quantity"`
-	RealizedProfitLoss               NullableRealizedprofitloss               `json:"realizedProfitLoss,omitempty"`
-	RealizedProfitLossPercent        NullableRealizedprofitlosspercent        `json:"realizedProfitLossPercent,omitempty"`
-	RealizedProfitLossWithCommission NullableRealizedprofitlosswithcommission `json:"realizedProfitLossWithCommission,omitempty"`
+	Id                *string                         `json:"id,omitempty"`
+	Instrument        NullableFDXInstrumentDescriptor `json:"instrument,omitempty"`
+	InstrumentKey     NullableString                  `json:"instrumentKey,omitempty"`
+	InternalAccountId NullableString                  `json:"internalAccountId,omitempty"`
+	MarketValue       NullableDecimal                 `json:"marketValue,omitempty"`
+	Metadata          map[string]interface{}          `json:"metadata,omitempty"`
+	PositionClosedAt  NullableTime                    `json:"positionClosedAt,omitempty"`
+	PositionCreatedAt NullableTime                    `json:"positionCreatedAt,omitempty"`
+	PositionGroupId   NullableString                  `json:"positionGroupId,omitempty"`
+	PositionUpdatedAt NullableTime                    `json:"positionUpdatedAt,omitempty"`
+	PriceSource       NullableString                  `json:"priceSource,omitempty"`
+	// Current position quantity (can be negative for short)
+	Quantity                         Decimal         `json:"quantity"`
+	RealizedProfitLoss               NullableDecimal `json:"realizedProfitLoss,omitempty"`
+	RealizedProfitLossPercent        NullableDecimal `json:"realizedProfitLossPercent,omitempty"`
+	RealizedProfitLossWithCommission NullableDecimal `json:"realizedProfitLossWithCommission,omitempty"`
 	// Symbol or instrument
-	SecurityId                  string                              `json:"securityId"`
-	SecurityIdType              Securityidtype                      `json:"securityIdType"`
-	Side                        NullableSide1                       `json:"side,omitempty"`
-	SnapshotDate                NullableString                      `json:"snapshotDate,omitempty"`
-	Status                      NullableStatus1                     `json:"status,omitempty"`
-	Units                       NullableUnits                       `json:"units,omitempty"`
-	UnrealizedProfitLoss        NullableUnrealizedprofitloss        `json:"unrealizedProfitLoss,omitempty"`
-	UnrealizedProfitLossPercent NullableUnrealizedprofitlosspercent `json:"unrealizedProfitLossPercent,omitempty"`
+	SecurityId                  string          `json:"securityId"`
+	SecurityIdType              Securityidtype  `json:"securityIdType"`
+	Side                        NullableSide1   `json:"side,omitempty"`
+	SnapshotDate                NullableString  `json:"snapshotDate,omitempty"`
+	Status                      NullableStatus1 `json:"status,omitempty"`
+	Units                       NullableDecimal `json:"units,omitempty"`
+	UnrealizedProfitLoss        NullableDecimal `json:"unrealizedProfitLoss,omitempty"`
+	UnrealizedProfitLossPercent NullableDecimal `json:"unrealizedProfitLossPercent,omitempty"`
 	AdditionalProperties        map[string]interface{}
 }
 
@@ -66,7 +67,7 @@ type _FDXBrokerPosition FDXBrokerPosition
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFDXBrokerPosition(accountId string, assetType Assettype, connectionId string, quantity Quantity1, securityId string, securityIdType Securityidtype) *FDXBrokerPosition {
+func NewFDXBrokerPosition(accountId string, assetType Assettype, connectionId string, quantity Decimal, securityId string, securityIdType Securityidtype) *FDXBrokerPosition {
 	this := FDXBrokerPosition{}
 	this.AccountId = accountId
 	this.AssetType = assetType
@@ -138,9 +139,9 @@ func (o *FDXBrokerPosition) SetAssetType(v Assettype) {
 }
 
 // GetAverageBuyPrice returns the AverageBuyPrice field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetAverageBuyPrice() Averagebuyprice {
+func (o *FDXBrokerPosition) GetAverageBuyPrice() Decimal {
 	if o == nil || IsNil(o.AverageBuyPrice.Get()) {
-		var ret Averagebuyprice
+		var ret Decimal
 		return ret
 	}
 	return *o.AverageBuyPrice.Get()
@@ -149,7 +150,7 @@ func (o *FDXBrokerPosition) GetAverageBuyPrice() Averagebuyprice {
 // GetAverageBuyPriceOk returns a tuple with the AverageBuyPrice field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetAverageBuyPriceOk() (*Averagebuyprice, bool) {
+func (o *FDXBrokerPosition) GetAverageBuyPriceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -165,8 +166,8 @@ func (o *FDXBrokerPosition) HasAverageBuyPrice() bool {
 	return false
 }
 
-// SetAverageBuyPrice gets a reference to the given NullableAveragebuyprice and assigns it to the AverageBuyPrice field.
-func (o *FDXBrokerPosition) SetAverageBuyPrice(v Averagebuyprice) {
+// SetAverageBuyPrice gets a reference to the given NullableDecimal and assigns it to the AverageBuyPrice field.
+func (o *FDXBrokerPosition) SetAverageBuyPrice(v Decimal) {
 	o.AverageBuyPrice.Set(&v)
 }
 
@@ -181,9 +182,9 @@ func (o *FDXBrokerPosition) UnsetAverageBuyPrice() {
 }
 
 // GetAverageSellPrice returns the AverageSellPrice field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetAverageSellPrice() Averagesellprice {
+func (o *FDXBrokerPosition) GetAverageSellPrice() Decimal {
 	if o == nil || IsNil(o.AverageSellPrice.Get()) {
-		var ret Averagesellprice
+		var ret Decimal
 		return ret
 	}
 	return *o.AverageSellPrice.Get()
@@ -192,7 +193,7 @@ func (o *FDXBrokerPosition) GetAverageSellPrice() Averagesellprice {
 // GetAverageSellPriceOk returns a tuple with the AverageSellPrice field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetAverageSellPriceOk() (*Averagesellprice, bool) {
+func (o *FDXBrokerPosition) GetAverageSellPriceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -208,8 +209,8 @@ func (o *FDXBrokerPosition) HasAverageSellPrice() bool {
 	return false
 }
 
-// SetAverageSellPrice gets a reference to the given NullableAveragesellprice and assigns it to the AverageSellPrice field.
-func (o *FDXBrokerPosition) SetAverageSellPrice(v Averagesellprice) {
+// SetAverageSellPrice gets a reference to the given NullableDecimal and assigns it to the AverageSellPrice field.
+func (o *FDXBrokerPosition) SetAverageSellPrice(v Decimal) {
 	o.AverageSellPrice.Set(&v)
 }
 
@@ -291,9 +292,9 @@ func (o *FDXBrokerPosition) SetConnectionId(v string) {
 }
 
 // GetCostBasis returns the CostBasis field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetCostBasis() Costbasis {
+func (o *FDXBrokerPosition) GetCostBasis() Decimal {
 	if o == nil || IsNil(o.CostBasis.Get()) {
-		var ret Costbasis
+		var ret Decimal
 		return ret
 	}
 	return *o.CostBasis.Get()
@@ -302,7 +303,7 @@ func (o *FDXBrokerPosition) GetCostBasis() Costbasis {
 // GetCostBasisOk returns a tuple with the CostBasis field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetCostBasisOk() (*Costbasis, bool) {
+func (o *FDXBrokerPosition) GetCostBasisOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -318,8 +319,8 @@ func (o *FDXBrokerPosition) HasCostBasis() bool {
 	return false
 }
 
-// SetCostBasis gets a reference to the given NullableCostbasis and assigns it to the CostBasis field.
-func (o *FDXBrokerPosition) SetCostBasis(v Costbasis) {
+// SetCostBasis gets a reference to the given NullableDecimal and assigns it to the CostBasis field.
+func (o *FDXBrokerPosition) SetCostBasis(v Decimal) {
 	o.CostBasis.Set(&v)
 }
 
@@ -334,9 +335,9 @@ func (o *FDXBrokerPosition) UnsetCostBasis() {
 }
 
 // GetCostBasisWithCommission returns the CostBasisWithCommission field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetCostBasisWithCommission() Costbasiswithcommission {
+func (o *FDXBrokerPosition) GetCostBasisWithCommission() Decimal {
 	if o == nil || IsNil(o.CostBasisWithCommission.Get()) {
-		var ret Costbasiswithcommission
+		var ret Decimal
 		return ret
 	}
 	return *o.CostBasisWithCommission.Get()
@@ -345,7 +346,7 @@ func (o *FDXBrokerPosition) GetCostBasisWithCommission() Costbasiswithcommission
 // GetCostBasisWithCommissionOk returns a tuple with the CostBasisWithCommission field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetCostBasisWithCommissionOk() (*Costbasiswithcommission, bool) {
+func (o *FDXBrokerPosition) GetCostBasisWithCommissionOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -361,8 +362,8 @@ func (o *FDXBrokerPosition) HasCostBasisWithCommission() bool {
 	return false
 }
 
-// SetCostBasisWithCommission gets a reference to the given NullableCostbasiswithcommission and assigns it to the CostBasisWithCommission field.
-func (o *FDXBrokerPosition) SetCostBasisWithCommission(v Costbasiswithcommission) {
+// SetCostBasisWithCommission gets a reference to the given NullableDecimal and assigns it to the CostBasisWithCommission field.
+func (o *FDXBrokerPosition) SetCostBasisWithCommission(v Decimal) {
 	o.CostBasisWithCommission.Set(&v)
 }
 
@@ -377,9 +378,9 @@ func (o *FDXBrokerPosition) UnsetCostBasisWithCommission() {
 }
 
 // GetCurrentPrice returns the CurrentPrice field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetCurrentPrice() Currentprice {
+func (o *FDXBrokerPosition) GetCurrentPrice() Decimal {
 	if o == nil || IsNil(o.CurrentPrice.Get()) {
-		var ret Currentprice
+		var ret Decimal
 		return ret
 	}
 	return *o.CurrentPrice.Get()
@@ -388,7 +389,7 @@ func (o *FDXBrokerPosition) GetCurrentPrice() Currentprice {
 // GetCurrentPriceOk returns a tuple with the CurrentPrice field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetCurrentPriceOk() (*Currentprice, bool) {
+func (o *FDXBrokerPosition) GetCurrentPriceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -404,8 +405,8 @@ func (o *FDXBrokerPosition) HasCurrentPrice() bool {
 	return false
 }
 
-// SetCurrentPrice gets a reference to the given NullableCurrentprice and assigns it to the CurrentPrice field.
-func (o *FDXBrokerPosition) SetCurrentPrice(v Currentprice) {
+// SetCurrentPrice gets a reference to the given NullableDecimal and assigns it to the CurrentPrice field.
+func (o *FDXBrokerPosition) SetCurrentPrice(v Decimal) {
 	o.CurrentPrice.Set(&v)
 }
 
@@ -581,9 +582,9 @@ func (o *FDXBrokerPosition) UnsetInternalAccountId() {
 }
 
 // GetMarketValue returns the MarketValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetMarketValue() Marketvalue {
+func (o *FDXBrokerPosition) GetMarketValue() Decimal {
 	if o == nil || IsNil(o.MarketValue.Get()) {
-		var ret Marketvalue
+		var ret Decimal
 		return ret
 	}
 	return *o.MarketValue.Get()
@@ -592,7 +593,7 @@ func (o *FDXBrokerPosition) GetMarketValue() Marketvalue {
 // GetMarketValueOk returns a tuple with the MarketValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetMarketValueOk() (*Marketvalue, bool) {
+func (o *FDXBrokerPosition) GetMarketValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -608,8 +609,8 @@ func (o *FDXBrokerPosition) HasMarketValue() bool {
 	return false
 }
 
-// SetMarketValue gets a reference to the given NullableMarketvalue and assigns it to the MarketValue field.
-func (o *FDXBrokerPosition) SetMarketValue(v Marketvalue) {
+// SetMarketValue gets a reference to the given NullableDecimal and assigns it to the MarketValue field.
+func (o *FDXBrokerPosition) SetMarketValue(v Decimal) {
 	o.MarketValue.Set(&v)
 }
 
@@ -872,9 +873,9 @@ func (o *FDXBrokerPosition) UnsetPriceSource() {
 }
 
 // GetQuantity returns the Quantity field value
-func (o *FDXBrokerPosition) GetQuantity() Quantity1 {
+func (o *FDXBrokerPosition) GetQuantity() Decimal {
 	if o == nil {
-		var ret Quantity1
+		var ret Decimal
 		return ret
 	}
 
@@ -883,7 +884,7 @@ func (o *FDXBrokerPosition) GetQuantity() Quantity1 {
 
 // GetQuantityOk returns a tuple with the Quantity field value
 // and a boolean to check if the value has been set.
-func (o *FDXBrokerPosition) GetQuantityOk() (*Quantity1, bool) {
+func (o *FDXBrokerPosition) GetQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -891,14 +892,14 @@ func (o *FDXBrokerPosition) GetQuantityOk() (*Quantity1, bool) {
 }
 
 // SetQuantity sets field value
-func (o *FDXBrokerPosition) SetQuantity(v Quantity1) {
+func (o *FDXBrokerPosition) SetQuantity(v Decimal) {
 	o.Quantity = v
 }
 
 // GetRealizedProfitLoss returns the RealizedProfitLoss field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetRealizedProfitLoss() Realizedprofitloss {
+func (o *FDXBrokerPosition) GetRealizedProfitLoss() Decimal {
 	if o == nil || IsNil(o.RealizedProfitLoss.Get()) {
-		var ret Realizedprofitloss
+		var ret Decimal
 		return ret
 	}
 	return *o.RealizedProfitLoss.Get()
@@ -907,7 +908,7 @@ func (o *FDXBrokerPosition) GetRealizedProfitLoss() Realizedprofitloss {
 // GetRealizedProfitLossOk returns a tuple with the RealizedProfitLoss field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetRealizedProfitLossOk() (*Realizedprofitloss, bool) {
+func (o *FDXBrokerPosition) GetRealizedProfitLossOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -923,8 +924,8 @@ func (o *FDXBrokerPosition) HasRealizedProfitLoss() bool {
 	return false
 }
 
-// SetRealizedProfitLoss gets a reference to the given NullableRealizedprofitloss and assigns it to the RealizedProfitLoss field.
-func (o *FDXBrokerPosition) SetRealizedProfitLoss(v Realizedprofitloss) {
+// SetRealizedProfitLoss gets a reference to the given NullableDecimal and assigns it to the RealizedProfitLoss field.
+func (o *FDXBrokerPosition) SetRealizedProfitLoss(v Decimal) {
 	o.RealizedProfitLoss.Set(&v)
 }
 
@@ -939,9 +940,9 @@ func (o *FDXBrokerPosition) UnsetRealizedProfitLoss() {
 }
 
 // GetRealizedProfitLossPercent returns the RealizedProfitLossPercent field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetRealizedProfitLossPercent() Realizedprofitlosspercent {
+func (o *FDXBrokerPosition) GetRealizedProfitLossPercent() Decimal {
 	if o == nil || IsNil(o.RealizedProfitLossPercent.Get()) {
-		var ret Realizedprofitlosspercent
+		var ret Decimal
 		return ret
 	}
 	return *o.RealizedProfitLossPercent.Get()
@@ -950,7 +951,7 @@ func (o *FDXBrokerPosition) GetRealizedProfitLossPercent() Realizedprofitlossper
 // GetRealizedProfitLossPercentOk returns a tuple with the RealizedProfitLossPercent field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetRealizedProfitLossPercentOk() (*Realizedprofitlosspercent, bool) {
+func (o *FDXBrokerPosition) GetRealizedProfitLossPercentOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -966,8 +967,8 @@ func (o *FDXBrokerPosition) HasRealizedProfitLossPercent() bool {
 	return false
 }
 
-// SetRealizedProfitLossPercent gets a reference to the given NullableRealizedprofitlosspercent and assigns it to the RealizedProfitLossPercent field.
-func (o *FDXBrokerPosition) SetRealizedProfitLossPercent(v Realizedprofitlosspercent) {
+// SetRealizedProfitLossPercent gets a reference to the given NullableDecimal and assigns it to the RealizedProfitLossPercent field.
+func (o *FDXBrokerPosition) SetRealizedProfitLossPercent(v Decimal) {
 	o.RealizedProfitLossPercent.Set(&v)
 }
 
@@ -982,9 +983,9 @@ func (o *FDXBrokerPosition) UnsetRealizedProfitLossPercent() {
 }
 
 // GetRealizedProfitLossWithCommission returns the RealizedProfitLossWithCommission field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetRealizedProfitLossWithCommission() Realizedprofitlosswithcommission {
+func (o *FDXBrokerPosition) GetRealizedProfitLossWithCommission() Decimal {
 	if o == nil || IsNil(o.RealizedProfitLossWithCommission.Get()) {
-		var ret Realizedprofitlosswithcommission
+		var ret Decimal
 		return ret
 	}
 	return *o.RealizedProfitLossWithCommission.Get()
@@ -993,7 +994,7 @@ func (o *FDXBrokerPosition) GetRealizedProfitLossWithCommission() Realizedprofit
 // GetRealizedProfitLossWithCommissionOk returns a tuple with the RealizedProfitLossWithCommission field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetRealizedProfitLossWithCommissionOk() (*Realizedprofitlosswithcommission, bool) {
+func (o *FDXBrokerPosition) GetRealizedProfitLossWithCommissionOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -1009,8 +1010,8 @@ func (o *FDXBrokerPosition) HasRealizedProfitLossWithCommission() bool {
 	return false
 }
 
-// SetRealizedProfitLossWithCommission gets a reference to the given NullableRealizedprofitlosswithcommission and assigns it to the RealizedProfitLossWithCommission field.
-func (o *FDXBrokerPosition) SetRealizedProfitLossWithCommission(v Realizedprofitlosswithcommission) {
+// SetRealizedProfitLossWithCommission gets a reference to the given NullableDecimal and assigns it to the RealizedProfitLossWithCommission field.
+func (o *FDXBrokerPosition) SetRealizedProfitLossWithCommission(v Decimal) {
 	o.RealizedProfitLossWithCommission.Set(&v)
 }
 
@@ -1202,9 +1203,9 @@ func (o *FDXBrokerPosition) UnsetStatus() {
 }
 
 // GetUnits returns the Units field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetUnits() Units {
+func (o *FDXBrokerPosition) GetUnits() Decimal {
 	if o == nil || IsNil(o.Units.Get()) {
-		var ret Units
+		var ret Decimal
 		return ret
 	}
 	return *o.Units.Get()
@@ -1213,7 +1214,7 @@ func (o *FDXBrokerPosition) GetUnits() Units {
 // GetUnitsOk returns a tuple with the Units field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetUnitsOk() (*Units, bool) {
+func (o *FDXBrokerPosition) GetUnitsOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -1229,8 +1230,8 @@ func (o *FDXBrokerPosition) HasUnits() bool {
 	return false
 }
 
-// SetUnits gets a reference to the given NullableUnits and assigns it to the Units field.
-func (o *FDXBrokerPosition) SetUnits(v Units) {
+// SetUnits gets a reference to the given NullableDecimal and assigns it to the Units field.
+func (o *FDXBrokerPosition) SetUnits(v Decimal) {
 	o.Units.Set(&v)
 }
 
@@ -1245,9 +1246,9 @@ func (o *FDXBrokerPosition) UnsetUnits() {
 }
 
 // GetUnrealizedProfitLoss returns the UnrealizedProfitLoss field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetUnrealizedProfitLoss() Unrealizedprofitloss {
+func (o *FDXBrokerPosition) GetUnrealizedProfitLoss() Decimal {
 	if o == nil || IsNil(o.UnrealizedProfitLoss.Get()) {
-		var ret Unrealizedprofitloss
+		var ret Decimal
 		return ret
 	}
 	return *o.UnrealizedProfitLoss.Get()
@@ -1256,7 +1257,7 @@ func (o *FDXBrokerPosition) GetUnrealizedProfitLoss() Unrealizedprofitloss {
 // GetUnrealizedProfitLossOk returns a tuple with the UnrealizedProfitLoss field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetUnrealizedProfitLossOk() (*Unrealizedprofitloss, bool) {
+func (o *FDXBrokerPosition) GetUnrealizedProfitLossOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -1272,8 +1273,8 @@ func (o *FDXBrokerPosition) HasUnrealizedProfitLoss() bool {
 	return false
 }
 
-// SetUnrealizedProfitLoss gets a reference to the given NullableUnrealizedprofitloss and assigns it to the UnrealizedProfitLoss field.
-func (o *FDXBrokerPosition) SetUnrealizedProfitLoss(v Unrealizedprofitloss) {
+// SetUnrealizedProfitLoss gets a reference to the given NullableDecimal and assigns it to the UnrealizedProfitLoss field.
+func (o *FDXBrokerPosition) SetUnrealizedProfitLoss(v Decimal) {
 	o.UnrealizedProfitLoss.Set(&v)
 }
 
@@ -1288,9 +1289,9 @@ func (o *FDXBrokerPosition) UnsetUnrealizedProfitLoss() {
 }
 
 // GetUnrealizedProfitLossPercent returns the UnrealizedProfitLossPercent field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerPosition) GetUnrealizedProfitLossPercent() Unrealizedprofitlosspercent {
+func (o *FDXBrokerPosition) GetUnrealizedProfitLossPercent() Decimal {
 	if o == nil || IsNil(o.UnrealizedProfitLossPercent.Get()) {
-		var ret Unrealizedprofitlosspercent
+		var ret Decimal
 		return ret
 	}
 	return *o.UnrealizedProfitLossPercent.Get()
@@ -1299,7 +1300,7 @@ func (o *FDXBrokerPosition) GetUnrealizedProfitLossPercent() Unrealizedprofitlos
 // GetUnrealizedProfitLossPercentOk returns a tuple with the UnrealizedProfitLossPercent field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerPosition) GetUnrealizedProfitLossPercentOk() (*Unrealizedprofitlosspercent, bool) {
+func (o *FDXBrokerPosition) GetUnrealizedProfitLossPercentOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -1315,8 +1316,8 @@ func (o *FDXBrokerPosition) HasUnrealizedProfitLossPercent() bool {
 	return false
 }
 
-// SetUnrealizedProfitLossPercent gets a reference to the given NullableUnrealizedprofitlosspercent and assigns it to the UnrealizedProfitLossPercent field.
-func (o *FDXBrokerPosition) SetUnrealizedProfitLossPercent(v Unrealizedprofitlosspercent) {
+// SetUnrealizedProfitLossPercent gets a reference to the given NullableDecimal and assigns it to the UnrealizedProfitLossPercent field.
+func (o *FDXBrokerPosition) SetUnrealizedProfitLossPercent(v Decimal) {
 	o.UnrealizedProfitLossPercent.Set(&v)
 }
 
