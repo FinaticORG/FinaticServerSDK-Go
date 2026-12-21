@@ -4,6 +4,7 @@ package finatic
 
 import (
 	"context"
+	cryptorand "crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -73,7 +75,10 @@ func WithEnvironment(env Environment) Option { return func(o *options) { o.envir
 // FINATIC_MAX_RETRIES; 0 disables).
 func WithMaxRetries(n int) Option { return func(o *options) { o.maxRetries = &n } }
 
-// WithTimeout sets the per-request timeout on the HTTP client (default none).
+// WithTimeout sets http.Client.Timeout (default none). It is a total limit for
+// one call, retries and Retry-After waits included: a Retry-After longer than
+// what is left ends the call with a timeout error. Use a context deadline per
+// call if you need a different budget.
 func WithTimeout(d time.Duration) Option { return func(o *options) { o.timeout = d } }
 
 // WithHTTPClient uses your *http.Client. Its Transport is wrapped (not
@@ -141,13 +146,22 @@ func (c *Client) Environment() Environment { return c.environment }
 // APIError is an error envelope returned by the API ({"error": {...}}).
 type APIError struct {
 	StatusCode int
-	Code       string
-	Message    string
+	// Category is one of AUTHENTICATION, AUTHORIZATION, VALIDATION,
+	// RATE_LIMITED, REAUTH_REQUIRED, PROVIDER_ERROR, CONFLICT, NOT_FOUND or
+	// INTERNAL (shared by every Finatic SDK).
+	Category string
+	// Code is the API's error code; it defaults to Category.
+	Code    string
+	Message string
 	// Field is the offending request field when the API names one ("" otherwise).
 	Field   string
 	TraceID string
 	Details map[string]interface{}
 }
+
+// Retryable reports whether the failed call is worth repeating later: HTTP
+// 429, 502, 503 or 504.
+func (e *APIError) Retryable() bool { return retryableStatuses[e.StatusCode] }
 
 func (e *APIError) Error() string {
 	msg := e.Message
@@ -163,6 +177,103 @@ func (e *APIError) Error() string {
 	return "finatic: " + msg
 }
 
+var errorCategories = map[string]bool{
+	"AUTHENTICATION": true, "AUTHORIZATION": true, "VALIDATION": true, "RATE_LIMITED": true,
+	"REAUTH_REQUIRED": true, "PROVIDER_ERROR": true, "CONFLICT": true, "NOT_FOUND": true, "INTERNAL": true,
+}
+
+var legacyErrorCodes = map[string]string{
+	"AUTH_ERROR": "AUTHENTICATION", "ACCESS_DENIED": "AUTHORIZATION", "VALIDATION_ERROR": "VALIDATION",
+	"SESSION_NOT_FOUND": "NOT_FOUND", "ACCOUNT_NOT_FOUND": "NOT_FOUND",
+}
+
+var reauthRe = regexp.MustCompile(`(?i)reauth|re-authoriz`)
+var providerRe = regexp.MustCompile(`(?i)provider|broker`)
+
+func errorCategory(supplied, code, message string, status int) string {
+	if errorCategories[supplied] {
+		return supplied
+	}
+	if errorCategories[code] {
+		return code
+	}
+	if c, ok := legacyErrorCodes[code]; ok {
+		return c
+	}
+	switch {
+	case reauthRe.MatchString(message):
+		return "REAUTH_REQUIRED"
+	case providerRe.MatchString(message):
+		return "PROVIDER_ERROR"
+	}
+	switch status {
+	case 401:
+		return "AUTHENTICATION"
+	case 403:
+		return "AUTHORIZATION"
+	case 404:
+		return "NOT_FOUND"
+	case 409:
+		return "CONFLICT"
+	case 422:
+		return "VALIDATION"
+	case 429:
+		return "RATE_LIMITED"
+	}
+	return "INTERNAL"
+}
+
+// buildAPIError is the single place every failed call becomes an *APIError.
+// body is the "error" object (nil when the response has none), detail the
+// envelope's 422 detail list, traceID the envelope trace id and fallback the
+// message used when neither the error object nor the envelope has one.
+func buildAPIError(status int, header http.Header, body map[string]interface{}, detail interface{}, traceID, envelopeMessage, fallback string) *APIError {
+	str := func(key string) string { v, _ := body[key].(string); return v }
+	if status == 0 {
+		if v, ok := body["status"].(float64); ok {
+			status = int(v)
+		}
+	}
+	msg := str("message")
+	if msg == "" {
+		msg = envelopeMessage
+	}
+	if msg == "" {
+		msg = fallback
+	}
+	if traceID == "" {
+		traceID = str("trace_id")
+	}
+	if traceID == "" && header != nil {
+		if traceID = strings.TrimSpace(headerValue(header, "X-Trace-Id")); traceID == "" {
+			traceID = strings.TrimSpace(headerValue(header, "X-Request-Id"))
+		}
+	}
+	category := errorCategory(str("category"), str("code"), msg, status)
+	code := str("code")
+	if code == "" {
+		code = category
+	}
+	return &APIError{
+		StatusCode: status, Category: category, Code: code, Message: msg,
+		Field: errorField(body, detail), TraceID: traceID, Details: body,
+	}
+}
+
+func respHeader(httpResp *http.Response) http.Header {
+	if httpResp == nil {
+		return nil
+	}
+	return httpResp.Header
+}
+
+func respStatus(httpResp *http.Response) int {
+	if httpResp == nil {
+		return 0
+	}
+	return httpResp.StatusCode
+}
+
 func envelopeError(body map[string]interface{}, traceID string, httpResp *http.Response) error {
 	return envelopeErrorDetail(body, nil, traceID, httpResp)
 }
@@ -171,23 +282,12 @@ func envelopeErrorDetail(body map[string]interface{}, detail interface{}, traceI
 	if body == nil {
 		return nil
 	}
-	e := &APIError{Details: body, TraceID: traceID, Field: errorField(body, detail)}
-	if httpResp != nil {
-		e.StatusCode = httpResp.StatusCode
-	} else if v, ok := body["status"].(float64); ok {
-		e.StatusCode = int(v)
-	}
-	if v, ok := body["message"].(string); ok {
-		e.Message = v
-	}
-	if v, ok := body["code"].(string); ok {
-		e.Code = v
-	}
-	return e
+	return buildAPIError(respStatus(httpResp), respHeader(httpResp), body, detail, traceID, "", "")
 }
 
-// asAPIError turns a generated GenericOpenAPIError into an *APIError when the
-// body is a Finatic error envelope; other errors pass through.
+// asAPIError turns a generated GenericOpenAPIError into an *APIError (error
+// envelopes, message-only bodies and non-JSON bodies alike); other errors
+// pass through.
 func asAPIError(err error, httpResp *http.Response) error {
 	var generic *GenericOpenAPIError
 	if !errors.As(err, &generic) {
@@ -197,21 +297,26 @@ func asAPIError(err error, httpResp *http.Response) error {
 		Error   map[string]interface{} `json:"error"`
 		TraceID string                 `json:"trace_id"`
 		Detail  interface{}            `json:"detail"`
+		Message string                 `json:"message"`
 	}
-	if json.Unmarshal(generic.Body(), &envelope) == nil && envelope.Error != nil {
-		return envelopeErrorDetail(envelope.Error, envelope.Detail, envelope.TraceID, httpResp)
+	_ = json.Unmarshal(generic.Body(), &envelope)
+	e := buildAPIError(respStatus(httpResp), respHeader(httpResp), envelope.Error, envelope.Detail,
+		envelope.TraceID, envelope.Message, generic.Error())
+	if envelope.Error == nil {
+		e.Details = map[string]interface{}{"body": string(generic.Body())}
 	}
-	status := 0
-	if httpResp != nil {
-		status = httpResp.StatusCode
+	return e
+}
+
+// NewIdempotencyKey returns a fresh random key (22 URL-safe characters) for
+// PlaceOrder, ModifyOrder and CancelOrder. Reuse the same key to retry the
+// same command.
+func NewIdempotencyKey() string {
+	var b [16]byte
+	if _, err := cryptorand.Read(b[:]); err != nil {
+		panic("finatic: no randomness for an idempotency key: " + err.Error())
 	}
-	return &APIError{
-		StatusCode: status,
-		Message:    generic.Error(),
-		Field:      errorField(nil, envelope.Detail),
-		TraceID:    envelope.TraceID,
-		Details:    map[string]interface{}{"body": string(generic.Body())},
-	}
+	return base64.RawURLEncoding.EncodeToString(b[:])
 }
 
 func (c *Client) apiKeyContext(ctx context.Context) context.Context {
@@ -336,6 +441,8 @@ type PortalOptions struct {
 	Kind string
 	// AssetClasses filters by asset class (AND).
 	AssetClasses []string
+	// AssetTypes is an alias of AssetClasses; both are merged (classes first).
+	AssetTypes []string
 	// Capabilities filters by functional capability (AND).
 	Capabilities []string
 	// Stage shows brokers in any of "production", "beta", "alpha".
@@ -369,7 +476,8 @@ func (c *Client) GetPortalURL(ctx context.Context, opts PortalOptions) (string, 
 func BuildPortalURL(portalURL string, opts PortalOptions) (string, error) {
 	u, err := url.Parse(portalURL)
 	if err != nil || u.Scheme == "" || u.Host == "" {
-		return "", fmt.Errorf("finatic: invalid portal URL received from API: %q", portalURL)
+		// The URL is a secret (it carries the session), so it is not quoted.
+		return "", errors.New("finatic: invalid portal URL received from API")
 	}
 	q := u.Query()
 	switch {
@@ -390,14 +498,14 @@ func BuildPortalURL(portalURL string, opts PortalOptions) (string, error) {
 	if opts.Kind != "" {
 		q.Set("type", opts.Kind)
 	}
-	if classes := dedupe(opts.AssetClasses); len(classes) > 0 {
+	if classes := dedupe(opts.AssetClasses, opts.AssetTypes); len(classes) > 0 {
 		q.Set("asset_classes", strings.Join(classes, ","))
 	}
 	if caps := dedupe(opts.Capabilities); len(caps) > 0 {
 		q.Set("functional_capabilities", strings.Join(caps, ","))
 	}
-	if len(opts.Stage) > 0 {
-		q.Set("stage", strings.Join(opts.Stage, ","))
+	if stages := dedupe(opts.Stage); len(stages) > 0 {
+		q.Set("stage", strings.Join(stages, ","))
 	}
 	if opts.Email != "" {
 		q.Set("email", opts.Email)
@@ -409,14 +517,16 @@ func BuildPortalURL(portalURL string, opts PortalOptions) (string, error) {
 	return u.String(), nil
 }
 
-func dedupe(values []string) []string {
+func dedupe(groups ...[]string) []string {
 	seen := map[string]bool{}
 	var out []string
-	for _, v := range values {
-		v = strings.TrimSpace(v)
-		if v != "" && !seen[v] {
-			seen[v] = true
-			out = append(out, v)
+	for _, values := range groups {
+		for _, v := range values {
+			v = strings.TrimSpace(v)
+			if v != "" && !seen[v] {
+				seen[v] = true
+				out = append(out, v)
+			}
 		}
 	}
 	return out

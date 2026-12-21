@@ -2,6 +2,7 @@ package finatic
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -24,9 +25,9 @@ func TestIterateOrdersFollowsPageToken(t *testing.T) {
 			tokens = append(tokens, token)
 			switch token {
 			case "":
-				return 200, envelope([]map[string]string{order("o1"), order("o2")}, map[string]interface{}{"has_more": true, "next_page_token": "p2"})
+				return 200, envelope([]map[string]string{order("o1"), order("o2")}, map[string]interface{}{"limit": 2, "has_more": true, "next_page_token": "p2"})
 			case "p2":
-				return 200, envelope([]map[string]string{order("o3")}, map[string]interface{}{"has_more": false})
+				return 200, envelope([]map[string]string{order("o3")}, map[string]interface{}{"limit": 2, "has_more": false})
 			}
 			return 500, `{}`
 		},
@@ -50,19 +51,21 @@ func TestIterateStopsOnRepeatedToken(t *testing.T) {
 	srv, _ := fakeAPI(t, map[string]func(r *http.Request) (int, string){
 		"GET /api/v1/accounts/acct_1/transactions": func(r *http.Request) (int, string) {
 			calls++
-			return 200, envelope([]map[string]interface{}{{"id": "t", "accountId": "acct_1", "transactionType": "BUY", "transactionDate": "2026-12-01T00:00:00Z", "transactionAmount": 1.5, "unitCode": "USD", "status": "POSTED"}}, map[string]interface{}{"has_more": true, "next_page_token": "same"})
+			return 200, envelope([]map[string]interface{}{{"id": "t", "accountId": "acct_1", "transactionType": "BUY", "transactionDate": "2026-12-01T00:00:00Z", "transactionAmount": 1.5, "unitCode": "USD", "status": "POSTED"}}, map[string]interface{}{"limit": 2, "has_more": true, "next_page_token": "same"})
 		},
 	})
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
 	n := 0
+	var gotErr error
 	for _, err := range c.IterateTransactions(context.Background(), "acct_1", 0) {
 		if err != nil {
-			t.Fatal(err)
+			gotErr = err
+			continue
 		}
 		n++
 	}
-	if calls != 2 || n != 2 {
-		t.Fatalf("calls %d rows %d", calls, n)
+	if calls != 2 || n != 2 || !errors.Is(gotErr, ErrPaginationCursor) {
+		t.Fatalf("calls %d rows %d err %v", calls, n, gotErr)
 	}
 }
 
@@ -73,9 +76,9 @@ func TestIterateOrderFillsFollowsOffset(t *testing.T) {
 			offset := r.URL.Query().Get("offset")
 			offsets = append(offsets, offset)
 			if offset == "" || offset == "0" {
-				return 200, envelope([]map[string]string{fill("f1"), fill("f2")}, map[string]interface{}{"has_more": true, "next_offset": 2})
+				return 200, envelope([]map[string]string{fill("f1"), fill("f2")}, map[string]interface{}{"limit": 2, "has_more": true, "next_offset": 2})
 			}
-			return 200, envelope([]map[string]string{fill("f3")}, map[string]interface{}{"has_more": false})
+			return 200, envelope([]map[string]string{fill("f3")}, map[string]interface{}{"limit": 2, "has_more": false})
 		},
 	})
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
@@ -97,7 +100,7 @@ func TestIterateSurfacesAPIErrorAndEarlyBreak(t *testing.T) {
 			return 403, `{"error":{"message":"no grant","code":"forbidden"},"trace_id":"t"}`
 		},
 		"GET /api/v1/accounts/acct_1/balances": func(r *http.Request) (int, string) {
-			return 200, envelope([]map[string]string{{"balanceId": "b1", "accountId": "acct_1", "balanceType": "CASH"}, {"balanceId": "b2", "accountId": "acct_1", "balanceType": "CASH"}}, map[string]interface{}{"has_more": true, "next_page_token": "n"})
+			return 200, envelope([]map[string]string{{"balanceId": "b1", "accountId": "acct_1", "balanceType": "CASH"}, {"balanceId": "b2", "accountId": "acct_1", "balanceType": "CASH"}}, map[string]interface{}{"limit": 2, "has_more": true, "next_page_token": "n"})
 		},
 	})
 	c := New("k", WithBaseURL(srv.URL), WithMaxRetries(0))
@@ -146,11 +149,14 @@ func TestPaginateGenericTokenAndOffset(t *testing.T) {
 		if c.Offset == 0 {
 			return Page[int]{Rows: []int{1, 2}, Meta: map[string]interface{}{"has_more": true, "next_offset": float64(2)}}, nil
 		}
-		// Offset that does not advance stops the loop.
+		// Offset that does not advance is an error, not a silent stop.
 		return Page[int]{Rows: []int{3}, Meta: map[string]interface{}{"has_more": true, "next_offset": float64(2)}}, nil
 	}) {
 		if err != nil {
-			t.Fatal(err)
+			if !errors.Is(err, ErrPaginationCursor) {
+				t.Fatal(err)
+			}
+			continue
 		}
 		got = append(got, r)
 	}
@@ -161,13 +167,47 @@ func TestPaginateGenericTokenAndOffset(t *testing.T) {
 
 func TestPaginateStopsOnRepeatedTokenAndSurfacesError(t *testing.T) {
 	calls := 0
-	for range Paginate(func(c Cursor) (Page[int], error) {
+	var cursorErr error
+	for _, err := range Paginate(func(c Cursor) (Page[int], error) {
 		calls++
 		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true, "next_page_token": "same"}}, nil
 	}) {
+		if err != nil {
+			cursorErr = err
+		}
 	}
-	if calls != 2 {
-		t.Fatalf("calls = %d, want 2", calls)
+	if calls != 2 || !errors.Is(cursorErr, ErrPaginationCursor) {
+		t.Fatalf("calls = %d err %v, want 2 and ErrPaginationCursor", calls, cursorErr)
+	}
+
+	// A-B-A loop: a token seen two pages ago is caught too.
+	tokens := []string{"A", "B", "A"}
+	calls = 0
+	cursorErr = nil
+	for _, err := range Paginate(func(c Cursor) (Page[int], error) {
+		next := tokens[calls]
+		calls++
+		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true, "next_page_token": next}}, nil
+	}) {
+		if err != nil {
+			cursorErr = err
+		}
+	}
+	if calls != 3 || !errors.Is(cursorErr, ErrPaginationCursor) {
+		t.Fatalf("A-B-A: calls = %d err %v", calls, cursorErr)
+	}
+
+	// has_more with no cursor at all.
+	cursorErr = nil
+	for _, err := range Paginate(func(c Cursor) (Page[int], error) {
+		return Page[int]{Rows: []int{1}, Meta: map[string]interface{}{"has_more": true}}, nil
+	}) {
+		if err != nil {
+			cursorErr = err
+		}
+	}
+	if !errors.Is(cursorErr, ErrPaginationCursor) {
+		t.Fatalf("missing cursor: err %v", cursorErr)
 	}
 
 	boom := &APIError{StatusCode: 500, Message: "boom"}

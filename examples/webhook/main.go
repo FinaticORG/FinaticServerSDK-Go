@@ -37,9 +37,6 @@ func main() {
 			return
 		}
 		log.Printf("%s %s", event.EventType, event.EventId)
-		if event.SyncSummary != nil {
-			log.Printf("  batch %s -> %s", event.SyncSummary.BatchId, event.SyncSummary.Result.ResourceUrl)
-		}
 		w.WriteHeader(http.StatusOK)
 	})
 	log.Fatal(http.ListenAndServe(":8080", nil))

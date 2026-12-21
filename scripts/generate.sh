@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 GEN_IMAGE="openapitools/openapi-generator-cli:v7.18.0"
 CONFIG=config/openapi-generator.yaml
 PROFILE=$(sed -n 's#^inputSpec: /work/spec/curated/\([a-z]*\)\..*#\1#p' "$CONFIG")
-python3 scripts/curate_spec.py --profile "$PROFILE" >/dev/null
+scripts/tooling.sh curate_spec --profile "$PROFILE" >/dev/null
 out=$(sed -n 's#^outputDir: /work/\{0,1\}##p' "$CONFIG"); out=${out:-.}
 # Remove previously generated files so schemas dropped from the spec do not linger.
 if [ -f "$out/.openapi-generator/FILES" ]; then

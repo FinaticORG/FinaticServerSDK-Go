@@ -40,7 +40,7 @@ jobs:
         if: matrix.go == '1.23'
         run: |
           go tool cover -func=coverage.out | grep -E '/(finatic|orders|transport|pagination|webhook|errors|realtime)\.go:' | tee hand.txt
-          awk '{gsub("%","",$NF); s+=$NF; n++} END {avg=s/n; printf "hand-written average %.1f%%\n", avg; if (avg < 70) exit 1}' hand.txt
+          awk '{gsub("%","",$NF); s+=$NF; n++} END {avg=s/n; printf "hand-written average %.1f%%\n", avg; if (avg < 85) exit 1}' hand.txt
 
   smoke:
     name: smoke (Prism mock)
@@ -66,4 +66,4 @@ jobs:
           cache: false
           go-version: "1.23"
       - name: Regenerate from the pinned spec and compare
-        run: scripts/check_drift.sh
+        run: scripts/tooling.sh check_drift

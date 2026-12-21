@@ -75,17 +75,32 @@ authenticates with the current session.
 
 Fetch the broker schema (`client.API.AccountsAPI.GetOrderSchemas`), then send
 an idempotent command. `finatic.Order` is a free-form map: standard and
-provider-specific fields are sent as given.
+provider-specific fields are sent as given. Send prices and quantities as
+decimal strings so they stay exact. `finatic.WithOrderBroker("alpaca")` adds the
+optional broker hint.
 
 ```go
 result, err := client.PlaceOrder(ctx, accountID,
-	finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
+	finatic.Order{"symbol": "AAPL", "assetType": "equity", "orderType": "limit", "action": "buy", "orderQty": "1", "price": "190.50", "timeInForce": "day"},
 	"partner-order-123") // Idempotency-Key, required
-_, err = client.ModifyOrder(ctx, accountID, orderID, finatic.Order{"limitPrice": "10.50"}, "partner-modify-1")
+// Modify sends only the changed fields, with their wire names: orderQty, price, stopPrice, timeInForce.
+_, err = client.ModifyOrder(ctx, accountID, orderID, finatic.Order{"price": "10.50", "orderQty": "2"}, "partner-modify-1")
 _, err = client.CancelOrder(ctx, accountID, orderID, "partner-cancel-1")
 ```
 
 The idempotency key makes order commands safe to retry.
+
+### Decimals, never float64
+
+Money, price, quantity, balance, fee and rate values never pass through `float64`, in either direction.
+Every number in a generated model is a `finatic.Decimal` (the exact text; `Rat()` for exact arithmetic).
+A number inside untyped data (`event.Data`, realtime `Event.Data`, untyped rows, `AdditionalProperties`,
+metadata) is a `json.Number` holding the exact digits: read it with `.String()` or `big.Rat`, not `.Float64()`.
+Write order prices and quantities as `finatic.Decimal` or decimal strings (`finatic.Decimal("187.25")`,
+`"190.50"`): the SDK sends the digits you give it. A native `float64`/`float32` is still accepted for
+compatibility and converted by its shortest round-trip digits (`0.1` is sent as `0.1`, never its binary expansion;
+`finatic.DecimalFromFloat` does the same); `NaN` and `Inf` are rejected. `0.1 + 0.2` is still `0.30000000000000004`
+as a float, so build sums with `Decimal`/`big.Rat`.
 
 ## Embed Connect
 
@@ -122,22 +137,26 @@ fmt.Println(event.EventType, event.EventId)
   reproduce the signed bytes.
 - **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
-- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt`. Pass
-  `finatic.WithTolerance(0)` for a manual redelivery of an old event and rely
-  on `eventId` deduplication.
+- **Signature v2 and the replay window.** Each delivery carries
+  `Finatic-Signature-Timestamp` (Unix seconds of the send attempt) and
+  `Finatic-Signature-V2: v2=<hex>`, an HMAC-SHA256 over `<timestamp>.<raw body>`.
+  The window (default 300 s, `finatic.WithTolerance`) is measured on that signed
+  send time, never on the event time, so a late or backlog delivery after your
+  outage still verifies. `WithTolerance(0)` skips the window. A delivery with only
+  the v1 `Finatic-Signature` header (`sha256=<hex>` over the raw body) is still
+  verified, without a freshness check; rely on `eventId` deduplication.
+  The `Finatic-Timestamp` header is the event time and is unsigned.
+- **Secret rotation.** `finatic.VerifyWebhookSecrets(body, r.Header, []string{newSecret, oldSecret})`
+  accepts a delivery signed by any listed secret.
 - Failure reasons are stable: `missing_signature`, `invalid_signature_format`,
-  `signature_mismatch`, `invalid_payload`, `missing_timestamp`,
-  `timestamp_outside_tolerance`.
+  `signature_mismatch`, `invalid_payload`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`event.IsKnownEventType()`
-  is then false). Grouped-sync events (`account.orders.updated`,
-  `account.transactions.updated`) carry the decoded `FDXSyncSummaryData` in
-  `event.SyncSummary`; `DecodeGroupedSyncWebhook` decodes an already-parsed
-  payload.
+  is then false); `event.Data` holds the body data whatever its shape.
+  There are no summary events: one webhook per order (`order.*`), and the first sync sends `account.sync.succeeded`.
 
 The tests verify deliveries signed by the Finatic webhook sender
-(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
-Node SDKs).
+(`tests/fixtures/webhook-signature-fixtures.json`, shared byte-for-byte with all
+server SDKs).
 
 ## Errors and retries
 
@@ -179,15 +198,18 @@ rows := finatic.Paginate(func(c finatic.Cursor) (finatic.Page[finatic.FDXBrokerO
 		return finatic.Page[finatic.FDXBrokerOrder]{}, finatic.AsAPIError(err, httpResp)
 	}
 	s := resp.GetSuccess()
-	return finatic.Page[finatic.FDXBrokerOrder]{Rows: s.Data, Meta: s.Meta}, nil
+	return finatic.Page[finatic.FDXBrokerOrder]{Rows: s.Data, Meta: finatic.MetaOf(s.Meta)}, nil
 })
 for order, err := range rows { /* ... */ }
 ```
 
-The ready-made `IterateOrders`, `IteratePositions`, `IterateBalances`, `IterateTransactions`
-and `IterateAccountResource` follow `meta.next_page_token`;
-`IterateOrderFills` follows `meta.next_offset`. Iteration stops on a repeated
-token or a non-advancing offset.
+The ready-made `IterateOrders`, `IteratePositions`, `IterateBalances` and `IterateTransactions`
+follow `meta.next_page_token`;
+`IterateOrderFills` follows `meta.next_offset`. When `has_more` is true but the
+cursor is missing, repeats an earlier page or does not advance, the iterator
+yields an error wrapping `finatic.ErrPaginationCursor` instead of returning a
+truncated list; `errors.As` finds an `*APIError` in it with `Code == finatic.CodePaginationStalled`
+(`PAGINATION_STALLED`, the same code in every Finatic SDK).
 
 ## Realtime (beta)
 
@@ -225,9 +247,20 @@ tell which SDK versions are in use. It carries no user data.
 | Path | Role |
 |------|------|
 | `finatic.go`, `orders.go`, `transport.go`, `pagination.go`, `webhook.go`, `version.go` | Hand-written client, retries, iterators, webhook verification |
-| `api_*.go`, `model_*.go`, `client.go`, `configuration.go` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0) |
+| `openapi/` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0): `api_*.go`, `model_*.go`, `client.go`, `configuration.go`, plus the hand-written `decimal.go`, `json_exact.go`, `redact.go` they depend on |
+| `openapi_aliases.go` | Generated by `scripts/gen_root_aliases.py`: re-exports every `openapi` name from the root package, so `finatic.FDXBrokerPosition` and `openapi.FDXBrokerPosition` are the same type |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
+
+## Hand-written vs generated files
+
+| Kind | Files |
+|------|-------|
+| Hand-written (edit these) | `finatic.go` (entry point), `orders.go`, `transport.go`, `pagination.go`, `webhook.go`, `webhook_event_types.go`, `realtime.go`, `decimal.go`, `errors.go`, `json_exact.go`, `redact.go`, `version.go`, and their `*_test.go` |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `api_*.go`, `model_*.go`, `client.go`, `configuration.go`, `response.go`, `utils.go` |
+| Pinned spec | `spec/` (artifact, provenance, curated server spec) |
+
+`.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.
 
 ## Common commands
 
@@ -235,7 +268,7 @@ tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test | `go test -race ./...` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh server && go run ./examples/smoke` |
 
 ## Documentation

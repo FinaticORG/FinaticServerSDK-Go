@@ -131,6 +131,20 @@ func TestParseRetryAfterHTTPDate(t *testing.T) {
 	}
 }
 
+func TestParseRetryAfterRejectsHostileValues(t *testing.T) {
+	now := time.Date(2026, 12, 12, 15, 0, 0, 0, time.UTC)
+	for _, v := range []string{"NaN", "Inf", "+Inf", "-1", "1e3", "0x10", "+5"} {
+		if wait, ok := ParseRetryAfter(v, now); ok {
+			t.Errorf("%q parsed as %v", v, wait)
+		}
+	}
+	// A huge value is capped (no Duration overflow) and still ends retrying.
+	wait, ok := ParseRetryAfter("100000000000000000000000000000", now)
+	if !ok || wait <= RetryAfterMax {
+		t.Fatalf("huge: %v %v", wait, ok)
+	}
+}
+
 func TestMaxRetriesAndDisable(t *testing.T) {
 	var slept []time.Duration
 	srv, calls, _ := statusServer(t, []int{503, 503, 503, 503, 503}, nil)

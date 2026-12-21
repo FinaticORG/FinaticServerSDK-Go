@@ -1,16 +1,16 @@
 generatorName: go
 inputSpec: /work/spec/curated/server.json
-outputDir: /work
+outputDir: /work/openapi
 gitHost: github.com
 gitUserId: FinaticORG
 gitRepoId: FinaticServerSDK-Go
 additionalProperties:
-  packageName: finatic
+  packageName: openapi
   packageVersion: 0.4.1
-  withGoMod: true
+  withGoMod: false
   enumClassPrefix: true
   generateInterfaces: false
   disallowAdditionalPropertiesIfNotPresent: false
   hideGenerationTimestamp: true
 typeMappings:
-  number: float64
+  number: Decimal

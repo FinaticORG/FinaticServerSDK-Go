@@ -1,0 +1,16 @@
+{
+  "$comment": "Per-SDK settings for FinaticORG/.github sdk-tooling (see sdk-tooling/README.md). The tooling ref is pinned in .github/workflows/*.yml (tooling_ref), never here.",
+  "profile": "server",
+  "version": {
+    "source": {
+      "file": "version.go",
+      "pattern": "(?m)^const Version = \"(?P<v>[^\"]+)\"$"
+    },
+    "mirrors": [
+      {
+        "file": "config/openapi-generator.yaml",
+        "pattern": "(?m)^  packageVersion: (?P<v>\\S+)$"
+      }
+    ]
+  }
+}

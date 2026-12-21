@@ -18,6 +18,7 @@ type fakeSocket struct {
 	mu     sync.Mutex
 	writes []map[string]interface{}
 	closed bool
+	block  chan struct{} // when set, Write waits for it to close
 }
 
 func newFakeSocket() *fakeSocket { return &fakeSocket{in: make(chan item, 64)} }
@@ -32,6 +33,12 @@ func (f *fakeSocket) Read(ctx context.Context) ([]byte, error) {
 }
 
 func (f *fakeSocket) Write(_ context.Context, data []byte) error {
+	f.mu.Lock()
+	block := f.block
+	f.mu.Unlock()
+	if block != nil {
+		<-block
+	}
 	var m map[string]interface{}
 	_ = json.Unmarshal(data, &m)
 	f.mu.Lock()
@@ -166,8 +173,13 @@ func TestRealtimeReadyEventDedupeAndUnsubscribe(t *testing.T) {
 	h.rc.OnStatusChange(func(s RealtimeStatus, _ *RealtimeError) { smu.Lock(); statuses = append(statuses, s); smu.Unlock() })
 	unsub := h.rc.Subscribe(SubscribeOptions{Events: []string{"order.created"}, Accounts: []string{"a1"}}, col.handle)
 	s := h.nextSocket()
-	if !strings.Contains(h.urls[0], "wss://rt.example/ws?ticket=t+1") {
+	if h.urls[0] != "wss://rt.example/ws" || strings.Contains(h.urls[0], "ticket") {
 		t.Fatalf("url %q", h.urls[0])
+	}
+	// The auth frame is written just after the dial returns, so wait for it.
+	waitFor(t, "auth frame", func() bool { return len(s.sent("auth")) == 1 })
+	if auth := s.sent("auth"); len(auth) != 1 || auth[0]["ticket"] != "t 1" {
+		t.Fatalf("auth frames %v", auth)
 	}
 	s.recv(readyFrame)
 	h.waitStatus(RealtimeOpen)
@@ -369,5 +381,44 @@ func TestClientRealtimeNeedsSession(t *testing.T) {
 	c.SetSession("s")
 	if rc, err := c.Realtime(); err != nil || rc.Status() != RealtimeIdle {
 		t.Fatalf("%v %v", rc, err)
+	}
+}
+
+func TestParseSequence(t *testing.T) {
+	for raw, want := range map[string]bool{"0": true, "42": true, "-1": false, "1.5": false, "1.0": false, "true": false, `"7"`: false, "null": false, "": false} {
+		if _, ok := parseSequence(json.RawMessage(raw)); ok != want {
+			t.Errorf("parseSequence(%q) ok=%v, want %v", raw, ok, want)
+		}
+	}
+}
+
+func TestSendPacerWait(t *testing.T) {
+	p := &sendPacer{limit: 2}
+	if p.wait() != 0 {
+		t.Fatal("empty history must not wait")
+	}
+	now := time.Now()
+	p.sentAt = []time.Time{now.Add(-time.Second), now}
+	if w := p.wait(); w <= 0 || w > time.Second+realtimePacingMargin {
+		t.Fatalf("wait %v, want within the window of the older of the last two sends", w)
+	}
+	p.sentAt = []time.Time{now.Add(-2 * time.Second), now.Add(-2 * time.Second)}
+	if p.wait() != 0 {
+		t.Fatal("old sends must not delay")
+	}
+}
+
+func TestRealtimeEventWithMissingWebhookFieldsIsDelivered(t *testing.T) {
+	h := newHarness(t)
+	var got []RealtimeMessage
+	var mu sync.Mutex
+	h.rc.Subscribe(SubscribeOptions{}, func(m RealtimeMessage) { mu.Lock(); got = append(got, m); mu.Unlock() })
+	s := h.nextSocket()
+	s.recv(`{"type":"ready","latestSequence":1}`)
+	s.recv(`{"type":"event","sequence":2,"subscriptionId":"s1","event":{"eventId":"e1","eventType":"order.filled"}}`)
+	s.recv(`{"type":"event","sequence":true,"subscriptionId":"s1","event":{"eventId":"e2"}}`)
+	waitFor(t, "delivery", func() bool { mu.Lock(); defer mu.Unlock(); return len(got) == 1 })
+	if got[0].Event.EventId != "e1" || got[0].Event.EventType != "order.filled" || len(got[0].Raw) == 0 {
+		t.Fatalf("unexpected message %+v", got[0])
 	}
 }
