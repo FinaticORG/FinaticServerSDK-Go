@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/FinaticORG/FinaticServerSDK-Go/openapi"
 	"strings"
 )
 
@@ -29,7 +30,7 @@ var orderAssetTypes = map[string]string{
 func orderPayload(order Order) (AccountOrderPayload, error) {
 	payload := AccountOrderPayload{AdditionalProperties: map[string]interface{}{}}
 	for k, v := range order {
-		v, err := exactAmounts(v)
+		v, err := openapi.ExactAmounts(v)
 		if err != nil {
 			return payload, fmt.Errorf("finatic: order field %q: %w", k, err)
 		}

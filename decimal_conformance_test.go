@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/FinaticORG/FinaticServerSDK-Go/openapi"
 )
 
 // The decimal rule (COV15-04): testdata/conformance/decimal.json through every real decode and encode
@@ -394,8 +396,8 @@ func TestNativeFloatIsWrittenAsShortestDigits(t *testing.T) {
 	if d, err := DecimalFromFloat(0.1); err != nil || d != "0.1" {
 		t.Fatalf("DecimalFromFloat(0.1) = %q, %v", d, err)
 	}
-	if d, _ := decimalFromFloat(float64(float32(0.1)), 32); d != "0.1" {
-		t.Fatalf("float32 0.1 = %q", d)
+	if v, _ := openapi.ExactAmounts(float32(0.1)); v != Decimal("0.1") {
+		t.Fatalf("float32 0.1 = %v", v)
 	}
 }
 
