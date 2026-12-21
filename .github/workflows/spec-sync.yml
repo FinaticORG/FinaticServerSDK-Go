@@ -27,9 +27,9 @@ concurrency:
 
 jobs:
   sync:
-    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@c06ebda62fbd38f82bd7c9fdaf91fea8b4b7c79d
+    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@9b31477450472de6ccb0123e01d203f380790af1
     with:
-      tooling_ref: c06ebda62fbd38f82bd7c9fdaf91fea8b4b7c79d
+      tooling_ref: 9b31477450472de6ccb0123e01d203f380790af1
       toolchain: go
       toolchain_version: "1.23"
       test_cmd: |
