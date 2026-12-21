@@ -1,6 +1,52 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+### Breaking changes
+
+- **sdk:** no JSON number through float64 in untyped data, decimal conformance vectors (COV15-04) (#55)
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 4c04e6b51d19 (#65)
+- **spec:** regenerate from FinaticAPI 236160a5eae0 (#57)
+- **webhooks:** signature v2 (signed send time), multi-secret verify, drop summary events (#44)
+- **spec:** regenerate from FinaticAPI 18aca0457a39
+- **spec:** regenerate from FinaticAPI 8c5baeb53037
+- **spec:** regenerate from FinaticAPI a48f378d79fa (#40)
+- **spec:** regenerate from FinaticAPI 60f1d6f0f2dc (#38)
+- **spec:** regenerate from FinaticAPI 8924fc98946d (#32)
+- **spec:** regenerate from FinaticAPI 331e51abaa99 (#31)
+
+### Fixes
+
+- **realtime:** send ticket as first auth message, not in URL (OUT-20) (#49)
+- redact secrets, keep unknown enums, wire-name order docs, strict pagination (COV15 hand-written) (#54)
+- **models:** numbers are exact Decimal, not float64; regenerate from API develop; lenient webhook verify (COV15-03/04/07/30) (#53)
+
+### Other changes
+
+- Sync main into develop before release (12-21) (#66)
+- re-pin shared .github workflows to main d0e7a15 (#64)
+- move the generated client into the openapi sub-package; root re-exports it via aliases (#63)
+- structure cleanup (linguist-generated, hand-written table, workflow test out of tests/) (#62)
+- **conformance:** run the shared pagination vectors (SDK-CL8) (#61)
+- architecture overview, how we work, docs checklist (#60)
+- coverage floor just under current actual (COV-22) (#59)
+- **realtime:** block socket writes only after the auth frame is written (flaky on go stable) (#58)
+- **security:** drop .gitleaksignore (shared allowlist reached .github main) (#52)
+- **ci:** re-pin sdk-tooling to .github 6ba4153 (realtime conformance, gitleaks test-data allowlist) (#51)
+- **realtime:** run the client against the shared protocol simulator (SDK-F5 / SDK-CL15) (#50)
+- check the conformance vector copy in CI (conformance_dir) (#48)
+- **conformance:** shared cross-SDK vectors + fixes (AssetTypes, error category/retryable, unified error builder, NewIdempotencyKey) (#47)
+- **tooling:** shared sdk-tooling, thin workflows, one release system (#46)
+- the API contract is the one owner of this SDK's surface (#45)
+- **spec:** fail curation if a broker-credential route or model survives
+- **spec:** name analytics and holdings operations (#39)
+- **spec-sync:** regenerate only when the FinaticAPI spec hash changed (#35)
+- spec-sync starts CI, auto-merges and closes superseded regen PRs
+
+### Notes
 
 - **Structure (non-breaking):** the generated client (`api_*.go`, `model_*.go`, `client.go`, `configuration.go`, `utils.go`, `response.go`) moved from the repository root into the `openapi/` sub-package (`github.com/FinaticORG/FinaticServerSDK-Go/openapi`), together with `Decimal` and the number-exact JSON decoder. The root package re-exports every name through generated aliases (`type Account = openapi.Account`, constants, constructors), so existing `finatic.X` imports and code keep compiling and `finatic.X` and `openapi.X` are the same type. New code may import `openapi` directly. `scripts/generate.sh` and the drift check now write to `openapi/`. No migration needed; the only visible change is that `go doc` for generated names shows the alias.
 
