@@ -173,8 +173,13 @@ func TestRealtimeReadyEventDedupeAndUnsubscribe(t *testing.T) {
 	h.rc.OnStatusChange(func(s RealtimeStatus, _ *RealtimeError) { smu.Lock(); statuses = append(statuses, s); smu.Unlock() })
 	unsub := h.rc.Subscribe(SubscribeOptions{Events: []string{"order.created"}, Accounts: []string{"a1"}}, col.handle)
 	s := h.nextSocket()
-	if !strings.Contains(h.urls[0], "wss://rt.example/ws?ticket=t%201") {
+	if h.urls[0] != "wss://rt.example/ws" || strings.Contains(h.urls[0], "ticket") {
 		t.Fatalf("url %q", h.urls[0])
+	}
+	// The auth frame is written just after the dial returns, so wait for it.
+	waitFor(t, "auth frame", func() bool { return len(s.sent("auth")) == 1 })
+	if auth := s.sent("auth"); len(auth) != 1 || auth[0]["ticket"] != "t 1" {
+		t.Fatalf("auth frames %v", auth)
 	}
 	s.recv(readyFrame)
 	h.waitStatus(RealtimeOpen)

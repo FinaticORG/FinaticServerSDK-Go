@@ -9,9 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
-	"net/url"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -597,12 +595,9 @@ func (r *RealtimeClient) session(ctx context.Context) (outcome, *RealtimeError) 
 		}
 		return outRetry, &RealtimeError{Message: "realtime ticket request failed"}
 	}
-	base := ticket.URL
-	sep := "?"
-	if strings.Contains(base, "?") {
-		sep = "&"
-	}
-	conn, err := r.dial(ctx, base+sep+"ticket="+strings.ReplaceAll(url.QueryEscape(ticket.Ticket), "+", "%20"))
+	// The ticket is sent as the first message, never in the URL, so it stays
+	// out of proxy and access logs.
+	conn, err := r.dial(ctx, ticket.URL)
 	if ctx.Err() != nil {
 		if conn != nil {
 			_ = conn.Close(1000, "")
@@ -612,6 +607,15 @@ func (r *RealtimeClient) session(ctx context.Context) (outcome, *RealtimeError) 
 	if err != nil {
 		// The dial error can carry the ticket URL, so it is not repeated.
 		return outRetry, &RealtimeError{Message: "WebSocket dial failed"}
+	}
+
+	authMsg, _ := json.Marshal(map[string]string{"type": "auth", "ticket": ticket.Ticket})
+	if err := conn.Write(ctx, authMsg); err != nil {
+		_ = conn.Close(1000, "")
+		if ctx.Err() != nil {
+			return outStopped, nil
+		}
+		return outRetry, &RealtimeError{Message: "WebSocket auth send failed"}
 	}
 
 	// The read context is not cancelled with ctx: cancelling a read aborts
