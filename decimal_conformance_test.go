@@ -180,8 +180,7 @@ func TestRESTModelDecodeKeepsEveryDigit(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				cb := env.Success.Get().Data[0].CurrentBalance.Get()
-				got["balance"] = text(cb.Decimal, cb.String)
+				got["balance"] = text(env.Success.Get().Data[0].CurrentBalance.Get(), nil)
 			default: // a fill: price, quantity, commission
 				body := `[{` + rawMembers(fillBase, keys) + "," + members(c.JSON) + `}]`
 				srv, _ := fakeAPI(t, map[string]func(r *http.Request) (int, string){
@@ -196,14 +195,14 @@ func TestRESTModelDecodeKeepsEveryDigit(t *testing.T) {
 				}
 				f := env.Success.Get().Data[0]
 				if keys["price"] {
-					got["price"] = text(f.Price.Decimal, f.Price.String)
+					got["price"] = text(&f.Price, nil)
 				}
 				if keys["quantity"] {
-					got["quantity"] = text(f.Quantity.Decimal, f.Quantity.String)
+					got["quantity"] = text(&f.Quantity, nil)
 				}
 				if keys["commission"] {
 					cm := f.Commission.Get()
-					got["commission"] = text(cm.Decimal, cm.String)
+					got["commission"] = text(cm, nil)
 				}
 			}
 			for field, want := range c.want() {

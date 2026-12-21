@@ -14,16 +14,16 @@ func TestModelsKeepMoneyDigits(t *testing.T) {
 		"unrealizedProfitLoss":-0.000000000000000001,"status":"OPEN"}`), &p); err != nil {
 		t.Fatal(err)
 	}
-	if got := p.Quantity.Decimal; got == nil || *got != "10" {
+	if got := p.Quantity; got != "10" {
 		t.Fatalf("quantity %v", got)
 	}
-	if got := p.AverageBuyPrice.Get().Decimal; got == nil || *got != "187.25" {
+	if got := p.AverageBuyPrice.Get(); got == nil || *got != "187.25" {
 		t.Fatalf("averageBuyPrice %v", got)
 	}
-	if got := p.CurrentPrice.Get().Decimal; got == nil || *got != "190.1" {
+	if got := p.CurrentPrice.Get(); got == nil || *got != "190.1" {
 		t.Fatalf("currentPrice %v", got)
 	}
-	if got := p.UnrealizedProfitLoss.Get().Decimal; got == nil || *got != "-0.000000000000000001" {
+	if got := p.UnrealizedProfitLoss.Get(); got == nil || *got != "-0.000000000000000001" {
 		t.Fatalf("unrealizedProfitLoss %v", got)
 	}
 
@@ -56,7 +56,7 @@ func TestModelsKeepMoneyDigits(t *testing.T) {
 		"executedAt":"2026-12-12T15:00:00Z"}`), &f); err != nil {
 		t.Fatal(err)
 	}
-	if *f.Quantity.Decimal != "1.5" || *f.Price.Decimal != "187.25" || *f.Commission.Get().Decimal != "0.01" {
+	if f.Quantity != "1.5" || f.Price != "187.25" || *f.Commission.Get() != "0.01" {
 		t.Fatalf("fill %+v", f)
 	}
 }
