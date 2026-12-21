@@ -22,6 +22,6 @@ permissions:
 
 jobs:
   security:
-    uses: FinaticORG/.github/.github/workflows/sdk-security.yml@43f8603ca3d7c4d559bc52540e68be6cead34817
+    uses: FinaticORG/.github/.github/workflows/sdk-security.yml@9b31477450472de6ccb0123e01d203f380790af1
     with:
       codeql_languages: '["go"]'
