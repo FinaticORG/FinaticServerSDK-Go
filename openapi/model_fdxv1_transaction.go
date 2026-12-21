@@ -29,10 +29,10 @@ type FDXV1Transaction struct {
 	Memo       NullableString `json:"memo,omitempty"`
 	PostedDate NullableTime   `json:"postedDate,omitempty"`
 	// POSTED, PENDING, CANCELLED, REVERSED or FAILED.
-	Status            string                    `json:"status"`
-	TransactionAmount NullableTransactionamount `json:"transactionAmount,omitempty"`
-	TransactionDate   time.Time                 `json:"transactionDate"`
-	TransactionId     NullableString            `json:"transactionId,omitempty"`
+	Status            string          `json:"status"`
+	TransactionAmount NullableDecimal `json:"transactionAmount,omitempty"`
+	TransactionDate   time.Time       `json:"transactionDate"`
+	TransactionId     NullableString  `json:"transactionId,omitempty"`
 	// For example DEPOSIT, WITHDRAWAL, FEE, DIVIDEND, INTEREST, TRADE.
 	TransactionType      string `json:"transactionType"`
 	UnitCode             string `json:"unitCode"`
@@ -309,9 +309,9 @@ func (o *FDXV1Transaction) SetStatus(v string) {
 }
 
 // GetTransactionAmount returns the TransactionAmount field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Transaction) GetTransactionAmount() Transactionamount {
+func (o *FDXV1Transaction) GetTransactionAmount() Decimal {
 	if o == nil || IsNil(o.TransactionAmount.Get()) {
-		var ret Transactionamount
+		var ret Decimal
 		return ret
 	}
 	return *o.TransactionAmount.Get()
@@ -320,7 +320,7 @@ func (o *FDXV1Transaction) GetTransactionAmount() Transactionamount {
 // GetTransactionAmountOk returns a tuple with the TransactionAmount field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Transaction) GetTransactionAmountOk() (*Transactionamount, bool) {
+func (o *FDXV1Transaction) GetTransactionAmountOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -336,8 +336,8 @@ func (o *FDXV1Transaction) HasTransactionAmount() bool {
 	return false
 }
 
-// SetTransactionAmount gets a reference to the given NullableTransactionamount and assigns it to the TransactionAmount field.
-func (o *FDXV1Transaction) SetTransactionAmount(v Transactionamount) {
+// SetTransactionAmount gets a reference to the given NullableDecimal and assigns it to the TransactionAmount field.
+func (o *FDXV1Transaction) SetTransactionAmount(v Decimal) {
 	o.TransactionAmount.Set(&v)
 }
 

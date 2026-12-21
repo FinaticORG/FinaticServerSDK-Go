@@ -21,9 +21,9 @@ var _ MappedNullable = &FDXBrokerOrderFill{}
 
 // FDXBrokerOrderFill FDX-style order fill/execution schema.  Represents individual order executions/fills.
 type FDXBrokerOrderFill struct {
-	AssetType          Assettype                  `json:"assetType"`
-	Commission         NullableCommission         `json:"commission,omitempty"`
-	ContractMultiplier NullableContractmultiplier `json:"contractMultiplier,omitempty"`
+	AssetType          Assettype       `json:"assetType"`
+	Commission         NullableDecimal `json:"commission,omitempty"`
+	ContractMultiplier NullableDecimal `json:"contractMultiplier,omitempty"`
 	// Broker execution timestamp
 	ExecutedAt  time.Time      `json:"executedAt"`
 	ExecutionId NullableString `json:"executionId,omitempty"`
@@ -33,18 +33,20 @@ type FDXBrokerOrderFill struct {
 	LegId      NullableString                  `json:"legId,omitempty"`
 	Metadata   map[string]interface{}          `json:"metadata,omitempty"`
 	// Parent order identifier
-	OrderId       string         `json:"orderId"`
-	Price         Price          `json:"price"`
-	Quantity      Quantity       `json:"quantity"`
+	OrderId string `json:"orderId"`
+	// Execution price
+	Price Decimal `json:"price"`
+	// Filled quantity
+	Quantity      Decimal        `json:"quantity"`
 	QuoteCurrency NullableString `json:"quoteCurrency,omitempty"`
 	// Security identifier
-	SecurityId           string            `json:"securityId"`
-	SecurityIdType       Securityidtype    `json:"securityIdType"`
-	Side                 Side              `json:"side"`
-	TickSize             NullableTicksize  `json:"tickSize,omitempty"`
-	TickValue            NullableTickvalue `json:"tickValue,omitempty"`
-	TradeId              NullableString    `json:"tradeId,omitempty"`
-	Venue                NullableString    `json:"venue,omitempty"`
+	SecurityId           string          `json:"securityId"`
+	SecurityIdType       Securityidtype  `json:"securityIdType"`
+	Side                 Side            `json:"side"`
+	TickSize             NullableDecimal `json:"tickSize,omitempty"`
+	TickValue            NullableDecimal `json:"tickValue,omitempty"`
+	TradeId              NullableString  `json:"tradeId,omitempty"`
+	Venue                NullableString  `json:"venue,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -54,7 +56,7 @@ type _FDXBrokerOrderFill FDXBrokerOrderFill
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFDXBrokerOrderFill(assetType Assettype, executedAt time.Time, fillId string, orderId string, price Price, quantity Quantity, securityId string, securityIdType Securityidtype, side Side) *FDXBrokerOrderFill {
+func NewFDXBrokerOrderFill(assetType Assettype, executedAt time.Time, fillId string, orderId string, price Decimal, quantity Decimal, securityId string, securityIdType Securityidtype, side Side) *FDXBrokerOrderFill {
 	this := FDXBrokerOrderFill{}
 	this.AssetType = assetType
 	this.ExecutedAt = executedAt
@@ -101,9 +103,9 @@ func (o *FDXBrokerOrderFill) SetAssetType(v Assettype) {
 }
 
 // GetCommission returns the Commission field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrderFill) GetCommission() Commission {
+func (o *FDXBrokerOrderFill) GetCommission() Decimal {
 	if o == nil || IsNil(o.Commission.Get()) {
-		var ret Commission
+		var ret Decimal
 		return ret
 	}
 	return *o.Commission.Get()
@@ -112,7 +114,7 @@ func (o *FDXBrokerOrderFill) GetCommission() Commission {
 // GetCommissionOk returns a tuple with the Commission field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrderFill) GetCommissionOk() (*Commission, bool) {
+func (o *FDXBrokerOrderFill) GetCommissionOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -128,8 +130,8 @@ func (o *FDXBrokerOrderFill) HasCommission() bool {
 	return false
 }
 
-// SetCommission gets a reference to the given NullableCommission and assigns it to the Commission field.
-func (o *FDXBrokerOrderFill) SetCommission(v Commission) {
+// SetCommission gets a reference to the given NullableDecimal and assigns it to the Commission field.
+func (o *FDXBrokerOrderFill) SetCommission(v Decimal) {
 	o.Commission.Set(&v)
 }
 
@@ -144,9 +146,9 @@ func (o *FDXBrokerOrderFill) UnsetCommission() {
 }
 
 // GetContractMultiplier returns the ContractMultiplier field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrderFill) GetContractMultiplier() Contractmultiplier {
+func (o *FDXBrokerOrderFill) GetContractMultiplier() Decimal {
 	if o == nil || IsNil(o.ContractMultiplier.Get()) {
-		var ret Contractmultiplier
+		var ret Decimal
 		return ret
 	}
 	return *o.ContractMultiplier.Get()
@@ -155,7 +157,7 @@ func (o *FDXBrokerOrderFill) GetContractMultiplier() Contractmultiplier {
 // GetContractMultiplierOk returns a tuple with the ContractMultiplier field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrderFill) GetContractMultiplierOk() (*Contractmultiplier, bool) {
+func (o *FDXBrokerOrderFill) GetContractMultiplierOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -171,8 +173,8 @@ func (o *FDXBrokerOrderFill) HasContractMultiplier() bool {
 	return false
 }
 
-// SetContractMultiplier gets a reference to the given NullableContractmultiplier and assigns it to the ContractMultiplier field.
-func (o *FDXBrokerOrderFill) SetContractMultiplier(v Contractmultiplier) {
+// SetContractMultiplier gets a reference to the given NullableDecimal and assigns it to the ContractMultiplier field.
+func (o *FDXBrokerOrderFill) SetContractMultiplier(v Decimal) {
 	o.ContractMultiplier.Set(&v)
 }
 
@@ -421,9 +423,9 @@ func (o *FDXBrokerOrderFill) SetOrderId(v string) {
 }
 
 // GetPrice returns the Price field value
-func (o *FDXBrokerOrderFill) GetPrice() Price {
+func (o *FDXBrokerOrderFill) GetPrice() Decimal {
 	if o == nil {
-		var ret Price
+		var ret Decimal
 		return ret
 	}
 
@@ -432,7 +434,7 @@ func (o *FDXBrokerOrderFill) GetPrice() Price {
 
 // GetPriceOk returns a tuple with the Price field value
 // and a boolean to check if the value has been set.
-func (o *FDXBrokerOrderFill) GetPriceOk() (*Price, bool) {
+func (o *FDXBrokerOrderFill) GetPriceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -440,14 +442,14 @@ func (o *FDXBrokerOrderFill) GetPriceOk() (*Price, bool) {
 }
 
 // SetPrice sets field value
-func (o *FDXBrokerOrderFill) SetPrice(v Price) {
+func (o *FDXBrokerOrderFill) SetPrice(v Decimal) {
 	o.Price = v
 }
 
 // GetQuantity returns the Quantity field value
-func (o *FDXBrokerOrderFill) GetQuantity() Quantity {
+func (o *FDXBrokerOrderFill) GetQuantity() Decimal {
 	if o == nil {
-		var ret Quantity
+		var ret Decimal
 		return ret
 	}
 
@@ -456,7 +458,7 @@ func (o *FDXBrokerOrderFill) GetQuantity() Quantity {
 
 // GetQuantityOk returns a tuple with the Quantity field value
 // and a boolean to check if the value has been set.
-func (o *FDXBrokerOrderFill) GetQuantityOk() (*Quantity, bool) {
+func (o *FDXBrokerOrderFill) GetQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -464,7 +466,7 @@ func (o *FDXBrokerOrderFill) GetQuantityOk() (*Quantity, bool) {
 }
 
 // SetQuantity sets field value
-func (o *FDXBrokerOrderFill) SetQuantity(v Quantity) {
+func (o *FDXBrokerOrderFill) SetQuantity(v Decimal) {
 	o.Quantity = v
 }
 
@@ -584,9 +586,9 @@ func (o *FDXBrokerOrderFill) SetSide(v Side) {
 }
 
 // GetTickSize returns the TickSize field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrderFill) GetTickSize() Ticksize {
+func (o *FDXBrokerOrderFill) GetTickSize() Decimal {
 	if o == nil || IsNil(o.TickSize.Get()) {
-		var ret Ticksize
+		var ret Decimal
 		return ret
 	}
 	return *o.TickSize.Get()
@@ -595,7 +597,7 @@ func (o *FDXBrokerOrderFill) GetTickSize() Ticksize {
 // GetTickSizeOk returns a tuple with the TickSize field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrderFill) GetTickSizeOk() (*Ticksize, bool) {
+func (o *FDXBrokerOrderFill) GetTickSizeOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -611,8 +613,8 @@ func (o *FDXBrokerOrderFill) HasTickSize() bool {
 	return false
 }
 
-// SetTickSize gets a reference to the given NullableTicksize and assigns it to the TickSize field.
-func (o *FDXBrokerOrderFill) SetTickSize(v Ticksize) {
+// SetTickSize gets a reference to the given NullableDecimal and assigns it to the TickSize field.
+func (o *FDXBrokerOrderFill) SetTickSize(v Decimal) {
 	o.TickSize.Set(&v)
 }
 
@@ -627,9 +629,9 @@ func (o *FDXBrokerOrderFill) UnsetTickSize() {
 }
 
 // GetTickValue returns the TickValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXBrokerOrderFill) GetTickValue() Tickvalue {
+func (o *FDXBrokerOrderFill) GetTickValue() Decimal {
 	if o == nil || IsNil(o.TickValue.Get()) {
-		var ret Tickvalue
+		var ret Decimal
 		return ret
 	}
 	return *o.TickValue.Get()
@@ -638,7 +640,7 @@ func (o *FDXBrokerOrderFill) GetTickValue() Tickvalue {
 // GetTickValueOk returns a tuple with the TickValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXBrokerOrderFill) GetTickValueOk() (*Tickvalue, bool) {
+func (o *FDXBrokerOrderFill) GetTickValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -654,8 +656,8 @@ func (o *FDXBrokerOrderFill) HasTickValue() bool {
 	return false
 }
 
-// SetTickValue gets a reference to the given NullableTickvalue and assigns it to the TickValue field.
-func (o *FDXBrokerOrderFill) SetTickValue(v Tickvalue) {
+// SetTickValue gets a reference to the given NullableDecimal and assigns it to the TickValue field.
+func (o *FDXBrokerOrderFill) SetTickValue(v Decimal) {
 	o.TickValue.Set(&v)
 }
 

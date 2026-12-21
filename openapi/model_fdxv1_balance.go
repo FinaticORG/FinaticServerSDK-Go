@@ -21,26 +21,26 @@ var _ MappedNullable = &FDXV1Balance{}
 
 // FDXV1Balance One balance row (GET /api/v1/accounts/{accountId}/balances).
 type FDXV1Balance struct {
-	AccountId           string                      `json:"accountId"`
-	AvailableBalance    NullableAvailablebalance    `json:"availableBalance,omitempty"`
-	AvailableToWithdraw NullableAvailabletowithdraw `json:"availableToWithdraw,omitempty"`
-	BalanceDate         NullableTime                `json:"balanceDate,omitempty"`
-	BalanceId           string                      `json:"balanceId"`
-	BalanceName         NullableString              `json:"balanceName,omitempty"`
+	AccountId           string          `json:"accountId"`
+	AvailableBalance    NullableDecimal `json:"availableBalance,omitempty"`
+	AvailableToWithdraw NullableDecimal `json:"availableToWithdraw,omitempty"`
+	BalanceDate         NullableTime    `json:"balanceDate,omitempty"`
+	BalanceId           string          `json:"balanceId"`
+	BalanceName         NullableString  `json:"balanceName,omitempty"`
 	// For example CURRENT.
-	BalanceType          string                        `json:"balanceType"`
-	BuyingPower          NullableBuyingpower           `json:"buyingPower,omitempty"`
-	CashBalance          NullableCashbalance           `json:"cashBalance,omitempty"`
-	CurrencyCode         NullableString                `json:"currencyCode,omitempty"`
-	CurrentBalance       NullableCurrentbalance        `json:"currentBalance,omitempty"`
-	InitialMargin        NullableInitialmargin         `json:"initialMargin,omitempty"`
-	LastUpdated          NullableTime                  `json:"lastUpdated,omitempty"`
-	MaintenanceMargin    NullableMaintenancemargin     `json:"maintenanceMargin,omitempty"`
-	NetLiquidationValue  NullableNetliquidationvalue   `json:"netLiquidationValue,omitempty"`
-	PendingBalance       NullablePendingbalance        `json:"pendingBalance,omitempty"`
-	TotalCashValue       NullableTotalcashvalue        `json:"totalCashValue,omitempty"`
-	TotalRealizedPnl     NullableTotalrealizedpnl      `json:"totalRealizedPnl,omitempty"`
-	UnrealizedProfitLoss NullableUnrealizedprofitloss1 `json:"unrealizedProfitLoss,omitempty"`
+	BalanceType          string          `json:"balanceType"`
+	BuyingPower          NullableDecimal `json:"buyingPower,omitempty"`
+	CashBalance          NullableDecimal `json:"cashBalance,omitempty"`
+	CurrencyCode         NullableString  `json:"currencyCode,omitempty"`
+	CurrentBalance       NullableDecimal `json:"currentBalance,omitempty"`
+	InitialMargin        NullableDecimal `json:"initialMargin,omitempty"`
+	LastUpdated          NullableTime    `json:"lastUpdated,omitempty"`
+	MaintenanceMargin    NullableDecimal `json:"maintenanceMargin,omitempty"`
+	NetLiquidationValue  NullableDecimal `json:"netLiquidationValue,omitempty"`
+	PendingBalance       NullableDecimal `json:"pendingBalance,omitempty"`
+	TotalCashValue       NullableDecimal `json:"totalCashValue,omitempty"`
+	TotalRealizedPnl     NullableDecimal `json:"totalRealizedPnl,omitempty"`
+	UnrealizedProfitLoss NullableDecimal `json:"unrealizedProfitLoss,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -91,9 +91,9 @@ func (o *FDXV1Balance) SetAccountId(v string) {
 }
 
 // GetAvailableBalance returns the AvailableBalance field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetAvailableBalance() Availablebalance {
+func (o *FDXV1Balance) GetAvailableBalance() Decimal {
 	if o == nil || IsNil(o.AvailableBalance.Get()) {
-		var ret Availablebalance
+		var ret Decimal
 		return ret
 	}
 	return *o.AvailableBalance.Get()
@@ -102,7 +102,7 @@ func (o *FDXV1Balance) GetAvailableBalance() Availablebalance {
 // GetAvailableBalanceOk returns a tuple with the AvailableBalance field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetAvailableBalanceOk() (*Availablebalance, bool) {
+func (o *FDXV1Balance) GetAvailableBalanceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -118,8 +118,8 @@ func (o *FDXV1Balance) HasAvailableBalance() bool {
 	return false
 }
 
-// SetAvailableBalance gets a reference to the given NullableAvailablebalance and assigns it to the AvailableBalance field.
-func (o *FDXV1Balance) SetAvailableBalance(v Availablebalance) {
+// SetAvailableBalance gets a reference to the given NullableDecimal and assigns it to the AvailableBalance field.
+func (o *FDXV1Balance) SetAvailableBalance(v Decimal) {
 	o.AvailableBalance.Set(&v)
 }
 
@@ -134,9 +134,9 @@ func (o *FDXV1Balance) UnsetAvailableBalance() {
 }
 
 // GetAvailableToWithdraw returns the AvailableToWithdraw field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetAvailableToWithdraw() Availabletowithdraw {
+func (o *FDXV1Balance) GetAvailableToWithdraw() Decimal {
 	if o == nil || IsNil(o.AvailableToWithdraw.Get()) {
-		var ret Availabletowithdraw
+		var ret Decimal
 		return ret
 	}
 	return *o.AvailableToWithdraw.Get()
@@ -145,7 +145,7 @@ func (o *FDXV1Balance) GetAvailableToWithdraw() Availabletowithdraw {
 // GetAvailableToWithdrawOk returns a tuple with the AvailableToWithdraw field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetAvailableToWithdrawOk() (*Availabletowithdraw, bool) {
+func (o *FDXV1Balance) GetAvailableToWithdrawOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -161,8 +161,8 @@ func (o *FDXV1Balance) HasAvailableToWithdraw() bool {
 	return false
 }
 
-// SetAvailableToWithdraw gets a reference to the given NullableAvailabletowithdraw and assigns it to the AvailableToWithdraw field.
-func (o *FDXV1Balance) SetAvailableToWithdraw(v Availabletowithdraw) {
+// SetAvailableToWithdraw gets a reference to the given NullableDecimal and assigns it to the AvailableToWithdraw field.
+func (o *FDXV1Balance) SetAvailableToWithdraw(v Decimal) {
 	o.AvailableToWithdraw.Set(&v)
 }
 
@@ -311,9 +311,9 @@ func (o *FDXV1Balance) SetBalanceType(v string) {
 }
 
 // GetBuyingPower returns the BuyingPower field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetBuyingPower() Buyingpower {
+func (o *FDXV1Balance) GetBuyingPower() Decimal {
 	if o == nil || IsNil(o.BuyingPower.Get()) {
-		var ret Buyingpower
+		var ret Decimal
 		return ret
 	}
 	return *o.BuyingPower.Get()
@@ -322,7 +322,7 @@ func (o *FDXV1Balance) GetBuyingPower() Buyingpower {
 // GetBuyingPowerOk returns a tuple with the BuyingPower field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetBuyingPowerOk() (*Buyingpower, bool) {
+func (o *FDXV1Balance) GetBuyingPowerOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -338,8 +338,8 @@ func (o *FDXV1Balance) HasBuyingPower() bool {
 	return false
 }
 
-// SetBuyingPower gets a reference to the given NullableBuyingpower and assigns it to the BuyingPower field.
-func (o *FDXV1Balance) SetBuyingPower(v Buyingpower) {
+// SetBuyingPower gets a reference to the given NullableDecimal and assigns it to the BuyingPower field.
+func (o *FDXV1Balance) SetBuyingPower(v Decimal) {
 	o.BuyingPower.Set(&v)
 }
 
@@ -354,9 +354,9 @@ func (o *FDXV1Balance) UnsetBuyingPower() {
 }
 
 // GetCashBalance returns the CashBalance field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetCashBalance() Cashbalance {
+func (o *FDXV1Balance) GetCashBalance() Decimal {
 	if o == nil || IsNil(o.CashBalance.Get()) {
-		var ret Cashbalance
+		var ret Decimal
 		return ret
 	}
 	return *o.CashBalance.Get()
@@ -365,7 +365,7 @@ func (o *FDXV1Balance) GetCashBalance() Cashbalance {
 // GetCashBalanceOk returns a tuple with the CashBalance field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetCashBalanceOk() (*Cashbalance, bool) {
+func (o *FDXV1Balance) GetCashBalanceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -381,8 +381,8 @@ func (o *FDXV1Balance) HasCashBalance() bool {
 	return false
 }
 
-// SetCashBalance gets a reference to the given NullableCashbalance and assigns it to the CashBalance field.
-func (o *FDXV1Balance) SetCashBalance(v Cashbalance) {
+// SetCashBalance gets a reference to the given NullableDecimal and assigns it to the CashBalance field.
+func (o *FDXV1Balance) SetCashBalance(v Decimal) {
 	o.CashBalance.Set(&v)
 }
 
@@ -440,9 +440,9 @@ func (o *FDXV1Balance) UnsetCurrencyCode() {
 }
 
 // GetCurrentBalance returns the CurrentBalance field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetCurrentBalance() Currentbalance {
+func (o *FDXV1Balance) GetCurrentBalance() Decimal {
 	if o == nil || IsNil(o.CurrentBalance.Get()) {
-		var ret Currentbalance
+		var ret Decimal
 		return ret
 	}
 	return *o.CurrentBalance.Get()
@@ -451,7 +451,7 @@ func (o *FDXV1Balance) GetCurrentBalance() Currentbalance {
 // GetCurrentBalanceOk returns a tuple with the CurrentBalance field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetCurrentBalanceOk() (*Currentbalance, bool) {
+func (o *FDXV1Balance) GetCurrentBalanceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -467,8 +467,8 @@ func (o *FDXV1Balance) HasCurrentBalance() bool {
 	return false
 }
 
-// SetCurrentBalance gets a reference to the given NullableCurrentbalance and assigns it to the CurrentBalance field.
-func (o *FDXV1Balance) SetCurrentBalance(v Currentbalance) {
+// SetCurrentBalance gets a reference to the given NullableDecimal and assigns it to the CurrentBalance field.
+func (o *FDXV1Balance) SetCurrentBalance(v Decimal) {
 	o.CurrentBalance.Set(&v)
 }
 
@@ -483,9 +483,9 @@ func (o *FDXV1Balance) UnsetCurrentBalance() {
 }
 
 // GetInitialMargin returns the InitialMargin field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetInitialMargin() Initialmargin {
+func (o *FDXV1Balance) GetInitialMargin() Decimal {
 	if o == nil || IsNil(o.InitialMargin.Get()) {
-		var ret Initialmargin
+		var ret Decimal
 		return ret
 	}
 	return *o.InitialMargin.Get()
@@ -494,7 +494,7 @@ func (o *FDXV1Balance) GetInitialMargin() Initialmargin {
 // GetInitialMarginOk returns a tuple with the InitialMargin field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetInitialMarginOk() (*Initialmargin, bool) {
+func (o *FDXV1Balance) GetInitialMarginOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -510,8 +510,8 @@ func (o *FDXV1Balance) HasInitialMargin() bool {
 	return false
 }
 
-// SetInitialMargin gets a reference to the given NullableInitialmargin and assigns it to the InitialMargin field.
-func (o *FDXV1Balance) SetInitialMargin(v Initialmargin) {
+// SetInitialMargin gets a reference to the given NullableDecimal and assigns it to the InitialMargin field.
+func (o *FDXV1Balance) SetInitialMargin(v Decimal) {
 	o.InitialMargin.Set(&v)
 }
 
@@ -569,9 +569,9 @@ func (o *FDXV1Balance) UnsetLastUpdated() {
 }
 
 // GetMaintenanceMargin returns the MaintenanceMargin field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetMaintenanceMargin() Maintenancemargin {
+func (o *FDXV1Balance) GetMaintenanceMargin() Decimal {
 	if o == nil || IsNil(o.MaintenanceMargin.Get()) {
-		var ret Maintenancemargin
+		var ret Decimal
 		return ret
 	}
 	return *o.MaintenanceMargin.Get()
@@ -580,7 +580,7 @@ func (o *FDXV1Balance) GetMaintenanceMargin() Maintenancemargin {
 // GetMaintenanceMarginOk returns a tuple with the MaintenanceMargin field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetMaintenanceMarginOk() (*Maintenancemargin, bool) {
+func (o *FDXV1Balance) GetMaintenanceMarginOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -596,8 +596,8 @@ func (o *FDXV1Balance) HasMaintenanceMargin() bool {
 	return false
 }
 
-// SetMaintenanceMargin gets a reference to the given NullableMaintenancemargin and assigns it to the MaintenanceMargin field.
-func (o *FDXV1Balance) SetMaintenanceMargin(v Maintenancemargin) {
+// SetMaintenanceMargin gets a reference to the given NullableDecimal and assigns it to the MaintenanceMargin field.
+func (o *FDXV1Balance) SetMaintenanceMargin(v Decimal) {
 	o.MaintenanceMargin.Set(&v)
 }
 
@@ -612,9 +612,9 @@ func (o *FDXV1Balance) UnsetMaintenanceMargin() {
 }
 
 // GetNetLiquidationValue returns the NetLiquidationValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetNetLiquidationValue() Netliquidationvalue {
+func (o *FDXV1Balance) GetNetLiquidationValue() Decimal {
 	if o == nil || IsNil(o.NetLiquidationValue.Get()) {
-		var ret Netliquidationvalue
+		var ret Decimal
 		return ret
 	}
 	return *o.NetLiquidationValue.Get()
@@ -623,7 +623,7 @@ func (o *FDXV1Balance) GetNetLiquidationValue() Netliquidationvalue {
 // GetNetLiquidationValueOk returns a tuple with the NetLiquidationValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetNetLiquidationValueOk() (*Netliquidationvalue, bool) {
+func (o *FDXV1Balance) GetNetLiquidationValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -639,8 +639,8 @@ func (o *FDXV1Balance) HasNetLiquidationValue() bool {
 	return false
 }
 
-// SetNetLiquidationValue gets a reference to the given NullableNetliquidationvalue and assigns it to the NetLiquidationValue field.
-func (o *FDXV1Balance) SetNetLiquidationValue(v Netliquidationvalue) {
+// SetNetLiquidationValue gets a reference to the given NullableDecimal and assigns it to the NetLiquidationValue field.
+func (o *FDXV1Balance) SetNetLiquidationValue(v Decimal) {
 	o.NetLiquidationValue.Set(&v)
 }
 
@@ -655,9 +655,9 @@ func (o *FDXV1Balance) UnsetNetLiquidationValue() {
 }
 
 // GetPendingBalance returns the PendingBalance field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetPendingBalance() Pendingbalance {
+func (o *FDXV1Balance) GetPendingBalance() Decimal {
 	if o == nil || IsNil(o.PendingBalance.Get()) {
-		var ret Pendingbalance
+		var ret Decimal
 		return ret
 	}
 	return *o.PendingBalance.Get()
@@ -666,7 +666,7 @@ func (o *FDXV1Balance) GetPendingBalance() Pendingbalance {
 // GetPendingBalanceOk returns a tuple with the PendingBalance field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetPendingBalanceOk() (*Pendingbalance, bool) {
+func (o *FDXV1Balance) GetPendingBalanceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -682,8 +682,8 @@ func (o *FDXV1Balance) HasPendingBalance() bool {
 	return false
 }
 
-// SetPendingBalance gets a reference to the given NullablePendingbalance and assigns it to the PendingBalance field.
-func (o *FDXV1Balance) SetPendingBalance(v Pendingbalance) {
+// SetPendingBalance gets a reference to the given NullableDecimal and assigns it to the PendingBalance field.
+func (o *FDXV1Balance) SetPendingBalance(v Decimal) {
 	o.PendingBalance.Set(&v)
 }
 
@@ -698,9 +698,9 @@ func (o *FDXV1Balance) UnsetPendingBalance() {
 }
 
 // GetTotalCashValue returns the TotalCashValue field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetTotalCashValue() Totalcashvalue {
+func (o *FDXV1Balance) GetTotalCashValue() Decimal {
 	if o == nil || IsNil(o.TotalCashValue.Get()) {
-		var ret Totalcashvalue
+		var ret Decimal
 		return ret
 	}
 	return *o.TotalCashValue.Get()
@@ -709,7 +709,7 @@ func (o *FDXV1Balance) GetTotalCashValue() Totalcashvalue {
 // GetTotalCashValueOk returns a tuple with the TotalCashValue field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetTotalCashValueOk() (*Totalcashvalue, bool) {
+func (o *FDXV1Balance) GetTotalCashValueOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -725,8 +725,8 @@ func (o *FDXV1Balance) HasTotalCashValue() bool {
 	return false
 }
 
-// SetTotalCashValue gets a reference to the given NullableTotalcashvalue and assigns it to the TotalCashValue field.
-func (o *FDXV1Balance) SetTotalCashValue(v Totalcashvalue) {
+// SetTotalCashValue gets a reference to the given NullableDecimal and assigns it to the TotalCashValue field.
+func (o *FDXV1Balance) SetTotalCashValue(v Decimal) {
 	o.TotalCashValue.Set(&v)
 }
 
@@ -741,9 +741,9 @@ func (o *FDXV1Balance) UnsetTotalCashValue() {
 }
 
 // GetTotalRealizedPnl returns the TotalRealizedPnl field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetTotalRealizedPnl() Totalrealizedpnl {
+func (o *FDXV1Balance) GetTotalRealizedPnl() Decimal {
 	if o == nil || IsNil(o.TotalRealizedPnl.Get()) {
-		var ret Totalrealizedpnl
+		var ret Decimal
 		return ret
 	}
 	return *o.TotalRealizedPnl.Get()
@@ -752,7 +752,7 @@ func (o *FDXV1Balance) GetTotalRealizedPnl() Totalrealizedpnl {
 // GetTotalRealizedPnlOk returns a tuple with the TotalRealizedPnl field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetTotalRealizedPnlOk() (*Totalrealizedpnl, bool) {
+func (o *FDXV1Balance) GetTotalRealizedPnlOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -768,8 +768,8 @@ func (o *FDXV1Balance) HasTotalRealizedPnl() bool {
 	return false
 }
 
-// SetTotalRealizedPnl gets a reference to the given NullableTotalrealizedpnl and assigns it to the TotalRealizedPnl field.
-func (o *FDXV1Balance) SetTotalRealizedPnl(v Totalrealizedpnl) {
+// SetTotalRealizedPnl gets a reference to the given NullableDecimal and assigns it to the TotalRealizedPnl field.
+func (o *FDXV1Balance) SetTotalRealizedPnl(v Decimal) {
 	o.TotalRealizedPnl.Set(&v)
 }
 
@@ -784,9 +784,9 @@ func (o *FDXV1Balance) UnsetTotalRealizedPnl() {
 }
 
 // GetUnrealizedProfitLoss returns the UnrealizedProfitLoss field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *FDXV1Balance) GetUnrealizedProfitLoss() Unrealizedprofitloss1 {
+func (o *FDXV1Balance) GetUnrealizedProfitLoss() Decimal {
 	if o == nil || IsNil(o.UnrealizedProfitLoss.Get()) {
-		var ret Unrealizedprofitloss1
+		var ret Decimal
 		return ret
 	}
 	return *o.UnrealizedProfitLoss.Get()
@@ -795,7 +795,7 @@ func (o *FDXV1Balance) GetUnrealizedProfitLoss() Unrealizedprofitloss1 {
 // GetUnrealizedProfitLossOk returns a tuple with the UnrealizedProfitLoss field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *FDXV1Balance) GetUnrealizedProfitLossOk() (*Unrealizedprofitloss1, bool) {
+func (o *FDXV1Balance) GetUnrealizedProfitLossOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -811,8 +811,8 @@ func (o *FDXV1Balance) HasUnrealizedProfitLoss() bool {
 	return false
 }
 
-// SetUnrealizedProfitLoss gets a reference to the given NullableUnrealizedprofitloss1 and assigns it to the UnrealizedProfitLoss field.
-func (o *FDXV1Balance) SetUnrealizedProfitLoss(v Unrealizedprofitloss1) {
+// SetUnrealizedProfitLoss gets a reference to the given NullableDecimal and assigns it to the UnrealizedProfitLoss field.
+func (o *FDXV1Balance) SetUnrealizedProfitLoss(v Decimal) {
 	o.UnrealizedProfitLoss.Set(&v)
 }
 

@@ -30,6 +30,8 @@ type PublicIntegrationCapabilities struct {
 	OrderExecution PublicOrderExecutionCapability `json:"orderExecution"`
 	// Whether orders can be placed through this integration.
 	PlaceOrder PublicFeatureCapability `json:"placeOrder"`
+	// Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.
+	PositionActions PublicFeatureCapability `json:"positionActions"`
 	// Capabilities keyed by canonical resource.
 	Resources map[string]PublicResourceCapability `json:"resources"`
 	// Whether live updates are streamed rather than only polled.
@@ -44,13 +46,14 @@ type _PublicIntegrationCapabilities PublicIntegrationCapabilities
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPublicIntegrationCapabilities(accountRiskStatus PublicFeatureCapability, cancelOrder PublicFeatureCapability, modifyOrder PublicFeatureCapability, orderExecution PublicOrderExecutionCapability, placeOrder PublicFeatureCapability, resources map[string]PublicResourceCapability, streaming PublicFeatureCapability, trading map[string]PublicTradeCapability) *PublicIntegrationCapabilities {
+func NewPublicIntegrationCapabilities(accountRiskStatus PublicFeatureCapability, cancelOrder PublicFeatureCapability, modifyOrder PublicFeatureCapability, orderExecution PublicOrderExecutionCapability, placeOrder PublicFeatureCapability, positionActions PublicFeatureCapability, resources map[string]PublicResourceCapability, streaming PublicFeatureCapability, trading map[string]PublicTradeCapability) *PublicIntegrationCapabilities {
 	this := PublicIntegrationCapabilities{}
 	this.AccountRiskStatus = accountRiskStatus
 	this.CancelOrder = cancelOrder
 	this.ModifyOrder = modifyOrder
 	this.OrderExecution = orderExecution
 	this.PlaceOrder = placeOrder
+	this.PositionActions = positionActions
 	this.Resources = resources
 	this.Streaming = streaming
 	this.Trading = trading
@@ -185,6 +188,30 @@ func (o *PublicIntegrationCapabilities) SetPlaceOrder(v PublicFeatureCapability)
 	o.PlaceOrder = v
 }
 
+// GetPositionActions returns the PositionActions field value
+func (o *PublicIntegrationCapabilities) GetPositionActions() PublicFeatureCapability {
+	if o == nil {
+		var ret PublicFeatureCapability
+		return ret
+	}
+
+	return o.PositionActions
+}
+
+// GetPositionActionsOk returns a tuple with the PositionActions field value
+// and a boolean to check if the value has been set.
+func (o *PublicIntegrationCapabilities) GetPositionActionsOk() (*PublicFeatureCapability, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.PositionActions, true
+}
+
+// SetPositionActions sets field value
+func (o *PublicIntegrationCapabilities) SetPositionActions(v PublicFeatureCapability) {
+	o.PositionActions = v
+}
+
 // GetResources returns the Resources field value
 func (o *PublicIntegrationCapabilities) GetResources() map[string]PublicResourceCapability {
 	if o == nil {
@@ -272,6 +299,7 @@ func (o PublicIntegrationCapabilities) ToMap() (map[string]interface{}, error) {
 	toSerialize["modifyOrder"] = o.ModifyOrder
 	toSerialize["orderExecution"] = o.OrderExecution
 	toSerialize["placeOrder"] = o.PlaceOrder
+	toSerialize["positionActions"] = o.PositionActions
 	toSerialize["resources"] = o.Resources
 	toSerialize["streaming"] = o.Streaming
 	toSerialize["trading"] = o.Trading
@@ -288,6 +316,7 @@ func (o *PublicIntegrationCapabilities) UnmarshalJSON(data []byte) (err error) {
 		"modifyOrder",
 		"orderExecution",
 		"placeOrder",
+		"positionActions",
 		"resources",
 		"streaming",
 		"trading",

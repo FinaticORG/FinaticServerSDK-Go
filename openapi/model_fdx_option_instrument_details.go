@@ -20,12 +20,12 @@ var _ MappedNullable = &FDXOptionInstrumentDetails{}
 
 // FDXOptionInstrumentDetails Complete source-backed option identity details.
 type FDXOptionInstrumentDetails struct {
-	ContractMultiplier            int32       `json:"contractMultiplier"`
-	ExpirationDate                string      `json:"expirationDate"`
-	OptionType                    string      `json:"optionType"`
-	StrikePrice                   Strikeprice `json:"strikePrice"`
-	UnderlyingFinaticInstrumentId string      `json:"underlyingFinaticInstrumentId"`
-	UnderlyingSymbol              string      `json:"underlyingSymbol"`
+	ContractMultiplier            int32   `json:"contractMultiplier"`
+	ExpirationDate                string  `json:"expirationDate"`
+	OptionType                    string  `json:"optionType"`
+	StrikePrice                   Decimal `json:"strikePrice"`
+	UnderlyingFinaticInstrumentId string  `json:"underlyingFinaticInstrumentId"`
+	UnderlyingSymbol              string  `json:"underlyingSymbol"`
 	AdditionalProperties          map[string]interface{}
 }
 
@@ -35,7 +35,7 @@ type _FDXOptionInstrumentDetails FDXOptionInstrumentDetails
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFDXOptionInstrumentDetails(contractMultiplier int32, expirationDate string, optionType string, strikePrice Strikeprice, underlyingFinaticInstrumentId string, underlyingSymbol string) *FDXOptionInstrumentDetails {
+func NewFDXOptionInstrumentDetails(contractMultiplier int32, expirationDate string, optionType string, strikePrice Decimal, underlyingFinaticInstrumentId string, underlyingSymbol string) *FDXOptionInstrumentDetails {
 	this := FDXOptionInstrumentDetails{}
 	this.ContractMultiplier = contractMultiplier
 	this.ExpirationDate = expirationDate
@@ -127,9 +127,9 @@ func (o *FDXOptionInstrumentDetails) SetOptionType(v string) {
 }
 
 // GetStrikePrice returns the StrikePrice field value
-func (o *FDXOptionInstrumentDetails) GetStrikePrice() Strikeprice {
+func (o *FDXOptionInstrumentDetails) GetStrikePrice() Decimal {
 	if o == nil {
-		var ret Strikeprice
+		var ret Decimal
 		return ret
 	}
 
@@ -138,7 +138,7 @@ func (o *FDXOptionInstrumentDetails) GetStrikePrice() Strikeprice {
 
 // GetStrikePriceOk returns a tuple with the StrikePrice field value
 // and a boolean to check if the value has been set.
-func (o *FDXOptionInstrumentDetails) GetStrikePriceOk() (*Strikeprice, bool) {
+func (o *FDXOptionInstrumentDetails) GetStrikePriceOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -146,7 +146,7 @@ func (o *FDXOptionInstrumentDetails) GetStrikePriceOk() (*Strikeprice, bool) {
 }
 
 // SetStrikePrice sets field value
-func (o *FDXOptionInstrumentDetails) SetStrikePrice(v Strikeprice) {
+func (o *FDXOptionInstrumentDetails) SetStrikePrice(v Decimal) {
 	o.StrikePrice = v
 }
 
