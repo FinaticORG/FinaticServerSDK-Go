@@ -579,3 +579,73 @@ func TestConformanceRealtimeScenarios(t *testing.T) {
 		})
 	}
 }
+
+// --- pagination -------------------------------------------------------------
+
+func TestConformancePagination(t *testing.T) {
+	var v struct {
+		Cases []struct {
+			Name  string
+			Mode  string
+			Pages []struct {
+				Rows  []string               `json:"rows"`
+				Meta  map[string]interface{} `json:"meta"`
+				Error map[string]interface{} `json:"error"`
+			}
+			Expect struct {
+				Rows         []string      `json:"rows"`
+				FetchCursors []interface{} `json:"fetch_cursors"`
+				ErrorCode    string        `json:"error_code"`
+			}
+		}
+	}
+	loadVectors(t, "pagination.json", &v)
+	for _, c := range v.Cases {
+		t.Run(c.Name, func(t *testing.T) {
+			fetched := 0
+			cursors := []interface{}{}
+			rows := []string{}
+			var failure error
+			// Paginate detects token vs offset mode itself, so c.Mode is not needed.
+			for row, err := range Paginate(func(cur Cursor) (Page[string], error) {
+				switch {
+				case cur.Token != "":
+					cursors = append(cursors, cur.Token)
+				case cur.Offset != 0:
+					cursors = append(cursors, float64(cur.Offset))
+				default:
+					cursors = append(cursors, nil) // a zero offset counts as none
+				}
+				if fetched >= len(c.Pages) {
+					t.Fatalf("fetched page %d but the vector has %d", fetched+1, len(c.Pages))
+				}
+				p := c.Pages[fetched]
+				fetched++
+				if p.Error != nil {
+					return Page[string]{}, listError("rows", p.Error, "", nil, nil)
+				}
+				return Page[string]{Rows: p.Rows, Meta: p.Meta}, nil
+			}) {
+				if err != nil {
+					failure = err
+					break
+				}
+				rows = append(rows, row)
+			}
+			if !reflect.DeepEqual(rows, c.Expect.Rows) {
+				t.Fatalf("rows = %v, want %v", rows, c.Expect.Rows)
+			}
+			if !reflect.DeepEqual(cursors, c.Expect.FetchCursors) {
+				t.Fatalf("fetch cursors = %v, want %v", cursors, c.Expect.FetchCursors)
+			}
+			var apiErr *APIError
+			if c.Expect.ErrorCode != "" {
+				if !errors.As(failure, &apiErr) || apiErr.Code != c.Expect.ErrorCode {
+					t.Fatalf("error = %v, want API error code %s", failure, c.Expect.ErrorCode)
+				}
+			} else if failure != nil {
+				t.Fatalf("unexpected error %v", failure)
+			}
+		})
+	}
+}

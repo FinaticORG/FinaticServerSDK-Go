@@ -208,7 +208,8 @@ follow `meta.next_page_token`;
 `IterateOrderFills` follows `meta.next_offset`. When `has_more` is true but the
 cursor is missing, repeats an earlier page or does not advance, the iterator
 yields an error wrapping `finatic.ErrPaginationCursor` instead of returning a
-truncated list.
+truncated list; `errors.As` finds an `*APIError` in it with `Code == finatic.CodePaginationStalled`
+(`PAGINATION_STALLED`, the same code in every Finatic SDK).
 
 ## Realtime (beta)
 
