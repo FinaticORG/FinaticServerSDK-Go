@@ -24,7 +24,14 @@ type RealtimeAPIService service
 type ApiCreateRealtimeTicketRequest struct {
 	ctx                 context.Context
 	ApiService          *RealtimeAPIService
+	purpose             *string
 	xFinaticEnvironment *string
+}
+
+// &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.
+func (r ApiCreateRealtimeTicketRequest) Purpose(purpose string) ApiCreateRealtimeTicketRequest {
+	r.purpose = &purpose
+	return r
 }
 
 func (r ApiCreateRealtimeTicketRequest) XFinaticEnvironment(xFinaticEnvironment string) ApiCreateRealtimeTicketRequest {
@@ -81,6 +88,13 @@ func (a *RealtimeAPIService) CreateRealtimeTicketExecute(r ApiCreateRealtimeTick
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.purpose != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "purpose", r.purpose, "form", "")
+	} else {
+		var defaultValue string = "connect"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "purpose", defaultValue, "form", "")
+		r.purpose = &defaultValue
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
