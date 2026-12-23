@@ -3807,14 +3807,17 @@ GetRealizedPnl Get Accounts Realized Pnl
 Realized P&L and trade statistics of every account the session can read.
 
 An ESTIMATE (“basis: estimated_from_fills“): FIFO over each account's
-stored fills of equities, crypto and equity options, per currency, never
-converted. “coverage“ says how many fills and instruments are included,
+stored fills of equities, crypto, equity options and futures, per
+currency, never converted. “coverage“ says how many fills and instruments are included,
 the date range covered, whether coverage is “sufficient“ for a headline,
 and lists “unreconciledInstruments“ (fills-derived quantity or cost basis
 does not match the broker's): they are excluded from the totals and
 reported separately. “realizedPnl“ is set only for a single currency,
-otherwise read “realizedPnlByCurrency“. Futures, forex and CFDs are
-listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+otherwise read “realizedPnlByCurrency“. Futures need the stored
+contract size (else excluded as “contract_size_unknown“); an expired
+cash-settled contract with no closing fill is reported as
+“expired_no_settlement“. Forex and CFDs are listed under notComputed.
+Needs the ORDERS and POSITIONS data clusters.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetRealizedPnlRequest
