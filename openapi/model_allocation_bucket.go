@@ -24,7 +24,8 @@ type AllocationBucket struct {
 	Broker       NullableString `json:"broker,omitempty"`
 	InstrumentId NullableString `json:"instrumentId,omitempty"`
 	// Asset class, broker id, account id, symbol or user id, by breakdown. 'cash' and 'unattributed' are their own slices.
-	Key string `json:"key"`
+	Key   string         `json:"key"`
+	Label NullableString `json:"label,omitempty"`
 	// Positions in the slice.
 	Positions int32 `json:"positions"`
 	// Broker-reported value of the slice.
@@ -210,6 +211,49 @@ func (o *AllocationBucket) SetKey(v string) {
 	o.Key = v
 }
 
+// GetLabel returns the Label field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AllocationBucket) GetLabel() string {
+	if o == nil || IsNil(o.Label.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Label.Get()
+}
+
+// GetLabelOk returns a tuple with the Label field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AllocationBucket) GetLabelOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Label.Get(), o.Label.IsSet()
+}
+
+// HasLabel returns a boolean if a field has been set.
+func (o *AllocationBucket) HasLabel() bool {
+	if o != nil && o.Label.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLabel gets a reference to the given NullableString and assigns it to the Label field.
+func (o *AllocationBucket) SetLabel(v string) {
+	o.Label.Set(&v)
+}
+
+// SetLabelNil sets the value for Label to be an explicit nil
+func (o *AllocationBucket) SetLabelNil() {
+	o.Label.Set(nil)
+}
+
+// UnsetLabel ensures that no value is present for Label, not even an explicit nil
+func (o *AllocationBucket) UnsetLabel() {
+	o.Label.Unset()
+}
+
 // GetPositions returns the Positions field value
 func (o *AllocationBucket) GetPositions() int32 {
 	if o == nil {
@@ -347,6 +391,9 @@ func (o AllocationBucket) ToMap() (map[string]interface{}, error) {
 		toSerialize["instrumentId"] = o.InstrumentId.Get()
 	}
 	toSerialize["key"] = o.Key
+	if o.Label.IsSet() {
+		toSerialize["label"] = o.Label.Get()
+	}
 	toSerialize["positions"] = o.Positions
 	toSerialize["value"] = o.Value
 	if o.ValueSource.IsSet() {
@@ -403,6 +450,7 @@ func (o *AllocationBucket) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "broker")
 		delete(additionalProperties, "instrumentId")
 		delete(additionalProperties, "key")
+		delete(additionalProperties, "label")
 		delete(additionalProperties, "positions")
 		delete(additionalProperties, "value")
 		delete(additionalProperties, "valueSource")

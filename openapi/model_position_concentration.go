@@ -20,12 +20,15 @@ var _ MappedNullable = &PositionConcentration{}
 
 // PositionConcentration Concentration of the current positions, per currency.
 type PositionConcentration struct {
-	AsOfDate             string                  `json:"asOfDate"`
-	Currencies           []CurrencyConcentration `json:"currencies"`
-	OldestSnapshotDate   NullableString          `json:"oldestSnapshotDate"`
-	OutOfDateAccounts    []OutOfDateAccount      `json:"outOfDateAccounts,omitempty"`
-	Scope                string                  `json:"scope"`
-	TopN                 int32                   `json:"topN"`
+	AccountCap         NullableInt32           `json:"accountCap,omitempty"`
+	AsOfDate           string                  `json:"asOfDate"`
+	Currencies         []CurrencyConcentration `json:"currencies"`
+	OldestSnapshotDate NullableString          `json:"oldestSnapshotDate"`
+	OutOfDateAccounts  []OutOfDateAccount      `json:"outOfDateAccounts,omitempty"`
+	Scope              string                  `json:"scope"`
+	TopN               int32                   `json:"topN"`
+	// True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+	Truncated            *bool `json:"truncated,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -42,6 +45,8 @@ func NewPositionConcentration(asOfDate string, currencies []CurrencyConcentratio
 	this.OldestSnapshotDate = oldestSnapshotDate
 	this.Scope = scope
 	this.TopN = topN
+	var truncated bool = false
+	this.Truncated = &truncated
 	return &this
 }
 
@@ -50,7 +55,52 @@ func NewPositionConcentration(asOfDate string, currencies []CurrencyConcentratio
 // but it doesn't guarantee that properties required by API are set
 func NewPositionConcentrationWithDefaults() *PositionConcentration {
 	this := PositionConcentration{}
+	var truncated bool = false
+	this.Truncated = &truncated
 	return &this
+}
+
+// GetAccountCap returns the AccountCap field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PositionConcentration) GetAccountCap() int32 {
+	if o == nil || IsNil(o.AccountCap.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.AccountCap.Get()
+}
+
+// GetAccountCapOk returns a tuple with the AccountCap field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PositionConcentration) GetAccountCapOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AccountCap.Get(), o.AccountCap.IsSet()
+}
+
+// HasAccountCap returns a boolean if a field has been set.
+func (o *PositionConcentration) HasAccountCap() bool {
+	if o != nil && o.AccountCap.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountCap gets a reference to the given NullableInt32 and assigns it to the AccountCap field.
+func (o *PositionConcentration) SetAccountCap(v int32) {
+	o.AccountCap.Set(&v)
+}
+
+// SetAccountCapNil sets the value for AccountCap to be an explicit nil
+func (o *PositionConcentration) SetAccountCapNil() {
+	o.AccountCap.Set(nil)
+}
+
+// UnsetAccountCap ensures that no value is present for AccountCap, not even an explicit nil
+func (o *PositionConcentration) UnsetAccountCap() {
+	o.AccountCap.Unset()
 }
 
 // GetAsOfDate returns the AsOfDate field value
@@ -207,6 +257,38 @@ func (o *PositionConcentration) SetTopN(v int32) {
 	o.TopN = v
 }
 
+// GetTruncated returns the Truncated field value if set, zero value otherwise.
+func (o *PositionConcentration) GetTruncated() bool {
+	if o == nil || IsNil(o.Truncated) {
+		var ret bool
+		return ret
+	}
+	return *o.Truncated
+}
+
+// GetTruncatedOk returns a tuple with the Truncated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PositionConcentration) GetTruncatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Truncated) {
+		return nil, false
+	}
+	return o.Truncated, true
+}
+
+// HasTruncated returns a boolean if a field has been set.
+func (o *PositionConcentration) HasTruncated() bool {
+	if o != nil && !IsNil(o.Truncated) {
+		return true
+	}
+
+	return false
+}
+
+// SetTruncated gets a reference to the given bool and assigns it to the Truncated field.
+func (o *PositionConcentration) SetTruncated(v bool) {
+	o.Truncated = &v
+}
+
 func (o PositionConcentration) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -217,6 +299,9 @@ func (o PositionConcentration) MarshalJSON() ([]byte, error) {
 
 func (o PositionConcentration) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.AccountCap.IsSet() {
+		toSerialize["accountCap"] = o.AccountCap.Get()
+	}
 	toSerialize["asOfDate"] = o.AsOfDate
 	toSerialize["currencies"] = o.Currencies
 	toSerialize["oldestSnapshotDate"] = o.OldestSnapshotDate.Get()
@@ -225,6 +310,9 @@ func (o PositionConcentration) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["scope"] = o.Scope
 	toSerialize["topN"] = o.TopN
+	if !IsNil(o.Truncated) {
+		toSerialize["truncated"] = o.Truncated
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -272,12 +360,14 @@ func (o *PositionConcentration) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = unmarshalExact(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountCap")
 		delete(additionalProperties, "asOfDate")
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "oldestSnapshotDate")
 		delete(additionalProperties, "outOfDateAccounts")
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "topN")
+		delete(additionalProperties, "truncated")
 		o.AdditionalProperties = additionalProperties
 	}
 
