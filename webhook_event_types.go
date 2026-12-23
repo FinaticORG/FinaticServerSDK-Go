@@ -12,6 +12,7 @@ var KnownWebhookEventTypes = map[string]bool{
 	"account.position.updated":    true,
 	"account.risk.updated":        true,
 	"account.sync.failed":         true,
+	"account.sync.recent_ready":   true,
 	"account.sync.started":        true,
 	"account.sync.succeeded":      true,
 	"account.transaction.created": true,
