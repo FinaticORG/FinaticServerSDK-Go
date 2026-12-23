@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 0876fb6c55d9
+- **spec:** regenerate from FinaticAPI 82fae9500460
+
+### Other changes
+
+- re-pin sdk-tooling to 2fbe51f (#75)
+
 ## 0.5.0
 
 ### Breaking changes
