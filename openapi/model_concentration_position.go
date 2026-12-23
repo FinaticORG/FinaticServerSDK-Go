@@ -21,6 +21,7 @@ var _ MappedNullable = &ConcentrationPosition{}
 // ConcentrationPosition struct for ConcentrationPosition
 type ConcentrationPosition struct {
 	AssetClass          NullableString  `json:"assetClass"`
+	InstrumentId        NullableString  `json:"instrumentId,omitempty"`
 	Rank                int32           `json:"rank"`
 	ShareOfAccountValue NullableDecimal `json:"shareOfAccountValue"`
 	ShareOfPositions    NullableDecimal `json:"shareOfPositions"`
@@ -79,6 +80,49 @@ func (o *ConcentrationPosition) GetAssetClassOk() (*string, bool) {
 // SetAssetClass sets field value
 func (o *ConcentrationPosition) SetAssetClass(v string) {
 	o.AssetClass.Set(&v)
+}
+
+// GetInstrumentId returns the InstrumentId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ConcentrationPosition) GetInstrumentId() string {
+	if o == nil || IsNil(o.InstrumentId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.InstrumentId.Get()
+}
+
+// GetInstrumentIdOk returns a tuple with the InstrumentId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ConcentrationPosition) GetInstrumentIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.InstrumentId.Get(), o.InstrumentId.IsSet()
+}
+
+// HasInstrumentId returns a boolean if a field has been set.
+func (o *ConcentrationPosition) HasInstrumentId() bool {
+	if o != nil && o.InstrumentId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetInstrumentId gets a reference to the given NullableString and assigns it to the InstrumentId field.
+func (o *ConcentrationPosition) SetInstrumentId(v string) {
+	o.InstrumentId.Set(&v)
+}
+
+// SetInstrumentIdNil sets the value for InstrumentId to be an explicit nil
+func (o *ConcentrationPosition) SetInstrumentIdNil() {
+	o.InstrumentId.Set(nil)
+}
+
+// UnsetInstrumentId ensures that no value is present for InstrumentId, not even an explicit nil
+func (o *ConcentrationPosition) UnsetInstrumentId() {
+	o.InstrumentId.Unset()
 }
 
 // GetRank returns the Rank field value
@@ -216,6 +260,9 @@ func (o ConcentrationPosition) MarshalJSON() ([]byte, error) {
 func (o ConcentrationPosition) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["assetClass"] = o.AssetClass.Get()
+	if o.InstrumentId.IsSet() {
+		toSerialize["instrumentId"] = o.InstrumentId.Get()
+	}
 	toSerialize["rank"] = o.Rank
 	toSerialize["shareOfAccountValue"] = o.ShareOfAccountValue.Get()
 	toSerialize["shareOfPositions"] = o.ShareOfPositions.Get()
@@ -270,6 +317,7 @@ func (o *ConcentrationPosition) UnmarshalJSON(data []byte) (err error) {
 
 	if err = unmarshalExact(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "assetClass")
+		delete(additionalProperties, "instrumentId")
 		delete(additionalProperties, "rank")
 		delete(additionalProperties, "shareOfAccountValue")
 		delete(additionalProperties, "shareOfPositions")
