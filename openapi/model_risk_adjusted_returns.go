@@ -20,12 +20,15 @@ var _ MappedNullable = &RiskAdjustedReturns{}
 
 // RiskAdjustedReturns struct for RiskAdjustedReturns
 type RiskAdjustedReturns struct {
-	Currencies           []CurrencyRiskAdjusted `json:"currencies"`
-	EndDate              NullableString         `json:"endDate"`
-	Method               *string                `json:"method,omitempty"`
-	RiskFreeRate         RiskFreeRate           `json:"riskFreeRate"`
-	Scope                string                 `json:"scope"`
-	StartDate            NullableString         `json:"startDate"`
+	AccountCap   NullableInt32          `json:"accountCap,omitempty"`
+	Currencies   []CurrencyRiskAdjusted `json:"currencies"`
+	EndDate      NullableString         `json:"endDate"`
+	Method       *string                `json:"method,omitempty"`
+	RiskFreeRate RiskFreeRate           `json:"riskFreeRate"`
+	Scope        string                 `json:"scope"`
+	StartDate    NullableString         `json:"startDate"`
+	// True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+	Truncated            *bool `json:"truncated,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -44,6 +47,8 @@ func NewRiskAdjustedReturns(currencies []CurrencyRiskAdjusted, endDate NullableS
 	this.RiskFreeRate = riskFreeRate
 	this.Scope = scope
 	this.StartDate = startDate
+	var truncated bool = false
+	this.Truncated = &truncated
 	return &this
 }
 
@@ -54,7 +59,52 @@ func NewRiskAdjustedReturnsWithDefaults() *RiskAdjustedReturns {
 	this := RiskAdjustedReturns{}
 	var method string = "Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino's downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow)."
 	this.Method = &method
+	var truncated bool = false
+	this.Truncated = &truncated
 	return &this
+}
+
+// GetAccountCap returns the AccountCap field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *RiskAdjustedReturns) GetAccountCap() int32 {
+	if o == nil || IsNil(o.AccountCap.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.AccountCap.Get()
+}
+
+// GetAccountCapOk returns a tuple with the AccountCap field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RiskAdjustedReturns) GetAccountCapOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AccountCap.Get(), o.AccountCap.IsSet()
+}
+
+// HasAccountCap returns a boolean if a field has been set.
+func (o *RiskAdjustedReturns) HasAccountCap() bool {
+	if o != nil && o.AccountCap.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountCap gets a reference to the given NullableInt32 and assigns it to the AccountCap field.
+func (o *RiskAdjustedReturns) SetAccountCap(v int32) {
+	o.AccountCap.Set(&v)
+}
+
+// SetAccountCapNil sets the value for AccountCap to be an explicit nil
+func (o *RiskAdjustedReturns) SetAccountCapNil() {
+	o.AccountCap.Set(nil)
+}
+
+// UnsetAccountCap ensures that no value is present for AccountCap, not even an explicit nil
+func (o *RiskAdjustedReturns) UnsetAccountCap() {
+	o.AccountCap.Unset()
 }
 
 // GetCurrencies returns the Currencies field value
@@ -213,6 +263,38 @@ func (o *RiskAdjustedReturns) SetStartDate(v string) {
 	o.StartDate.Set(&v)
 }
 
+// GetTruncated returns the Truncated field value if set, zero value otherwise.
+func (o *RiskAdjustedReturns) GetTruncated() bool {
+	if o == nil || IsNil(o.Truncated) {
+		var ret bool
+		return ret
+	}
+	return *o.Truncated
+}
+
+// GetTruncatedOk returns a tuple with the Truncated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RiskAdjustedReturns) GetTruncatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Truncated) {
+		return nil, false
+	}
+	return o.Truncated, true
+}
+
+// HasTruncated returns a boolean if a field has been set.
+func (o *RiskAdjustedReturns) HasTruncated() bool {
+	if o != nil && !IsNil(o.Truncated) {
+		return true
+	}
+
+	return false
+}
+
+// SetTruncated gets a reference to the given bool and assigns it to the Truncated field.
+func (o *RiskAdjustedReturns) SetTruncated(v bool) {
+	o.Truncated = &v
+}
+
 func (o RiskAdjustedReturns) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -223,6 +305,9 @@ func (o RiskAdjustedReturns) MarshalJSON() ([]byte, error) {
 
 func (o RiskAdjustedReturns) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.AccountCap.IsSet() {
+		toSerialize["accountCap"] = o.AccountCap.Get()
+	}
 	toSerialize["currencies"] = o.Currencies
 	toSerialize["endDate"] = o.EndDate.Get()
 	if !IsNil(o.Method) {
@@ -231,6 +316,9 @@ func (o RiskAdjustedReturns) ToMap() (map[string]interface{}, error) {
 	toSerialize["riskFreeRate"] = o.RiskFreeRate
 	toSerialize["scope"] = o.Scope
 	toSerialize["startDate"] = o.StartDate.Get()
+	if !IsNil(o.Truncated) {
+		toSerialize["truncated"] = o.Truncated
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -278,12 +366,14 @@ func (o *RiskAdjustedReturns) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = unmarshalExact(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountCap")
 		delete(additionalProperties, "currencies")
 		delete(additionalProperties, "endDate")
 		delete(additionalProperties, "method")
 		delete(additionalProperties, "riskFreeRate")
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "truncated")
 		o.AdditionalProperties = additionalProperties
 	}
 

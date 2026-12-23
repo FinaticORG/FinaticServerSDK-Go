@@ -20,6 +20,7 @@ var _ MappedNullable = &AccountRealizedPnl{}
 
 // AccountRealizedPnl Realized P&L and trade statistics, per currency.
 type AccountRealizedPnl struct {
+	AccountCap NullableInt32 `json:"accountCap,omitempty"`
 	// Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
 	Basis       *string `json:"basis,omitempty"`
 	BasisNotice *string `json:"basisNotice,omitempty"`
@@ -34,12 +35,14 @@ type AccountRealizedPnl struct {
 	NotComputed        []NotComputed               `json:"notComputed"`
 	RealizedPnl        NullableDecimal             `json:"realizedPnl,omitempty"`
 	// Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies.
-	RealizedPnlByCurrency   map[string]TotalvaluebycurrencyValue `json:"realizedPnlByCurrency,omitempty"`
-	ReconciledInstruments   int32                                `json:"reconciledInstruments"`
-	Scope                   string                               `json:"scope"`
-	StartDate               NullableString                       `json:"startDate"`
-	TotalCurrency           NullableString                       `json:"totalCurrency,omitempty"`
-	UnreconciledInstruments int32                                `json:"unreconciledInstruments"`
+	RealizedPnlByCurrency map[string]TotalvaluebycurrencyValue `json:"realizedPnlByCurrency,omitempty"`
+	ReconciledInstruments int32                                `json:"reconciledInstruments"`
+	Scope                 string                               `json:"scope"`
+	StartDate             NullableString                       `json:"startDate"`
+	TotalCurrency         NullableString                       `json:"totalCurrency,omitempty"`
+	// True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+	Truncated               *bool `json:"truncated,omitempty"`
+	UnreconciledInstruments int32 `json:"unreconciledInstruments"`
 	AdditionalProperties    map[string]interface{}
 }
 
@@ -65,6 +68,8 @@ func NewAccountRealizedPnl(complete bool, currencies []CurrencyRealizedPnl, endD
 	this.ReconciledInstruments = reconciledInstruments
 	this.Scope = scope
 	this.StartDate = startDate
+	var truncated bool = false
+	this.Truncated = &truncated
 	this.UnreconciledInstruments = unreconciledInstruments
 	return &this
 }
@@ -80,7 +85,52 @@ func NewAccountRealizedPnlWithDefaults() *AccountRealizedPnl {
 	this.BasisNotice = &basisNotice
 	var method string = "fifo"
 	this.Method = &method
+	var truncated bool = false
+	this.Truncated = &truncated
 	return &this
+}
+
+// GetAccountCap returns the AccountCap field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AccountRealizedPnl) GetAccountCap() int32 {
+	if o == nil || IsNil(o.AccountCap.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.AccountCap.Get()
+}
+
+// GetAccountCapOk returns a tuple with the AccountCap field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AccountRealizedPnl) GetAccountCapOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AccountCap.Get(), o.AccountCap.IsSet()
+}
+
+// HasAccountCap returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasAccountCap() bool {
+	if o != nil && o.AccountCap.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountCap gets a reference to the given NullableInt32 and assigns it to the AccountCap field.
+func (o *AccountRealizedPnl) SetAccountCap(v int32) {
+	o.AccountCap.Set(&v)
+}
+
+// SetAccountCapNil sets the value for AccountCap to be an explicit nil
+func (o *AccountRealizedPnl) SetAccountCapNil() {
+	o.AccountCap.Set(nil)
+}
+
+// UnsetAccountCap ensures that no value is present for AccountCap, not even an explicit nil
+func (o *AccountRealizedPnl) UnsetAccountCap() {
+	o.AccountCap.Unset()
 }
 
 // GetBasis returns the Basis field value if set, zero value otherwise.
@@ -581,6 +631,38 @@ func (o *AccountRealizedPnl) UnsetTotalCurrency() {
 	o.TotalCurrency.Unset()
 }
 
+// GetTruncated returns the Truncated field value if set, zero value otherwise.
+func (o *AccountRealizedPnl) GetTruncated() bool {
+	if o == nil || IsNil(o.Truncated) {
+		var ret bool
+		return ret
+	}
+	return *o.Truncated
+}
+
+// GetTruncatedOk returns a tuple with the Truncated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AccountRealizedPnl) GetTruncatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Truncated) {
+		return nil, false
+	}
+	return o.Truncated, true
+}
+
+// HasTruncated returns a boolean if a field has been set.
+func (o *AccountRealizedPnl) HasTruncated() bool {
+	if o != nil && !IsNil(o.Truncated) {
+		return true
+	}
+
+	return false
+}
+
+// SetTruncated gets a reference to the given bool and assigns it to the Truncated field.
+func (o *AccountRealizedPnl) SetTruncated(v bool) {
+	o.Truncated = &v
+}
+
 // GetUnreconciledInstruments returns the UnreconciledInstruments field value
 func (o *AccountRealizedPnl) GetUnreconciledInstruments() int32 {
 	if o == nil {
@@ -615,6 +697,9 @@ func (o AccountRealizedPnl) MarshalJSON() ([]byte, error) {
 
 func (o AccountRealizedPnl) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.AccountCap.IsSet() {
+		toSerialize["accountCap"] = o.AccountCap.Get()
+	}
 	if !IsNil(o.Basis) {
 		toSerialize["basis"] = o.Basis
 	}
@@ -646,6 +731,9 @@ func (o AccountRealizedPnl) ToMap() (map[string]interface{}, error) {
 	toSerialize["startDate"] = o.StartDate.Get()
 	if o.TotalCurrency.IsSet() {
 		toSerialize["totalCurrency"] = o.TotalCurrency.Get()
+	}
+	if !IsNil(o.Truncated) {
+		toSerialize["truncated"] = o.Truncated
 	}
 	toSerialize["unreconciledInstruments"] = o.UnreconciledInstruments
 
@@ -699,6 +787,7 @@ func (o *AccountRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = unmarshalExact(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountCap")
 		delete(additionalProperties, "basis")
 		delete(additionalProperties, "basisNotice")
 		delete(additionalProperties, "complete")
@@ -715,6 +804,7 @@ func (o *AccountRealizedPnl) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "startDate")
 		delete(additionalProperties, "totalCurrency")
+		delete(additionalProperties, "truncated")
 		delete(additionalProperties, "unreconciledInstruments")
 		o.AdditionalProperties = additionalProperties
 	}
