@@ -56,6 +56,9 @@ connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company
 already has as many open realtime connections in this environment as
 its plan allows (live and sandbox are counted separately).
 
+A ticket for an API key without the `market_data.read` ability cannot
+subscribe to market data.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateRealtimeTicketRequest
 */
