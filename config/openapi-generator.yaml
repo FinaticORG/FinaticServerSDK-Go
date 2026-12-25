@@ -6,7 +6,7 @@ gitUserId: FinaticORG
 gitRepoId: FinaticServerSDK-Go
 additionalProperties:
   packageName: openapi
-  packageVersion: 0.7.0
+  packageVersion: 0.8.0
   withGoMod: false
   enumClassPrefix: true
   generateInterfaces: false
