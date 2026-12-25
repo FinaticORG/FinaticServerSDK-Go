@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 580bed432293
+- **spec:** regenerate from FinaticAPI eb5941eb6a24
+- **spec:** regenerate from FinaticAPI b899401e433d
+
 ## 0.7.0
 
 ### Features
