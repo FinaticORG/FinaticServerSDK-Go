@@ -250,6 +250,7 @@ type ApiGetMarketDataAvailabilityRequest struct {
 	symbol              *string
 	instrumentId        *string
 	assetType           *string
+	source              *string
 	xFinaticEnvironment *string
 }
 
@@ -268,6 +269,12 @@ func (r ApiGetMarketDataAvailabilityRequest) InstrumentId(instrumentId string) A
 // Asset type of &#x60;symbol&#x60;.
 func (r ApiGetMarketDataAvailabilityRequest) AssetType(assetType string) ApiGetMarketDataAvailabilityRequest {
 	r.assetType = &assetType
+	return r
+}
+
+// Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;.
+func (r ApiGetMarketDataAvailabilityRequest) Source(source string) ApiGetMarketDataAvailabilityRequest {
+	r.source = &source
 	return r
 }
 
@@ -332,6 +339,9 @@ func (a *MarketDataAPIService) GetMarketDataAvailabilityExecute(r ApiGetMarketDa
 	}
 	if r.assetType != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "assetType", r.assetType, "form", "")
+	}
+	if r.source != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "source", r.source, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
