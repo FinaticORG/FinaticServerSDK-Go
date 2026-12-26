@@ -31,7 +31,7 @@ type CurrencyAllocation struct {
 	Currency      NullableString     `json:"currency"`
 	// Ids of the missing accounts.
 	MissingAccountIds []string `json:"missingAccountIds,omitempty"`
-	// Accounts without a recent snapshot.
+	// Accounts without a recent (or any) snapshot.
 	MissingAccounts *int32 `json:"missingAccounts,omitempty"`
 	// Futures, forex and CFD positions by symbol: broker-reported notional; weight is notional / totalValue (leverage). Not part of the value slices.
 	NotionalExposure []AllocationBucket `json:"notionalExposure"`
@@ -41,7 +41,7 @@ type CurrencyAllocation struct {
 	OpenPositions []OpenPosition `json:"openPositions,omitempty"`
 	// Open positions before the row cap.
 	OpenPositionsTotal *int32 `json:"openPositionsTotal,omitempty"`
-	// True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
+	// True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only.
 	Partial *bool `json:"partial,omitempty"`
 	// Sum of valued positions.
 	PositionsValue       Decimal         `json:"positionsValue"`
