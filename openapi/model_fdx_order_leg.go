@@ -32,15 +32,14 @@ type FDXOrderLeg struct {
 	FutureUnderlyingAssetType NullableFutureunderlyingassettype `json:"futureUnderlyingAssetType,omitempty"`
 	Instrument                NullableFDXInstrumentDescriptor   `json:"instrument,omitempty"`
 	// Leg index (0 for single-leg)
-	LegIndex       int32                  `json:"legIndex"`
-	LimitPrice     NullableDecimal        `json:"limitPrice,omitempty"`
-	Notional       NullableDecimal        `json:"notional,omitempty"`
-	OptionType     NullableString         `json:"optionType,omitempty"`
-	PositionIntent NullablePositionintent `json:"positionIntent,omitempty"`
-	// Requested quantity
-	Quantity          Decimal         `json:"quantity"`
-	QuoteCurrency     NullableString  `json:"quoteCurrency,omitempty"`
-	RemainingQuantity NullableDecimal `json:"remainingQuantity,omitempty"`
+	LegIndex          int32                  `json:"legIndex"`
+	LimitPrice        NullableDecimal        `json:"limitPrice,omitempty"`
+	Notional          NullableDecimal        `json:"notional,omitempty"`
+	OptionType        NullableString         `json:"optionType,omitempty"`
+	PositionIntent    NullablePositionintent `json:"positionIntent,omitempty"`
+	Quantity          NullableDecimal        `json:"quantity"`
+	QuoteCurrency     NullableString         `json:"quoteCurrency,omitempty"`
+	RemainingQuantity NullableDecimal        `json:"remainingQuantity,omitempty"`
 	// Symbol or instrument identifier
 	SecurityId           string          `json:"securityId"`
 	SecurityIdType       Securityidtype  `json:"securityIdType"`
@@ -59,7 +58,7 @@ type _FDXOrderLeg FDXOrderLeg
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFDXOrderLeg(assetType Assettype, legIndex int32, quantity Decimal, securityId string, securityIdType Securityidtype, side Side2) *FDXOrderLeg {
+func NewFDXOrderLeg(assetType Assettype, legIndex int32, quantity NullableDecimal, securityId string, securityIdType Securityidtype, side Side2) *FDXOrderLeg {
 	this := FDXOrderLeg{}
 	this.AssetType = assetType
 	this.LegIndex = legIndex
@@ -729,27 +728,29 @@ func (o *FDXOrderLeg) UnsetPositionIntent() {
 }
 
 // GetQuantity returns the Quantity field value
+// If the value is explicit nil, the zero value for Decimal will be returned
 func (o *FDXOrderLeg) GetQuantity() Decimal {
-	if o == nil {
+	if o == nil || o.Quantity.Get() == nil {
 		var ret Decimal
 		return ret
 	}
 
-	return o.Quantity
+	return *o.Quantity.Get()
 }
 
 // GetQuantityOk returns a tuple with the Quantity field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *FDXOrderLeg) GetQuantityOk() (*Decimal, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Quantity, true
+	return o.Quantity.Get(), o.Quantity.IsSet()
 }
 
 // SetQuantity sets field value
 func (o *FDXOrderLeg) SetQuantity(v Decimal) {
-	o.Quantity = v
+	o.Quantity.Set(&v)
 }
 
 // GetQuoteCurrency returns the QuoteCurrency field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -1179,7 +1180,7 @@ func (o FDXOrderLeg) ToMap() (map[string]interface{}, error) {
 	if o.PositionIntent.IsSet() {
 		toSerialize["positionIntent"] = o.PositionIntent.Get()
 	}
-	toSerialize["quantity"] = o.Quantity
+	toSerialize["quantity"] = o.Quantity.Get()
 	if o.QuoteCurrency.IsSet() {
 		toSerialize["quoteCurrency"] = o.QuoteCurrency.Get()
 	}

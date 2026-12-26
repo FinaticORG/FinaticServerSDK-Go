@@ -39,11 +39,13 @@ type FDXV1Account struct {
 	OrdersSyncedAt    NullableTime   `json:"ordersSyncedAt,omitempty"`
 	PositionsSyncedAt NullableTime   `json:"positionsSyncedAt,omitempty"`
 	// unknown, healthy, degraded, maintenance or offline.
-	ProviderHealth            *string        `json:"providerHealth,omitempty"`
-	SyncError                 NullableString `json:"syncError,omitempty"`
-	SyncStatus                Syncstatus     `json:"syncStatus"`
-	TransactionsSyncedAt      NullableTime   `json:"transactionsSyncedAt,omitempty"`
-	UnavailableResourceReason NullableString `json:"unavailableResourceReason,omitempty"`
+	ProviderHealth *string `json:"providerHealth,omitempty"`
+	// Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.
+	ResourceAvailability      map[string]FDXV1ResourceAvailability `json:"resourceAvailability,omitempty"`
+	SyncError                 NullableString                       `json:"syncError,omitempty"`
+	SyncStatus                Syncstatus                           `json:"syncStatus"`
+	TransactionsSyncedAt      NullableTime                         `json:"transactionsSyncedAt,omitempty"`
+	UnavailableResourceReason NullableString                       `json:"unavailableResourceReason,omitempty"`
 	// Resources this broker or account cannot provide.
 	UnavailableResources []string     `json:"unavailableResources,omitempty"`
 	UpdatedAt            NullableTime `json:"updatedAt,omitempty"`
@@ -661,6 +663,38 @@ func (o *FDXV1Account) SetProviderHealth(v string) {
 	o.ProviderHealth = &v
 }
 
+// GetResourceAvailability returns the ResourceAvailability field value if set, zero value otherwise.
+func (o *FDXV1Account) GetResourceAvailability() map[string]FDXV1ResourceAvailability {
+	if o == nil || IsNil(o.ResourceAvailability) {
+		var ret map[string]FDXV1ResourceAvailability
+		return ret
+	}
+	return o.ResourceAvailability
+}
+
+// GetResourceAvailabilityOk returns a tuple with the ResourceAvailability field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FDXV1Account) GetResourceAvailabilityOk() (map[string]FDXV1ResourceAvailability, bool) {
+	if o == nil || IsNil(o.ResourceAvailability) {
+		return map[string]FDXV1ResourceAvailability{}, false
+	}
+	return o.ResourceAvailability, true
+}
+
+// HasResourceAvailability returns a boolean if a field has been set.
+func (o *FDXV1Account) HasResourceAvailability() bool {
+	if o != nil && !IsNil(o.ResourceAvailability) {
+		return true
+	}
+
+	return false
+}
+
+// SetResourceAvailability gets a reference to the given map[string]FDXV1ResourceAvailability and assigns it to the ResourceAvailability field.
+func (o *FDXV1Account) SetResourceAvailability(v map[string]FDXV1ResourceAvailability) {
+	o.ResourceAvailability = v
+}
+
 // GetSyncError returns the SyncError field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *FDXV1Account) GetSyncError() string {
 	if o == nil || IsNil(o.SyncError.Get()) {
@@ -940,6 +974,9 @@ func (o FDXV1Account) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProviderHealth) {
 		toSerialize["providerHealth"] = o.ProviderHealth
 	}
+	if !IsNil(o.ResourceAvailability) {
+		toSerialize["resourceAvailability"] = o.ResourceAvailability
+	}
 	if o.SyncError.IsSet() {
 		toSerialize["syncError"] = o.SyncError.Get()
 	}
@@ -1016,6 +1053,7 @@ func (o *FDXV1Account) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "ordersSyncedAt")
 		delete(additionalProperties, "positionsSyncedAt")
 		delete(additionalProperties, "providerHealth")
+		delete(additionalProperties, "resourceAvailability")
 		delete(additionalProperties, "syncError")
 		delete(additionalProperties, "syncStatus")
 		delete(additionalProperties, "transactionsSyncedAt")

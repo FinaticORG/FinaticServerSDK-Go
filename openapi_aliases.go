@@ -203,6 +203,7 @@ type (
 	FDXV1AccountListEnvelope                          = openapi.FDXV1AccountListEnvelope
 	FDXV1Balance                                      = openapi.FDXV1Balance
 	FDXV1BalanceListEnvelope                          = openapi.FDXV1BalanceListEnvelope
+	FDXV1ResourceAvailability                         = openapi.FDXV1ResourceAvailability
 	FDXV1Transaction                                  = openapi.FDXV1Transaction
 	FDXV1TransactionListEnvelope                      = openapi.FDXV1TransactionListEnvelope
 	FDXWebhookEventDefinition                         = openapi.FDXWebhookEventDefinition
@@ -379,6 +380,7 @@ type (
 	NullableFDXV1AccountListEnvelope                  = openapi.NullableFDXV1AccountListEnvelope
 	NullableFDXV1Balance                              = openapi.NullableFDXV1Balance
 	NullableFDXV1BalanceListEnvelope                  = openapi.NullableFDXV1BalanceListEnvelope
+	NullableFDXV1ResourceAvailability                 = openapi.NullableFDXV1ResourceAvailability
 	NullableFDXV1Transaction                          = openapi.NullableFDXV1Transaction
 	NullableFDXV1TransactionListEnvelope              = openapi.NullableFDXV1TransactionListEnvelope
 	NullableFDXWebhookEventDefinition                 = openapi.NullableFDXWebhookEventDefinition
@@ -1077,6 +1079,8 @@ var (
 	NewFDXV1BalanceListEnvelope                              = openapi.NewFDXV1BalanceListEnvelope
 	NewFDXV1BalanceListEnvelopeWithDefaults                  = openapi.NewFDXV1BalanceListEnvelopeWithDefaults
 	NewFDXV1BalanceWithDefaults                              = openapi.NewFDXV1BalanceWithDefaults
+	NewFDXV1ResourceAvailability                             = openapi.NewFDXV1ResourceAvailability
+	NewFDXV1ResourceAvailabilityWithDefaults                 = openapi.NewFDXV1ResourceAvailabilityWithDefaults
 	NewFDXV1Transaction                                      = openapi.NewFDXV1Transaction
 	NewFDXV1TransactionListEnvelope                          = openapi.NewFDXV1TransactionListEnvelope
 	NewFDXV1TransactionListEnvelopeWithDefaults              = openapi.NewFDXV1TransactionListEnvelopeWithDefaults
@@ -1286,6 +1290,7 @@ var (
 	NewNullableFDXV1AccountListEnvelope                      = openapi.NewNullableFDXV1AccountListEnvelope
 	NewNullableFDXV1Balance                                  = openapi.NewNullableFDXV1Balance
 	NewNullableFDXV1BalanceListEnvelope                      = openapi.NewNullableFDXV1BalanceListEnvelope
+	NewNullableFDXV1ResourceAvailability                     = openapi.NewNullableFDXV1ResourceAvailability
 	NewNullableFDXV1Transaction                              = openapi.NewNullableFDXV1Transaction
 	NewNullableFDXV1TransactionListEnvelope                  = openapi.NewNullableFDXV1TransactionListEnvelope
 	NewNullableFDXWebhookEventDefinition                     = openapi.NewNullableFDXWebhookEventDefinition

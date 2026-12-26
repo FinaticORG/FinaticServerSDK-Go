@@ -149,6 +149,7 @@ model_fdxv1_account_envelope.go
 model_fdxv1_account_list_envelope.go
 model_fdxv1_balance.go
 model_fdxv1_balance_list_envelope.go
+model_fdxv1_resource_availability.go
 model_fdxv1_transaction.go
 model_fdxv1_transaction_list_envelope.go
 model_feature_support_level.go
