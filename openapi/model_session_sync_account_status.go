@@ -21,15 +21,16 @@ var _ MappedNullable = &SessionSyncAccountStatus{}
 
 // SessionSyncAccountStatus Public sync status for one granted account in a session.
 type SessionSyncAccountStatus struct {
-	AccountId                 NullableString       `json:"accountId,omitempty"`
-	AvailableResources        []string             `json:"availableResources,omitempty"`
-	BrokerId                  NullableString       `json:"brokerId,omitempty"`
-	LastSyncedAt              NullableLastsyncedat `json:"lastSyncedAt,omitempty"`
-	ProviderHealth            *string              `json:"providerHealth,omitempty"`
-	SyncError                 NullableString       `json:"syncError,omitempty"`
-	SyncStatus                string               `json:"syncStatus"`
-	UnavailableResourceReason NullableString       `json:"unavailableResourceReason,omitempty"`
-	UnavailableResources      []string             `json:"unavailableResources,omitempty"`
+	AccountId                 NullableString                       `json:"accountId,omitempty"`
+	AvailableResources        []string                             `json:"availableResources,omitempty"`
+	BrokerId                  NullableString                       `json:"brokerId,omitempty"`
+	LastSyncedAt              NullableLastsyncedat                 `json:"lastSyncedAt,omitempty"`
+	ProviderHealth            *string                              `json:"providerHealth,omitempty"`
+	ResourceAvailability      map[string]FDXV1ResourceAvailability `json:"resourceAvailability,omitempty"`
+	SyncError                 NullableString                       `json:"syncError,omitempty"`
+	SyncStatus                string                               `json:"syncStatus"`
+	UnavailableResourceReason NullableString                       `json:"unavailableResourceReason,omitempty"`
+	UnavailableResources      []string                             `json:"unavailableResources,omitempty"`
 }
 
 type _SessionSyncAccountStatus SessionSyncAccountStatus
@@ -249,6 +250,38 @@ func (o *SessionSyncAccountStatus) SetProviderHealth(v string) {
 	o.ProviderHealth = &v
 }
 
+// GetResourceAvailability returns the ResourceAvailability field value if set, zero value otherwise.
+func (o *SessionSyncAccountStatus) GetResourceAvailability() map[string]FDXV1ResourceAvailability {
+	if o == nil || IsNil(o.ResourceAvailability) {
+		var ret map[string]FDXV1ResourceAvailability
+		return ret
+	}
+	return o.ResourceAvailability
+}
+
+// GetResourceAvailabilityOk returns a tuple with the ResourceAvailability field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SessionSyncAccountStatus) GetResourceAvailabilityOk() (map[string]FDXV1ResourceAvailability, bool) {
+	if o == nil || IsNil(o.ResourceAvailability) {
+		return map[string]FDXV1ResourceAvailability{}, false
+	}
+	return o.ResourceAvailability, true
+}
+
+// HasResourceAvailability returns a boolean if a field has been set.
+func (o *SessionSyncAccountStatus) HasResourceAvailability() bool {
+	if o != nil && !IsNil(o.ResourceAvailability) {
+		return true
+	}
+
+	return false
+}
+
+// SetResourceAvailability gets a reference to the given map[string]FDXV1ResourceAvailability and assigns it to the ResourceAvailability field.
+func (o *SessionSyncAccountStatus) SetResourceAvailability(v map[string]FDXV1ResourceAvailability) {
+	o.ResourceAvailability = v
+}
+
 // GetSyncError returns the SyncError field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *SessionSyncAccountStatus) GetSyncError() string {
 	if o == nil || IsNil(o.SyncError.Get()) {
@@ -415,6 +448,9 @@ func (o SessionSyncAccountStatus) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ProviderHealth) {
 		toSerialize["providerHealth"] = o.ProviderHealth
+	}
+	if !IsNil(o.ResourceAvailability) {
+		toSerialize["resourceAvailability"] = o.ResourceAvailability
 	}
 	if o.SyncError.IsSet() {
 		toSerialize["syncError"] = o.SyncError.Get()

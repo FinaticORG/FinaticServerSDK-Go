@@ -37,7 +37,7 @@ func TestModelsKeepMoneyDigits(t *testing.T) {
 		t.Fatalf("commission %v", got)
 	}
 	leg := o.Legs[0]
-	if leg.Quantity != "12345678901234567890.123456789" || *leg.LimitPrice.Get() != "187.25" {
+	if q := leg.Quantity.Get(); q == nil || *q != "12345678901234567890.123456789" || *leg.LimitPrice.Get() != "187.25" {
 		t.Fatalf("leg %+v", leg)
 	}
 	out, err := json.Marshal(leg)
@@ -74,5 +74,16 @@ func TestDecimalRejectsNonNumbers(t *testing.T) {
 	r, ok := Decimal("0.1").Rat()
 	if !ok || r.String() != "1/10" {
 		t.Fatalf("rat %v", r)
+	}
+}
+
+// A leg size the broker did not report is null, not zero.
+func TestNullLegQuantityDecodes(t *testing.T) {
+	var leg FDXOrderLeg
+	if err := json.Unmarshal([]byte(`{"legIndex":0,"securityId":"AAPL","securityIdType":"ticker","assetType":"equity","side":"buy","quantity":null}`), &leg); err != nil {
+		t.Fatal(err)
+	}
+	if !leg.Quantity.IsSet() || leg.Quantity.Get() != nil {
+		t.Fatalf("quantity %v", leg.Quantity.Get())
 	}
 }

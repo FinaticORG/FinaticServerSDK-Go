@@ -148,7 +148,7 @@ func TestRESTModelDecodeKeepsEveryDigit(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				got["path"] = res.Order.Legs[0].Quantity.String()
+				got["path"] = res.Order.Legs[0].Quantity.Get().String()
 			case keys["limitPrice"] || keys["stopPrice"]:
 				body := `{"accountId":"acct_1","orderId":"o1","status":"filled","legs":[{` + rawMembers(legBase, keys) + "," + members(c.JSON) + `}]}`
 				srv, _ := fakeAPI(t, map[string]func(r *http.Request) (int, string){
