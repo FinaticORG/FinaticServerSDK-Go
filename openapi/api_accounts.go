@@ -2567,9 +2567,10 @@ From the daily snapshots of synced balances and positions (broker
 values, no market data), per currency with no FX (“totalValueByCurrency“;
 “totalValue“ only when one currency is involved; “cash“ is null when an
 account reports none, never zero). Breakdowns by asset
-class (cash and unattributed value included), broker, account and
-symbol, as shares of total value, plus concentration (largest position,
-top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+class (cash and unattributed value included), broker, account and symbol,
+as shares of total value, plus concentration (largest position, top 5,
+Herfindahl). Needs the BALANCES and POSITIONS data clusters. “partial“:
+an account has no recent or first snapshot.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetAllocationRequest
@@ -4588,8 +4589,8 @@ syncing for more than 7 days) is “partial“: “totalValue“ is null,
 missing accounts; returns and risk skip that day. A removed account
 (revoked or closed) leaves as a withdrawal, not a loss.
 Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and
-withdrawals. History starts at “coverageStart“. Each point has
-“source“ (“observed“ = real snapshot, “reconstructed“ = rebuilt
+withdrawals (pending Robinhood ones too). History starts at “coverageStart“.
+Each point has “source“ (“observed“ = real snapshot, “reconstructed“ = rebuilt
 before the first snapshot from the broker's own history and proven to match
 the broker's balance to the cent, “mixed“) and “reconstructed“;
 reconstructed days are display only (returns and risk use real snapshots)
