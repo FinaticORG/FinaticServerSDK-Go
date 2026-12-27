@@ -11,7 +11,6 @@ API version: 1.0.0
 package openapi
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,12 +26,14 @@ type PublicOrderFeatures struct {
 	ExtendedHoursOrderTypes []string     `json:"extendedHoursOrderTypes"`
 	Fractional              NullableBool `json:"fractional"`
 	Notional                NullableBool `json:"notional"`
+	OrderClasses            []string     `json:"orderClasses,omitempty"`
 	Overnight24h            NullableBool `json:"overnight24h"`
 	ShortSelling            NullableBool `json:"shortSelling"`
 	TimeInForce             []string     `json:"timeInForce"`
 	TradingSessions         []string     `json:"tradingSessions"`
 	// Features Finatic accepts and sends that are not yet proven with the broker; each is null above.
-	UnverifiedFeatures []string `json:"unverifiedFeatures,omitempty"`
+	UnverifiedFeatures   []string `json:"unverifiedFeatures,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PublicOrderFeatures PublicOrderFeatures
@@ -191,6 +192,39 @@ func (o *PublicOrderFeatures) SetNotional(v bool) {
 	o.Notional.Set(&v)
 }
 
+// GetOrderClasses returns the OrderClasses field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PublicOrderFeatures) GetOrderClasses() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.OrderClasses
+}
+
+// GetOrderClassesOk returns a tuple with the OrderClasses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PublicOrderFeatures) GetOrderClassesOk() ([]string, bool) {
+	if o == nil || IsNil(o.OrderClasses) {
+		return nil, false
+	}
+	return o.OrderClasses, true
+}
+
+// HasOrderClasses returns a boolean if a field has been set.
+func (o *PublicOrderFeatures) HasOrderClasses() bool {
+	if o != nil && !IsNil(o.OrderClasses) {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderClasses gets a reference to the given []string and assigns it to the OrderClasses field.
+func (o *PublicOrderFeatures) SetOrderClasses(v []string) {
+	o.OrderClasses = v
+}
+
 // GetOvernight24h returns the Overnight24h field value
 // If the value is explicit nil, the zero value for bool will be returned
 func (o *PublicOrderFeatures) GetOvernight24h() bool {
@@ -344,6 +378,9 @@ func (o PublicOrderFeatures) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["fractional"] = o.Fractional.Get()
 	toSerialize["notional"] = o.Notional.Get()
+	if o.OrderClasses != nil {
+		toSerialize["orderClasses"] = o.OrderClasses
+	}
 	toSerialize["overnight24h"] = o.Overnight24h.Get()
 	toSerialize["shortSelling"] = o.ShortSelling.Get()
 	if o.TimeInForce != nil {
@@ -355,6 +392,11 @@ func (o PublicOrderFeatures) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UnverifiedFeatures) {
 		toSerialize["unverifiedFeatures"] = o.UnverifiedFeatures
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -390,15 +432,30 @@ func (o *PublicOrderFeatures) UnmarshalJSON(data []byte) (err error) {
 
 	varPublicOrderFeatures := _PublicOrderFeatures{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPublicOrderFeatures)
+	err = unmarshalExact(data, &varPublicOrderFeatures)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PublicOrderFeatures(varPublicOrderFeatures)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = unmarshalExact(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "brokerOffersNotWired")
+		delete(additionalProperties, "extendedHours")
+		delete(additionalProperties, "extendedHoursOrderTypes")
+		delete(additionalProperties, "fractional")
+		delete(additionalProperties, "notional")
+		delete(additionalProperties, "orderClasses")
+		delete(additionalProperties, "overnight24h")
+		delete(additionalProperties, "shortSelling")
+		delete(additionalProperties, "timeInForce")
+		delete(additionalProperties, "tradingSessions")
+		delete(additionalProperties, "unverifiedFeatures")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }
