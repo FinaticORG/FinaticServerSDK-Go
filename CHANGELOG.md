@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 6de5e3eb6fa5
+
+### Fixes
+
+- **spec:** accept a null order leg quantity (#101)
+
 ## 0.8.0
 
 ### Features
